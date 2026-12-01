@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}Create Student Account | {{ SITE_BRAND_NAME }}{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+  <div class="row justify-content-center">
+    <div class="col-lg-7">
+      <div class="oasis-card">
+        <span class="pill-tag mb-3">Student Onboarding</span>
+        <h2 class="fw-bold mb-1">Create Your Engineering Profile</h2>
+        <p class="text-secondary mb-4">Your academic details appear directly on Offer Letters and QR-verified Certificates.</p>
+
+        <form method="post" novalidate>
+          {% csrf_token %}
+          <div class="row g-3">
+            {% for field in form %}
+              <div class="col-md-6">
+                <label class="form-label fw-semibold small text-light">{{ field.label }}</label>
+                {{ field }}
+                {% if field.help_text %}
+                  <div class="form-text text-secondary small">{{ field.help_text }}</div>
+                {% endif %}
+                {% for error in field.errors %}
+                  <div class="text-danger small mt-1">{{ error }}</div>
+                {% endfor %}
+              </div>
+            {% endfor %}
+          </div>
+
+          <button type="submit" class="btn btn-malachite w-100 mt-4 py-2">Create Account & Enter Portal</button>
+        </form>
+
+        <p class="text-center text-secondary small mt-3 mb-0">
+          Already registered? <a href="{% url 'accounts:login' %}" class="text-decoration-none" style="color: var(--accent-malachite);">Log in here</a>
+        </p>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}Edit Academic Profile | {{ SITE_BRAND_NAME }}{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+  <div class="row justify-content-center">
+    <div class="col-lg-6">
+      <div class="oasis-card">
+        <span class="pill-tag mb-2">Student Identity</span>
+        <h3 class="fw-bold mb-1">Academic & GitHub Profile</h3>
+        <p class="text-secondary small mb-4">
+          Your Full Name, College Name, Roll Number, and Branch are required to generate your official Internship Offer Letter.
+        </p>
+
+        <form method="post" novalidate>
+          {% csrf_token %}
+          {% for field in form %}
+            <div class="mb-3">
+              <label class="form-label small fw-semibold text-light">{{ field.label }}</label>
+              {{ field }}
+              {% if field.help_text %}
+                <div class="form-text text-secondary small">{{ field.help_text }}</div>
+              {% endif %}
+              {% for error in field.errors %}
+                <div class="text-danger small mt-1">{{ error }}</div>
+              {% endfor %}
+            </div>
+          {% endfor %}
+
+          <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mt-4">
+            <div class="d-flex gap-2">
+              <button type="submit" class="btn btn-malachite px-4">Save Academic Profile</button>
+              <a href="{% url 'academy:dashboard' %}" class="btn btn-outline-oasis">Cancel</a>
+            </div>
+            <a href="{% url 'accounts:password_change' %}" class="small text-decoration-none" style="color: var(--accent-malachite);">Change Password →</a>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

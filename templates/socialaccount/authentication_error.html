@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}Social Sign-In Failed | {{ SITE_BRAND_NAME }}{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+  <div class="row justify-content-center">
+    <div class="col-md-6">
+      <div class="oasis-card text-center py-4">
+        <span class="badge bg-danger bg-opacity-25 text-danger border border-danger px-3 py-2 mb-3">
+          Authentication Interrupted
+        </span>
+        <h3 class="fw-bold mb-2">Social Login Could Not Be Completed</h3>
+        <p class="text-secondary small mb-4">
+          Your sign-in session expired, the callback was reused, or the provider did not authorize access. No changes were made to your account.
+        </p>
+        <div class="d-flex justify-content-center gap-2">
+          <a href="{% url 'accounts:login' %}" class="btn btn-malachite px-4">Return to Login Page</a>
+          <a href="{% url 'academy:home' %}" class="btn btn-outline-oasis">Go Home</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,253 @@
+:root {
+  --bg-obsidian: #020202;
+  --bg-surface: #07140D;
+  --bg-evergreen: #0D2818;
+  --border-forest: #04471C;
+  --border-subtle: rgba(22, 219, 101, 0.16);
+  --accent-seagreen: #058C42;
+  --accent-malachite: #16DB65;
+  --text-primary: #F8FAFC;
+  --text-secondary: #94A3B8;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  background-color: var(--bg-obsidian);
+  color: var(--text-primary);
+  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  line-height: 1.65;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.mono {
+  font-family: 'JetBrains Mono', monospace;
+}
+
+/* Navbar */
+.navbar-oasis {
+  background: rgba(2, 2, 2, 0.88);
+  backdrop-filter: blur(14px);
+  border-bottom: 1px solid var(--border-forest);
+  padding: 0.85rem 0;
+}
+
+.brand-lockup {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.7rem;
+  font-weight: 800;
+  font-size: 1.15rem;
+  letter-spacing: -0.02em;
+  color: var(--text-primary);
+  text-decoration: none;
+}
+
+.brand-badge {
+  width: 34px;
+  height: 34px;
+  border-radius: 9px;
+  background: linear-gradient(135deg, var(--accent-seagreen), var(--accent-malachite));
+  color: var(--bg-obsidian);
+  display: grid;
+  place-items: center;
+  font-weight: 800;
+  font-size: 0.95rem;
+  box-shadow: 0 0 20px rgba(22, 219, 101, 0.28);
+}
+
+.nav-link-oasis {
+  color: var(--text-secondary) !important;
+  font-weight: 500;
+  font-size: 0.94rem;
+  transition: color 0.2s ease;
+}
+
+.nav-link-oasis:hover,
+.nav-link-oasis.active {
+  color: var(--accent-malachite) !important;
+}
+
+/* Buttons */
+.btn-malachite {
+  background: linear-gradient(135deg, var(--accent-seagreen), var(--accent-malachite));
+  color: var(--bg-obsidian);
+  font-weight: 700;
+  border: none;
+  border-radius: 8px;
+  padding: 0.55rem 1.25rem;
+  transition: transform 0.15s ease, box-shadow 0.2s ease;
+}
+
+.btn-malachite:hover {
+  color: var(--bg-obsidian);
+  transform: translateY(-1px);
+  box-shadow: 0 6px 24px rgba(22, 219, 101, 0.35);
+}
+
+.btn-outline-oasis {
+  background: transparent;
+  color: var(--text-primary);
+  border: 1px solid var(--border-forest);
+  border-radius: 8px;
+  padding: 0.55rem 1.25rem;
+  font-weight: 600;
+  transition: border-color 0.2s ease, background 0.2s ease;
+}
+
+.btn-outline-oasis:hover {
+  border-color: var(--accent-malachite);
+  background: rgba(22, 219, 101, 0.08);
+  color: var(--accent-malachite);
+}
+
+/* Cards & Surfaces */
+.oasis-card {
+  background: linear-gradient(180deg, rgba(13, 40, 24, 0.55) 0%, rgba(7, 20, 13, 0.9) 100%);
+  border: 1px solid var(--border-forest);
+  border-radius: 14px;
+  padding: 1.75rem;
+  transition: border-color 0.25s ease, transform 0.2s ease;
+}
+
+.oasis-card:hover {
+  border-color: rgba(22, 219, 101, 0.55);
+}
+
+.pill-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  background: rgba(22, 219, 101, 0.1);
+  border: 1px solid var(--border-forest);
+  color: var(--accent-malachite);
+  font-size: 0.78rem;
+  font-weight: 600;
+  padding: 0.3rem 0.85rem;
+  border-radius: 999px;
+  letter-spacing: 0.02em;
+}
+
+/* Hero Glow */
+.hero-section {
+  background:
+    radial-gradient(circle at 82% 18%, rgba(5, 140, 66, 0.22), transparent 42%),
+    radial-gradient(circle at 12% 78%, rgba(13, 40, 24, 0.75), var(--bg-obsidian) 60%);
+  border-bottom: 1px solid var(--border-forest);
+  padding: 5.5rem 0 4.5rem;
+}
+
+/* EduSkills-Style Vertical Weekly Timeline */
+.timeline-wrapper {
+  position: relative;
+  padding-left: 2.25rem;
+  border-left: 2px solid var(--border-forest);
+}
+
+.timeline-node {
+  position: relative;
+  margin-bottom: 1.75rem;
+}
+
+.timeline-dot {
+  position: absolute;
+  left: -2.72rem;
+  top: 0.25rem;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--accent-malachite);
+  box-shadow: 0 0 12px rgba(22, 219, 101, 0.7);
+}
+
+/* Documentation Article Styling (W3Schools / GeeksforGeeks readability in dark oasis) */
+.doc-content h2, .doc-content h3 {
+  color: var(--accent-malachite);
+  margin-top: 1.75rem;
+  font-weight: 700;
+}
+
+.doc-content pre {
+  background: #040B07;
+  border: 1px solid var(--border-forest);
+  border-radius: 10px;
+  padding: 1.1rem;
+  overflow-x: auto;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.9rem;
+}
+
+.doc-content code {
+  color: var(--accent-malachite);
+  font-family: 'JetBrains Mono', monospace;
+}
+
+/* Form Controls */
+.form-control-oasis, .form-select-oasis {
+  background-color: #050E09 !important;
+  border: 1px solid var(--border-forest) !important;
+  color: var(--text-primary) !important;
+  border-radius: 8px;
+  padding: 0.65rem 0.9rem;
+}
+
+.form-control-oasis:focus, .form-select-oasis:focus {
+  border-color: var(--accent-malachite) !important;
+  box-shadow: 0 0 0 3px rgba(22, 219, 101, 0.15) !important;
+}
+
+footer.oasis-footer {
+  margin-top: auto;
+  border-top: 1px solid var(--border-forest);
+  background: #030906;
+  padding: 2.5rem 0;
+  color: var(--text-secondary);
+  font-size: 0.9rem;
+}
+/* === Pygments CodeHilite Dark Oasis Theme === */
+.codehilite {
+  position: relative;
+  background: #040B07;
+  border: 1px solid var(--border-forest);
+  border-radius: 10px;
+  padding: 1rem 1.15rem;
+  margin: 1.25rem 0;
+  overflow-x: auto;
+}
+.codehilite pre {
+  margin: 0;
+  color: #E2F1E8;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.88rem;
+  line-height: 1.6;
+}
+.codehilite .c, .codehilite .c1, .codehilite .cm { color: #5C7A68; font-style: italic; } /* Comments */
+.codehilite .k, .codehilite .kn, .codehilite .kd { color: #34D399; font-weight: 600; }   /* Keywords */
+.codehilite .s, .codehilite .s1, .codehilite .s2 { color: #A7F3D0; }                      /* Strings */
+.codehilite .nf, .codehilite .nc { color: #60A5FA; font-weight: 600; }                    /* Functions & Classes */
+.codehilite .mi, .codehilite .mf { color: #FBBF24; }                                      /* Numbers */
+.codehilite .o, .codehilite .ow { color: #6EE7B7; }                                       /* Operators */
+.codehilite .nb, .codehilite .bp { color: #38BDF8; }                                      /* Builtins */
+
+.copy-code-btn {
+  position: absolute;
+  top: 0.55rem;
+  right: 0.65rem;
+  background: rgba(16, 185, 129, 0.14);
+  color: #6EE7B7;
+  border: 1px solid rgba(16, 185, 129, 0.35);
+  border-radius: 6px;
+  padding: 0.2rem 0.6rem;
+  font-size: 0.72rem;
+  font-family: 'JetBrains Mono', monospace;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+.copy-code-btn:hover {
+  background: rgba(16, 185, 129, 0.28);
+  color: #FFFFFF;
+}

@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}{{ course.title }} | {{ SITE_BRAND_NAME }}{% endblock %}
+{% block content %}
+<div class="container py-5">
+  <div class="oasis-card text-center py-5">
+    <h3 class="fw-bold">{{ course.title }}</h3>
+    <p class="text-secondary mb-3">Lessons for this course are currently being authored.</p>
+    <a href="{% url 'academy:course_list' %}" class="btn btn-outline-oasis btn-sm">← Back to Courses</a>
+  </div>
+</div>
+{% endblock %}

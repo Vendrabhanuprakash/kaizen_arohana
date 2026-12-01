@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% block title %}Offer Letter — {{ enrollment.intern_id }} | {{ SITE_BRAND_NAME }}{% endblock %}
+
+{% block extra_head %}
+<style>
+  @media print {
+    nav, footer, .no-print { display: none !important; }
+    body { background: #ffffff !important; color: #000000 !important; }
+    .credential-sheet { border: 2px solid #04471C !important; box-shadow: none !important; color: #000 !important; background: #fff !important; }
+    .credential-sheet * { color: #000 !important; }
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+  <div class="d-flex justify-content-between align-items-center mb-3 no-print">
+    <a href="{% url 'academy:internship_workspace' enrollment.track.slug %}" class="btn btn-outline-oasis btn-sm">← Back to Workspace</a>
+    <button onclick="window.print()" class="btn btn-malachite btn-sm">Print / Save as PDF</button>
+  </div>
+
+  <div class="credential-sheet p-5 rounded-4 mx-auto" style="max-width: 820px; background: #ffffff; color: #0f172a; border: 2px solid #04471C;">
+    <div class="d-flex justify-content-between align-items-start border-bottom pb-4 mb-4" style="border-color: #cbd5e1 !important;">
+      <div>
+        <h3 class="fw-bold mb-0" style="color: #04471C;">{{ SITE_BRAND_NAME }}</h3>
+        <div class="small text-muted">Engineering Skill Ascension & Virtual Internship Program</div>
+      </div>
+      <div class="text-end">
+        <div class="mono fw-bold small">INTERN ID: {{ enrollment.intern_id }}</div>
+        <div class="small text-muted">Date: {{ enrollment.enrolled_at|date:"d M Y" }}</div>
+      </div>
+    </div>
+
+    <h4 class="text-center fw-bold text-uppercase mb-4" style="letter-spacing: 0.08em; color: #0D2818;">
+      Internship Offer Letter
+    </h4>
+
+    <p><strong>To,</strong><br />
+      <strong>{{ enrollment.student.profile.full_name }}</strong><br />
+      Roll / Hall Ticket No: <span class="mono">{{ enrollment.student.profile.roll_number }}</span><br />
+      Department of {{ enrollment.student.profile.branch }}<br />
+      {{ enrollment.student.profile.college_name }}
+    </p>
+
+    <p class="mt-3"><strong>Subject: Offer of Virtual Project Internship in {{ enrollment.track.domain }}</strong></p>
+
+    <p>
+      Dear <strong>{{ enrollment.student.profile.full_name }}</strong>,
+    </p>
+    <p>
+      We are pleased to offer you a structured <strong>{{ enrollment.track.duration_weeks }}-Week Virtual Project Internship</strong> in
+      <strong>{{ enrollment.track.title }}</strong> at <strong>{{ SITE_BRAND_NAME }}</strong>, commencing from
+      <strong>{{ enrollment.start_date|date:"d M Y" }}</strong> to <strong>{{ enrollment.end_date|date:"d M Y" }}</strong>.
+    </p>
+    <p>
+      During this engagement, you will follow a week-by-week engineering roadmap and build an original, production-deployed capstone project supported by a public GitHub repository, live deployment URL, and a recorded technical walkthrough explaining your implementation. Upon successful review of your capstone deliverables, an official Internship Completion Certificate will be issued.
+    </p>
+
+    <div class="row align-items-center mt-5 pt-3 border-top" style="border-color: #cbd5e1 !important;">
+      <div class="col-8">
+        <p class="mb-1 fw-bold" style="color: #04471C;">Authorized Signatory</p>
+        <p class="small text-muted mb-2">Program Director, {{ SITE_BRAND_NAME }}</p>
+        <div class="small text-muted">Verify authenticity online at:<br /><span class="mono">{{ verify_url }}</span></div>
+      </div>
+      <div class="col-4 text-end">
+        <img src="data:image/png;base64,{{ qr_code }}" alt="QR Verification Code" style="width: 110px; height: 110px; border: 1px solid #cbd5e1; padding: 4px;" />
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

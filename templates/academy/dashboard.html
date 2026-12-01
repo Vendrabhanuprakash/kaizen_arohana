@@ -1,0 +1,123 @@
+{% extends "base.html" %}
+{% block title %}Student Dashboard | {{ SITE_BRAND_NAME }}{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+  <!-- Student Academic Header -->
+  <!-- Student Academic Header -->
+  <div class="oasis-card mb-4 d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
+    <div>
+      <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
+        <span class="pill-tag">Student Workspace</span>
+        <span class="mono small px-2 py-1 rounded" style="background: #050E09; border: 1px solid var(--border-forest); color: var(--accent-malachite);">
+          @{{ user.username }}
+        </span>
+      </div>
+      <h2 class="fw-bold mb-1">{{ user.profile.full_name|default:user.username }}</h2>
+      <p class="text-secondary small mb-0">
+        {{ user.email }}
+        {% if user.profile.college_name %} · {{ user.profile.college_name }}{% endif %}
+        {% if user.profile.roll_number %} · Roll No: <span class="mono text-light">{{ user.profile.roll_number }}</span>{% endif %}
+        {% if user.profile.branch %} · {{ user.profile.branch }}{% endif %}
+      </p>
+    </div>
+    <div class="d-flex gap-2">
+      <a href="{% url 'accounts:profile' %}" class="btn btn-outline-oasis btn-sm">Edit Profile & Username</a>
+    </div>
+  </div>
+
+  <!-- Active Internships -->
+  <div class="mb-5">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+      <h4 class="fw-bold mb-0">My Internship Tracks</h4>
+      <a href="{% url 'academy:internship_list' %}" class="btn btn-malachite btn-sm">+ Join Internship</a>
+    </div>
+
+    {% if enrollments %}
+      <div class="row g-4">
+        {% for item in enrollments %}
+          <div class="col-md-6">
+            <div class="oasis-card h-100 d-flex flex-column">
+              <div class="d-flex justify-content-between align-items-center mb-2">
+                <span class="mono small" style="color: var(--accent-malachite);">{{ item.intern_id }}</span>
+                <span class="badge bg-success bg-opacity-25 text-success border border-success">{{ item.get_status_display }}</span>
+              </div>
+              <h5 class="fw-bold mb-1">{{ item.track.title }} ({{ item.track.duration_weeks }} Weeks)</h5>
+              <p class="text-secondary small mb-3">
+                Duration: {{ item.start_date|date:"d M Y" }} → {{ item.end_date|date:"d M Y" }}
+              </p>
+              <div class="mt-auto d-flex flex-wrap gap-2">
+                <a href="{% url 'academy:internship_workspace' item.track.slug %}" class="btn btn-malachite btn-sm">Open Timeline & Submit</a>
+                <a href="{% url 'academy:offer_letter' item.track.slug %}" class="btn btn-outline-oasis btn-sm">Offer Letter</a>
+              </div>
+            </div>
+          </div>
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="oasis-card text-center py-4">
+        <p class="text-secondary mb-3">You haven't enrolled in an internship track yet.</p>
+        <a href="{% url 'academy:internship_list' %}" class="btn btn-malachite btn-sm">Browse 4, 8 & 14-Week Tracks</a>
+      </div>
+    {% endif %}
+  </div>
+
+  <!-- Self-Paced Course Progress -->
+  <div class="mb-5">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+      <h4 class="fw-bold mb-0">Course Progress</h4>
+      <a href="{% url 'academy:course_list' %}" class="btn btn-outline-oasis btn-sm">Explore Courses</a>
+    </div>
+
+    {% if active_courses %}
+      <div class="row g-4">
+        {% for entry in active_courses %}
+          <div class="col-md-6">
+            <div class="oasis-card">
+              <div class="d-flex justify-content-between mb-1">
+                <h6 class="fw-bold mb-0">{{ entry.course.title }}</h6>
+                <span class="mono small" style="color: var(--accent-malachite);">{{ entry.percent }}%</span>
+              </div>
+              <p class="text-secondary small mb-2">{{ entry.done }} of {{ entry.total }} documentation lessons completed</p>
+              <div class="progress mb-3" style="height: 8px; background: #04110A;">
+                <div class="progress-bar" style="width: {{ entry.percent }}%; background: var(--accent-malachite);"></div>
+              </div>
+              <a href="{% url 'academy:course_detail' entry.course.slug %}" class="btn btn-outline-oasis btn-sm">Continue Reading</a>
+            </div>
+          </div>
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="oasis-card text-center py-4">
+        <p class="text-secondary mb-3">Start any documentation-driven course to track section progress here.</p>
+        <a href="{% url 'academy:course_list' %}" class="btn btn-outline-oasis btn-sm">Open Course Catalog</a>
+      </div>
+    {% endif %}
+  </div>
+
+  <!-- Issued Certificates -->
+  <div>
+    <h4 class="fw-bold mb-3">Earned Credentials</h4>
+    {% if certificates %}
+      <div class="row g-4">
+        {% for cert in certificates %}
+          <div class="col-md-4">
+            <div class="oasis-card">
+              <span class="mono small" style="color: var(--accent-malachite);">{{ cert.certificate_id }}</span>
+              <h6 class="fw-bold mt-1">
+                {% if cert.cert_type == "COURSE" %}{{ cert.course.title }}{% else %}{{ cert.internship_enrollment.track.title }}{% endif %}
+              </h6>
+              <p class="text-secondary small mb-3">{{ cert.get_cert_type_display }} · Issued {{ cert.issued_at|date:"d M Y" }}</p>
+              <a href="{% url 'academy:certificate_detail' cert.certificate_id %}" class="btn btn-malachite btn-sm w-100">View & Print Certificate</a>
+            </div>
+          </div>
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="oasis-card">
+        <p class="text-secondary small mb-0">Pass all section quizzes in a course or complete an internship capstone review to unlock QR-verified certificates.</p>
+      </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

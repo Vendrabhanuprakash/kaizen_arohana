@@ -1,0 +1,22 @@
+from django.urls import path
+from . import views
+
+app_name = "academy"
+
+urlpatterns = [
+    path("", views.home_view, name="home"),
+    path("dashboard/", views.dashboard_view, name="dashboard"),
+    # Self-Paced Courses (Documentation + Section Quiz)
+    path("courses/", views.course_list_view, name="course_list"),
+    path("courses/<slug:course_slug>/", views.course_detail_view, name="course_detail"),
+    path("courses/<slug:course_slug>/<slug:lesson_slug>/", views.lesson_detail_view, name="lesson_detail"),
+    path("courses/<slug:course_slug>/section/<int:section_id>/quiz/", views.section_quiz_view, name="section_quiz"),
+    # Internships (EduSkills-style Weekly Timeline + Final Capstone Submission)
+    path("internships/", views.internship_list_view, name="internship_list"),
+    path("internships/<slug:slug>/enroll/", views.internship_enroll_view, name="internship_enroll"),
+    path("internships/<slug:slug>/workspace/", views.internship_workspace_view, name="internship_workspace"),
+    path("internships/<slug:slug>/offer-letter/", views.offer_letter_view, name="offer_letter"),
+    # Credentials & Verification
+    path("certificate/<str:cert_id>/", views.certificate_view, name="certificate_detail"),
+    path("verify/", views.verify_certificate_view, name="verify_certificate"),
+]

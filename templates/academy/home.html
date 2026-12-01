@@ -1,0 +1,125 @@
+{% extends "base.html" %}
+{% block title %}{{ SITE_BRAND_NAME }} | Documentation Courses & Project Internships{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="hero-section">
+  <div class="container">
+    <div class="row align-items-center g-5">
+      <div class="col-lg-7">
+        <span class="pill-tag mb-3">Built for Indian Engineering Students</span>
+        <h1 class="display-4 fw-bold tracking-tight mb-3">
+          Continuous Self-Change.<br />
+          <span style="color: var(--accent-malachite);">Verifiable Engineering Proof.</span>
+        </h1>
+        <p class="lead text-secondary mb-4">
+          Master core stacks through original, documentation-grade guides, then build real deployed applications in structured 4, 8, and 14-week internship tracks backed by GitHub, live demos, and QR verification.
+        </p>
+        <div class="d-flex flex-wrap gap-3">
+          <a href="{% url 'academy:internship_list' %}" class="btn btn-malachite px-4 py-2">Explore Internships</a>
+          <a href="{% url 'academy:course_list' %}" class="btn btn-outline-oasis px-4 py-2">Browse Documentation Courses</a>
+        </div>
+      </div>
+
+      <div class="col-lg-5">
+        <div class="oasis-card">
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <span class="mono small" style="color: var(--accent-malachite);">// CREDENTIAL_VERIFY</span>
+            <span class="badge bg-success bg-opacity-25 text-success border border-success">Instant Lookup</span>
+          </div>
+          <h5 class="fw-bold mb-2">Verify Offer Letter or Certificate</h5>
+          <p class="text-secondary small mb-3">
+            Enter an Intern ID (<span class="mono">KA-INT-...</span>) or Certificate ID (<span class="mono">KA-CRT-...</span>) to inspect student work.
+          </p>
+          <form method="get" action="{% url 'academy:verify_certificate' %}" class="d-flex gap-2">
+            <input type="text" name="id" class="form-control form-control-oasis mono" placeholder="KA-CRT-2026-XXXXXX" required />
+            <button type="submit" class="btn btn-malachite">Verify</button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Two-Engine Architecture Overview -->
+<section class="py-5">
+  <div class="container">
+    <div class="row g-4 mb-5">
+      <div class="col-md-6">
+        <div class="oasis-card h-100">
+          <span class="pill-tag mb-3">01 · Self-Paced Courses</span>
+          <h3 class="fw-bold mb-2">Documentation-First Curriculum</h3>
+          <p class="text-secondary">
+            Zero bloated filler. Every course is structured section-by-section directly from official technical specifications, complete with original code examples and end-of-section MCQ checkpoints.
+          </p>
+          <a href="{% url 'academy:course_list' %}" class="text-decoration-none fw-semibold" style="color: var(--accent-malachite);">
+            Start Reading Guides →
+          </a>
+        </div>
+      </div>
+
+      <div class="col-md-6">
+        <div class="oasis-card h-100">
+          <span class="pill-tag mb-3">02 · Structured Internships</span>
+          <h3 class="fw-bold mb-2">4, 8 & 14-Week Capstone Tracks</h3>
+          <p class="text-secondary">
+            Follow a clear week-by-week engineering timeline, receive an instant Offer Letter, and graduate by shipping a live deployed website, public GitHub repository, and code walkthrough video.
+          </p>
+          <a href="{% url 'academy:internship_list' %}" class="text-decoration-none fw-semibold" style="color: var(--accent-malachite);">
+            View Internship Tracks →
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Featured Internship Tracks -->
+    {% if featured_tracks %}
+      <div class="d-flex justify-content-between align-items-end mb-3">
+        <div>
+          <span class="mono small" style="color: var(--accent-malachite);">ACTIVE COHORTS</span>
+          <h3 class="fw-bold mb-0">Featured Internship Tracks</h3>
+        </div>
+        <a href="{% url 'academy:internship_list' %}" class="btn btn-outline-oasis btn-sm">View All</a>
+      </div>
+      <div class="row g-4 mb-5">
+        {% for track in featured_tracks %}
+          <div class="col-md-4">
+            <div class="oasis-card h-100 d-flex flex-column">
+              <div class="d-flex justify-content-between align-items-center mb-2">
+                <span class="badge bg-success bg-opacity-25 text-success border border-success">{{ track.duration_weeks }} Weeks</span>
+                <span class="text-secondary small">{{ track.domain }}</span>
+              </div>
+              <h5 class="fw-bold">{{ track.title }}</h5>
+              <p class="text-secondary small flex-grow-1">{{ track.overview|truncatewords:22 }}</p>
+              <a href="{% url 'academy:internship_list' %}" class="btn btn-outline-oasis btn-sm w-100 mt-2">Inspect Roadmap</a>
+            </div>
+          </div>
+        {% endfor %}
+      </div>
+    {% endif %}
+
+    <!-- Featured Courses -->
+    {% if featured_courses %}
+      <div class="d-flex justify-content-between align-items-end mb-3">
+        <div>
+          <span class="mono small" style="color: var(--accent-malachite);">TECHNICAL DOCS</span>
+          <h3 class="fw-bold mb-0">Self-Paced Courses</h3>
+        </div>
+        <a href="{% url 'academy:course_list' %}" class="btn btn-outline-oasis btn-sm">All Courses</a>
+      </div>
+      <div class="row g-4">
+        {% for course in featured_courses %}
+          <div class="col-md-4">
+            <div class="oasis-card h-100 d-flex flex-column">
+              <span class="text-secondary small mb-1">{{ course.domain }} · ~{{ course.estimated_hours }} hrs</span>
+              <h5 class="fw-bold">{{ course.title }}</h5>
+              <p class="text-secondary small flex-grow-1">{{ course.short_description|truncatewords:22 }}</p>
+              <a href="{% url 'academy:course_detail' course.slug %}" class="btn btn-malachite btn-sm w-100 mt-2">Open Docs</a>
+            </div>
+          </div>
+        {% endfor %}
+      </div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

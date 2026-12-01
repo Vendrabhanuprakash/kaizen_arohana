@@ -1,0 +1,109 @@
+{% extends "base.html" %}
+{% block title %}{{ lesson.title }} — {{ course.title }} | {{ SITE_BRAND_NAME }}{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+  <div class="container">
+    <div class="row g-4">
+      <!-- Left Sidebar: Sections & Lessons -->
+      <div class="col-lg-3">
+        <div class="oasis-card p-3 sticky-top" style="top: 85px;">
+          <div class="small mono mb-1" style="color: var(--accent-malachite);">{{ course.domain }}</div>
+          <h6 class="fw-bold mb-3">{{ course.title }}</h6>
+
+          {% for sec in sections %}
+            <div class="mb-3">
+              <div class="small fw-bold text-uppercase text-secondary mb-1">
+                {{ sec.order }}. {{ sec.title }}
+                {% if sec.id in passed_section_ids %}<span class="text-success">✓</span>{% endif %}
+              </div>
+              <ul class="list-unstyled ms-2 mb-1">
+                {% for item in sec.lessons.all %}
+                  <li class="mb-1">
+                    <a href="{% url 'academy:lesson_detail' course.slug item.slug %}"
+                       class="text-decoration-none small d-flex justify-content-between align-items-center py-1 px-2 rounded {% if item.id == lesson.id %}fw-bold text-dark{% else %}text-light{% endif %}"
+                       {% if item.id == lesson.id %}style="background: var(--accent-malachite);"{% endif %}>
+                      <span>{{ item.title }}</span>
+                      {% if item.id in completed_ids %}<span>✓</span>{% endif %}
+                    </a>
+                  </li>
+                {% endfor %}
+              </ul>
+              {% if sec.questions.exists %}
+                <a href="{% url 'academy:section_quiz' course.slug sec.id %}" class="btn btn-outline-oasis btn-sm w-100 mt-1" style="font-size: 0.78rem;">
+                  Take Section {{ sec.order }} Quiz
+                </a>
+              {% endif %}
+            </div>
+          {% endfor %}
+        </div>
+      </div>
+
+      <!-- Center Reader: Original Documentation Article -->
+      <div class="col-lg-9">
+        <div class="oasis-card">
+          <div class="d-flex justify-content-between align-items-center border-bottom pb-3 mb-4" style="border-color: var(--border-forest) !important;">
+            <div>
+              <span class="mono small text-secondary">Section {{ lesson.section.order }} · {{ lesson.section.title }}</span>
+              <h1 class="fw-bold mb-0 mt-1">{{ lesson.title }}</h1>
+            </div>
+            {% if lesson.official_docs_url %}
+              <a href="{{ lesson.official_docs_url }}" target="_blank" rel="noopener" class="btn btn-outline-oasis btn-sm">
+                Official Docs ↗
+              </a>
+            {% endif %}
+          </div>
+
+          <article class="doc-content">
+            {{ rendered_html|safe }}
+          </article>
+
+          <hr class="my-4" style="border-color: var(--border-forest);" />
+
+          <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+            {% if user.is_authenticated %}
+              {% if lesson.id in completed_ids %}
+                <span class="pill-tag">✓ Lesson Completed</span>
+              {% else %}
+                <form method="post">
+                  {% csrf_token %}
+                  <button type="submit" name="mark_complete" class="btn btn-malachite">Mark Lesson Completed</button>
+                </form>
+              {% endif %}
+            {% else %}
+              <a href="{% url 'accounts:login' %}" class="btn btn-outline-oasis btn-sm">Log in to track progress</a>
+            {% endif %}
+
+            {% if next_lesson %}
+              <a href="{% url 'academy:lesson_detail' course.slug next_lesson.slug %}" class="btn btn-outline-oasis">
+                Next: {{ next_lesson.title }} →
+              </a>
+            {% elif lesson.section.questions.exists %}
+              <a href="{% url 'academy:section_quiz' course.slug lesson.section.id %}" class="btn btn-malachite">
+                Proceed to Section Quiz →
+              </a>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+  document.querySelectorAll(".codehilite").forEach((block) => {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "copy-code-btn";
+    btn.textContent = "Copy";
+    btn.addEventListener("click", async () => {
+      const code = block.querySelector("pre")?.innerText || "";
+      await navigator.clipboard.writeText(code);
+      btn.textContent = "Copied!";
+      setTimeout(() => (btn.textContent = "Copy"), 1800);
+    });
+    block.appendChild(btn);
+  });
+});
+</script>
+{% endblock %}

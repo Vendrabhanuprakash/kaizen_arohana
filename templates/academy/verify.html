@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+{% block title %}Verify Credential | {{ SITE_BRAND_NAME }}{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+  <div class="row justify-content-center">
+    <div class="col-lg-7">
+      <div class="oasis-card mb-4">
+        <span class="pill-tag mb-2">Public Verification Registry</span>
+        <h2 class="fw-bold mb-2">Verify Offer Letter or Certificate</h2>
+        <p class="text-secondary small mb-3">
+          Enter a Certificate ID (<span class="mono">KA-CRT-...</span> / <span class="mono">KA-CRS-...</span>) or Intern ID (<span class="mono">KA-INT-...</span>).
+        </p>
+        <form method="get" class="d-flex gap-2">
+          <input type="text" name="id" value="{{ query_id }}" class="form-control form-control-oasis mono" placeholder="Enter ID (e.g. KA-CRT-2026-XXXXXX)" required />
+          <button type="submit" class="btn btn-malachite px-4">Verify</button>
+        </form>
+      </div>
+
+      {% if searched %}
+        {% if cert %}
+          <div class="oasis-card">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+              <span class="badge bg-success text-dark fw-bold px-3 py-2">✓ VERIFIED CREDENTIAL</span>
+              <span class="mono small" style="color: var(--accent-malachite);">{{ cert.certificate_id }}</span>
+            </div>
+            <h4 class="fw-bold mb-1">{{ cert.student.profile.full_name }}</h4>
+            <p class="text-secondary small mb-3">
+              {{ cert.student.profile.college_name }} · Roll No: <span class="mono text-light">{{ cert.student.profile.roll_number }}</span> · {{ cert.student.profile.branch }}
+            </p>
+
+            <div class="p-3 rounded mb-3" style="background: #050E09; border: 1px solid var(--border-forest);">
+              <div class="small text-secondary">Credential Type</div>
+              <div class="fw-bold text-light mb-2">{{ cert.get_cert_type_display }}</div>
+              <div class="small text-secondary">Program Title</div>
+              <div class="fw-bold" style="color: var(--accent-malachite);">
+                {% if cert.cert_type == "COURSE" %}{{ cert.course.title }}{% else %}{{ cert.internship_enrollment.track.title }} ({{ cert.internship_enrollment.track.duration_weeks }} Weeks){% endif %}
+              </div>
+              <div class="small text-secondary mt-2">Issued Date: <span class="text-light">{{ cert.issued_at|date:"d M Y" }}</span></div>
+            </div>
+
+            {% if cert.cert_type == "INTERNSHIP" and cert.internship_enrollment.submission %}
+              <h6 class="fw-bold mt-3 mb-2">Verified Proof of Work</h6>
+              <div class="d-flex flex-wrap gap-2">
+                <a href="{{ cert.internship_enrollment.submission.github_repo_url }}" target="_blank" rel="noopener" class="btn btn-outline-oasis btn-sm">GitHub Repository ↗</a>
+                <a href="{{ cert.internship_enrollment.submission.live_demo_url }}" target="_blank" rel="noopener" class="btn btn-outline-oasis btn-sm">Live Deployed Site ↗</a>
+                <a href="{{ cert.internship_enrollment.submission.video_explanation_url }}" target="_blank" rel="noopener" class="btn btn-outline-oasis btn-sm">Walkthrough Video ↗</a>
+              </div>
+            {% endif %}
+          </div>
+
+        {% elif enrollment %}
+          <div class="oasis-card">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+              <span class="badge bg-success bg-opacity-25 text-success border border-success px-3 py-2">✓ VERIFIED INTERNSHIP ENROLLMENT</span>
+              <span class="mono small" style="color: var(--accent-malachite);">{{ enrollment.intern_id }}</span>
+            </div>
+            <h4 class="fw-bold mb-1">{{ enrollment.student.profile.full_name }}</h4>
+            <p class="text-secondary small mb-3">{{ enrollment.student.profile.college_name }} · {{ enrollment.student.profile.roll_number }}</p>
+            <p class="small mb-0">
+              Enrolled in <strong>{{ enrollment.track.title }}</strong> ({{ enrollment.track.duration_weeks }} Weeks) — Status: <strong>{{ enrollment.get_status_display }}</strong>.
+            </p>
+          </div>
+
+        {% else %}
+          <div class="oasis-card border-danger">
+            <h5 class="fw-bold text-danger mb-1">No Matching Record Found</h5>
+            <p class="text-secondary small mb-0">No certificate or offer letter matched ID <span class="mono text-light">{{ query_id }}</span>. Check for typos and try again.</p>
+          </div>
+        {% endif %}
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

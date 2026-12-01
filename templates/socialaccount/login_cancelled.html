@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}Sign-In Cancelled | {{ SITE_BRAND_NAME }}{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+  <div class="row justify-content-center">
+    <div class="col-md-6">
+      <div class="oasis-card text-center py-4">
+        <span class="pill-tag mb-3">Sign-In Cancelled</span>
+        <h3 class="fw-bold mb-2">You Cancelled Social Sign-In</h3>
+        <p class="text-secondary small mb-4">
+          You chose not to continue with external sign-in. You can try again or log in with your username and password.
+        </p>
+        <a href="{% url 'accounts:login' %}" class="btn btn-malachite px-4">Back to Login Page</a>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

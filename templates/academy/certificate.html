@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% block title %}Certificate — {{ cert.certificate_id }} | {{ SITE_BRAND_NAME }}{% endblock %}
+
+{% block extra_head %}
+<style>
+  @media print {
+    nav, footer, .no-print { display: none !important; }
+    body { background: #ffffff !important; }
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+  <div class="d-flex justify-content-between align-items-center mb-3 no-print">
+    <a href="{% url 'academy:dashboard' %}" class="btn btn-outline-oasis btn-sm">← Back to Dashboard</a>
+    <button onclick="window.print()" class="btn btn-malachite btn-sm">Print / Download Certificate PDF</button>
+  </div>
+
+  <div class="p-5 rounded-4 mx-auto text-center" style="max-width: 900px; background: #ffffff; color: #0f172a; border: 6px double #04471C;">
+    <div class="mono small fw-bold text-uppercase mb-2" style="color: #058C42; letter-spacing: 0.12em;">
+      {{ SITE_BRAND_NAME }} · Verified Credential
+    </div>
+    <h1 class="display-5 fw-bold mb-3" style="color: #0D2818;">
+      Certificate of {% if cert.cert_type == "COURSE" %}Course Completion{% else %}Internship Completion{% endif %}
+    </h1>
+
+    <p class="text-muted mb-2">This is to certify that</p>
+    <h2 class="fw-bold mb-1" style="color: #04471C;">{{ cert.student.profile.full_name }}</h2>
+    <p class="small text-muted mb-4">
+      {% if cert.student.profile.roll_number %}Roll No: <span class="mono">{{ cert.student.profile.roll_number }}</span> · {% endif %}
+      {{ cert.student.profile.branch }} · {{ cert.student.profile.college_name }}
+    </p>
+
+    {% if cert.cert_type == "COURSE" %}
+      <p class="mb-4 px-md-5">
+        has successfully completed the documentation-based curriculum and passed all section assessments for the self-paced course
+        <strong>{{ cert.course.title }}</strong> ({{ cert.course.domain }}).
+      </p>
+    {% else %}
+      <p class="mb-4 px-md-5">
+        has successfully completed a <strong>{{ cert.internship_enrollment.track.duration_weeks }}-Week Virtual Project Internship</strong> in
+        <strong>{{ cert.internship_enrollment.track.title }}</strong> from
+        <strong>{{ cert.internship_enrollment.start_date|date:"d M Y" }}</strong> to
+        <strong>{{ cert.internship_enrollment.end_date|date:"d M Y" }}</strong>, including verified GitHub source code, live deployment, and technical walkthrough.
+      </p>
+    {% endif %}
+
+    <div class="row align-items-center mt-5 pt-4 border-top text-start" style="border-color: #cbd5e1 !important;">
+      <div class="col-8">
+        <div class="mono small fw-bold">CERTIFICATE ID: {{ cert.certificate_id }}</div>
+        <div class="small text-muted mb-2">Issued on: {{ cert.issued_at|date:"d M Y" }}</div>
+        <div class="small text-muted">Scan QR or visit <span class="mono">{{ verify_url }}</span> to inspect verified project proof.</div>
+      </div>
+      <div class="col-4 text-end">
+        <img src="data:image/png;base64,{{ qr_code }}" alt="Certificate QR Code" style="width: 115px; height: 115px; border: 1px solid #cbd5e1; padding: 4px;" />
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

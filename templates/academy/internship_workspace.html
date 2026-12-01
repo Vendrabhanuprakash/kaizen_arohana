@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+{% block title %}{{ track.title }} Workspace | {{ SITE_BRAND_NAME }}{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+  <!-- Header Banner -->
+  <div class="oasis-card mb-4 d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
+    <div>
+      <div class="d-flex align-items-center gap-2 mb-1">
+        <span class="mono small" style="color: var(--accent-malachite);">{{ enrollment.intern_id }}</span>
+        <span class="badge bg-success bg-opacity-25 text-success border border-success">{{ enrollment.get_status_display }}</span>
+      </div>
+      <h2 class="fw-bold mb-1">{{ track.title }} ({{ track.duration_weeks }} Weeks)</h2>
+      <p class="text-secondary small mb-0">
+        Period: {{ enrollment.start_date|date:"d M Y" }} to {{ enrollment.end_date|date:"d M Y" }}
+      </p>
+    </div>
+    <div class="d-flex gap-2">
+      <a href="{% url 'academy:offer_letter' track.slug %}" class="btn btn-outline-oasis btn-sm">View Offer Letter</a>
+      {% if issued_certificate %}
+        <a href="{% url 'academy:certificate_detail' issued_certificate.certificate_id %}" class="btn btn-malachite btn-sm">Download Certificate</a>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="row g-4">
+    <!-- Left: EduSkills-Style Weekly Roadmap -->
+    <div class="col-lg-7">
+      <div class="oasis-card">
+        <h4 class="fw-bold mb-4">Week-by-Week Execution Timeline</h4>
+        <div class="timeline-wrapper">
+          {% for m in milestones %}
+            <div class="timeline-node">
+              <span class="timeline-dot"></span>
+              <div class="mono small fw-bold" style="color: var(--accent-malachite);">WEEK {{ m.week_number }}</div>
+              <h5 class="fw-bold mb-1">{{ m.title }}</h5>
+              <p class="text-secondary small mb-2">{{ m.objectives_markdown }}</p>
+              <div class="small p-2 rounded" style="background: #050E09; border: 1px solid var(--border-forest);">
+                <strong class="text-light">Deliverable:</strong> <span class="text-secondary">{{ m.deliverable_summary }}</span>
+              </div>
+            </div>
+          {% empty %}
+            <p class="text-secondary">Weekly milestones will appear here once configured in Admin.</p>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+
+    <!-- Right: Final Project Proof-of-Work Submission -->
+    <div class="col-lg-5">
+      <div class="oasis-card sticky-top" style="top: 85px;">
+        <span class="pill-tag mb-2">Final Stage Submission</span>
+        <h4 class="fw-bold mb-2">Submit Capstone Proof of Work</h4>
+        <p class="text-secondary small mb-3">
+          Provide your public GitHub repository, active live deployed URL, and a walkthrough video explaining your implementation.
+        </p>
+
+        {% if existing_submission and existing_submission.reviewer_notes %}
+          <div class="alert alert-warning small">
+            <strong>Reviewer Feedback:</strong> {{ existing_submission.reviewer_notes }}
+          </div>
+        {% endif %}
+
+        <form method="post">
+          {% csrf_token %}
+          {% for field in form %}
+            <div class="mb-3">
+              <label class="form-label small fw-semibold">{{ field.label }}</label>
+              {{ field }}
+              {% if field.help_text %}
+                <div class="form-text text-secondary small">{{ field.help_text }}</div>
+              {% endif %}
+              {% for error in field.errors %}
+                <div class="text-danger small mt-1">{{ error }}</div>
+              {% endfor %}
+            </div>
+          {% endfor %}
+          <button type="submit" class="btn btn-malachite w-100 py-2">
+            {% if existing_submission %}Update Capstone Links{% else %}Submit Final Project for Review{% endif %}
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
