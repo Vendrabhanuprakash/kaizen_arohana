@@ -4,8 +4,10 @@ import markdown
 import qrcode
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
+from django.db.models import Q
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
+from accounts.models import StudentProfile
 from .forms import CapstoneSubmissionForm
 from .models import (
     CapstoneSubmission,
@@ -18,8 +20,7 @@ from .models import (
     LessonProgress,
     SectionQuizAttempt,
 )
-from accounts.models import StudentProfile
-from django.db.models import Q
+
 
 def _generate_qr_base64(url: str) -> str:
     """Generates a crisp base64 PNG QR code for Offer Letters & Certificates."""
@@ -30,6 +31,40 @@ def _generate_qr_base64(url: str) -> str:
     buffer = BytesIO()
     img.save(buffer, format="PNG")
     return base64.b64encode(buffer.getvalue()).decode("utf-8")
+
+
+def _try_issue_course_certificate(student, course):
+    """Issues a COURSE certificate only when 100% of lessons and quizzes are completed."""
+    all_lesson_ids = set(
+        Lesson.objects.filter(section__course=course).values_list("id", flat=True)
+    )
+    completed_lesson_ids = set(
+        LessonProgress.objects.filter(
+            student=student, lesson__section__course=course
+        ).values_list("lesson_id", flat=True)
+    )
+    if not all_lesson_ids or not all_lesson_ids.issubset(completed_lesson_ids):
+        return None
+
+    quiz_section_ids = set(
+        CourseSection.objects.filter(course=course, questions__isnull=False)
+        .distinct()
+        .values_list("id", flat=True)
+    )
+    passed_section_ids = set(
+        SectionQuizAttempt.objects.filter(
+            student=student, section__course=course, passed=True
+        ).values_list("section_id", flat=True)
+    )
+    if not quiz_section_ids.issubset(passed_section_ids):
+        return None
+
+    cert, _ = Certificate.objects.get_or_create(
+        student=student,
+        cert_type="COURSE",
+        course=course,
+    )
+    return cert
 
 
 # ==========================================
@@ -49,9 +84,10 @@ def home_view(request):
 @login_required
 def dashboard_view(request):
     enrollments = InternshipEnrollment.objects.filter(student=request.user).select_related("track")
-    certificates = Certificate.objects.filter(student=request.user).select_related("course", "internship_enrollment__track")
+    certificates = Certificate.objects.filter(student=request.user).select_related(
+        "course", "internship_enrollment__track"
+    )
 
-    # Compute course progress for courses where the student completed at least 1 lesson
     completed_lesson_ids = set(
         LessonProgress.objects.filter(student=request.user).values_list("lesson_id", flat=True)
     )
@@ -113,6 +149,7 @@ def course_list_view(request):
         },
     )
 
+
 def course_detail_view(request, course_slug):
     course = get_object_or_404(Course, slug=course_slug, is_published=True)
     first_section = course.sections.first()
@@ -130,10 +167,17 @@ def lesson_detail_view(request, course_slug, lesson_slug):
     sections = course.sections.prefetch_related("lessons", "questions").all()
     lesson = get_object_or_404(Lesson, section__course=course, slug=lesson_slug)
 
-    # Render Markdown with syntax highlighting (fenced_code + codehilite)
     rendered_html = markdown.markdown(
         lesson.content_markdown,
         extensions=["fenced_code", "codehilite", "tables", "toc"],
+    )
+
+    ordered_lessons = [l for sec in sections for l in sec.lessons.all()]
+    current_idx = ordered_lessons.index(lesson)
+    prev_lesson = ordered_lessons[current_idx - 1] if current_idx > 0 else None
+    next_lesson = ordered_lessons[current_idx + 1] if current_idx + 1 < len(ordered_lessons) else None
+    is_last_in_section = (
+        next_lesson is None or next_lesson.section_id != lesson.section_id
     )
 
     completed_ids = set()
@@ -141,13 +185,35 @@ def lesson_detail_view(request, course_slug, lesson_slug):
     if request.user.is_authenticated:
         if request.method == "POST" and "mark_complete" in request.POST:
             LessonProgress.objects.get_or_create(student=request.user, lesson=lesson)
+            cert = _try_issue_course_certificate(request.user, course)
+            if cert:
+                messages.success(
+                    request,
+                    f"Course completed! Certificate ID: {cert.certificate_id}",
+                )
+                return redirect("academy:certificate_detail", cert_id=cert.certificate_id)
+
+            if is_last_in_section and lesson.section.questions.exists():
+                messages.success(request, f"Completed '{lesson.title}'. Take the section quiz next!")
+                return redirect(
+                    "academy:section_quiz",
+                    course_slug=course.slug,
+                    section_id=lesson.section.id,
+                )
+            if next_lesson:
+                messages.success(request, f"Completed '{lesson.title}'.")
+                return redirect(
+                    "academy:lesson_detail",
+                    course_slug=course.slug,
+                    lesson_slug=next_lesson.slug,
+                )
             messages.success(request, f"Lesson '{lesson.title}' marked as completed.")
             return redirect("academy:lesson_detail", course_slug=course.slug, lesson_slug=lesson.slug)
 
         completed_ids = set(
-            LessonProgress.objects.filter(student=request.user, lesson__section__course=course).values_list(
-                "lesson_id", flat=True
-            )
+            LessonProgress.objects.filter(
+                student=request.user, lesson__section__course=course
+            ).values_list("lesson_id", flat=True)
         )
         passed_section_ids = set(
             SectionQuizAttempt.objects.filter(
@@ -155,10 +221,8 @@ def lesson_detail_view(request, course_slug, lesson_slug):
             ).values_list("section_id", flat=True)
         )
 
-    # Find Next Lesson in sequence
-    ordered_lessons = [l for sec in sections for l in sec.lessons.all()]
-    current_idx = ordered_lessons.index(lesson)
-    next_lesson = ordered_lessons[current_idx + 1] if current_idx + 1 < len(ordered_lessons) else None
+    total_lessons = len(ordered_lessons)
+    progress_percent = int((len(completed_ids) / total_lessons) * 100) if total_lessons else 0
 
     return render(
         request,
@@ -170,7 +234,10 @@ def lesson_detail_view(request, course_slug, lesson_slug):
             "rendered_html": rendered_html,
             "completed_ids": completed_ids,
             "passed_section_ids": passed_section_ids,
+            "prev_lesson": prev_lesson,
             "next_lesson": next_lesson,
+            "is_last_in_section": is_last_in_section,
+            "progress_percent": progress_percent,
         },
     )
 
@@ -181,12 +248,17 @@ def section_quiz_view(request, course_slug, section_id):
     section = get_object_or_404(CourseSection, id=section_id, course=course)
     questions = section.questions.all()
 
+    sections_list = list(course.sections.prefetch_related("lessons").all())
+    sec_idx = sections_list.index(section)
+    next_section = sections_list[sec_idx + 1] if sec_idx + 1 < len(sections_list) else None
+    next_section_first_lesson = next_section.lessons.first() if next_section else None
+
     if request.method == "POST" and questions.exists():
-        correct = 0
-        for q in questions:
-            chosen = request.POST.get(f"question_{q.id}")
-            if chosen == q.correct_option:
-                correct += 1
+        correct = sum(
+            1
+            for q in questions
+            if request.POST.get(f"question_{q.id}") == q.correct_option
+        )
         score_percent = int((correct / questions.count()) * 100)
         passed = score_percent >= 70
 
@@ -198,33 +270,44 @@ def section_quiz_view(request, course_slug, section_id):
         )
 
         if passed:
-            # Check if ALL sections with quizzes in this course are now passed
-            quiz_sections = [s for s in course.sections.all() if s.questions.exists()]
-            passed_ids = set(
-                SectionQuizAttempt.objects.filter(
-                    student=request.user, section__course=course, passed=True
-                ).values_list("section_id", flat=True)
-            )
-            if all(s.id in passed_ids for s in quiz_sections):
-                cert, created = Certificate.objects.get_or_create(
-                    student=request.user,
-                    cert_type="COURSE",
-                    course=course,
-                )
+            cert = _try_issue_course_certificate(request.user, course)
+            if cert:
                 messages.success(
                     request,
                     f"Passed ({score_percent}%)! Course completed — Certificate ID: {cert.certificate_id}",
                 )
                 return redirect("academy:certificate_detail", cert_id=cert.certificate_id)
 
-            messages.success(request, f"Section Quiz Passed with {score_percent}%!")
+            if next_section_first_lesson:
+                messages.success(
+                    request,
+                    f"Section Quiz Passed ({score_percent}%)! Moving to {next_section.title}.",
+                )
+                return redirect(
+                    "academy:lesson_detail",
+                    course_slug=course.slug,
+                    lesson_slug=next_section_first_lesson.slug,
+                )
+
+            messages.success(
+                request,
+                f"Section Quiz Passed ({score_percent}%)! Complete any remaining lessons to unlock your certificate.",
+            )
         else:
-            messages.warning(request, f"You scored {score_percent}%. You need at least 70% to pass—review the docs and retry.")
+            messages.warning(
+                request,
+                f"You scored {score_percent}%. You need at least 70% to pass—review the lessons and retry.",
+            )
 
     return render(
         request,
         "academy/section_quiz.html",
-        {"course": course, "section": section, "questions": questions},
+        {
+            "course": course,
+            "section": section,
+            "questions": questions,
+            "next_section_first_lesson": next_section_first_lesson,
+        },
     )
 
 
@@ -264,7 +347,6 @@ def internship_list_view(request):
             "user_enrolled_ids": user_enrolled_ids,
         },
     )
-
 
 
 @login_required
@@ -326,6 +408,7 @@ def internship_workspace_view(request, slug):
         },
     )
 
+
 @login_required
 def offer_letter_view(request, slug):
     track = get_object_or_404(InternshipTrack, slug=slug)
@@ -352,7 +435,6 @@ def certificate_view(request, cert_id):
         "academy/certificate.html",
         {"cert": cert, "qr_code": qr_code, "verify_url": verify_url},
     )
-
 
 def verify_certificate_view(request):
     query_id = request.GET.get("id", "").strip().upper()

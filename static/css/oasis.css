@@ -251,3 +251,131 @@ footer.oasis-footer {
   background: rgba(16, 185, 129, 0.28);
   color: #FFFFFF;
 }
+/* === Upgraded Course Cards & LMS Workspace === */
+.course-card-pro {
+  background: linear-gradient(165deg, rgba(13, 40, 24, 0.65) 0%, rgba(5, 14, 9, 0.96) 100%);
+  border: 1px solid var(--border-forest);
+  border-radius: 16px;
+  padding: 1.65rem;
+  position: relative;
+  overflow: hidden;
+  transition: transform 0.2s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+.course-card-pro::before {
+  content: "";
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 3px;
+  background: linear-gradient(90deg, var(--accent-seagreen), var(--accent-malachite));
+  opacity: 0.45;
+  transition: opacity 0.25s ease;
+}
+
+.course-card-pro:hover {
+  transform: translateY(-3px);
+  border-color: rgba(22, 219, 101, 0.6);
+  box-shadow: 0 14px 34px rgba(0, 0, 0, 0.55);
+}
+
+.course-card-pro:hover::before {
+  opacity: 1;
+}
+
+.meta-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.74rem;
+  color: var(--text-secondary);
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 6px;
+  padding: 0.22rem 0.55rem;
+}
+
+.progress-oasis {
+  height: 7px;
+  background: rgba(255, 255, 255, 0.07);
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.progress-oasis-bar {
+  height: 100%;
+  background: linear-gradient(90deg, var(--accent-seagreen), var(--accent-malachite));
+  border-radius: 999px;
+  transition: width 0.35s ease;
+}
+
+.lms-sidebar {
+  background: #050E09;
+  border: 1px solid var(--border-forest);
+  border-radius: 14px;
+  max-height: calc(100vh - 105px);
+  overflow-y: auto;
+}
+
+.lms-lesson-link {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.5rem 0.7rem;
+  border-radius: 8px;
+  font-size: 0.85rem;
+  color: #CBD5E1;
+  text-decoration: none;
+  border-left: 2px solid transparent;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.lms-lesson-link:hover {
+  background: rgba(22, 219, 101, 0.08);
+  color: #FFFFFF;
+}
+
+.lms-lesson-link.active {
+  background: rgba(22, 219, 101, 0.14);
+  color: var(--accent-malachite);
+  border-left-color: var(--accent-malachite);
+  font-weight: 600;
+}
+
+.doc-reader-card {
+  background: #050E09;
+  border: 1px solid var(--border-forest);
+  border-radius: 16px;
+  padding: 2.25rem;
+}
+
+.doc-content {
+  font-size: 1.02rem;
+  color: #E2E8F0;
+}
+
+.doc-content table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 1.25rem 0;
+  font-size: 0.92rem;
+}
+
+.doc-content th, .doc-content td {
+  border: 1px solid var(--border-forest);
+  padding: 0.65rem 0.9rem;
+}
+
+.doc-content th {
+  background: rgba(13, 40, 24, 0.8);
+  color: var(--accent-malachite);
+}
+
+.doc-content blockquote {
+  border-left: 3px solid var(--accent-malachite);
+  background: rgba(22, 219, 101, 0.06);
+  padding: 0.85rem 1.1rem;
+  border-radius: 0 8px 8px 0;
+  color: #CBD5E1;
+}

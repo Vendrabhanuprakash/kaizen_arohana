@@ -2,85 +2,135 @@
 {% block title %}{{ lesson.title }} — {{ course.title }} | {{ SITE_BRAND_NAME }}{% endblock %}
 
 {% block content %}
-<div class="container-fluid py-4">
-  <div class="container">
-    <div class="row g-4">
-      <!-- Left Sidebar: Sections & Lessons -->
-      <div class="col-lg-3">
-        <div class="oasis-card p-3 sticky-top" style="top: 85px;">
+<div class="container py-4">
+  <!-- Top Breadcrumb Bar -->
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <nav aria-label="breadcrumb">
+      <ol class="breadcrumb mb-0 small">
+        <li class="breadcrumb-item"><a href="{% url 'academy:course_list' %}" class="text-secondary text-decoration-none">Courses</a></li>
+        <li class="breadcrumb-item text-secondary">{{ course.title }}</li>
+        <li class="breadcrumb-item active mono" style="color: var(--accent-malachite);">Sec {{ lesson.section.order }}.{{ lesson.order }}</li>
+      </ol>
+    </nav>
+
+    <button class="btn btn-outline-oasis btn-sm d-lg-none" type="button" data-bs-toggle="collapse" data-bs-target="#courseSyllabus">
+      ☰ Course Syllabus ({{ progress_percent }}%)
+    </button>
+  </div>
+
+  <div class="row g-4">
+    <!-- Left Sidebar: Syllabus & Progress -->
+    <div class="col-lg-4 col-xl-3">
+      <div class="collapse d-lg-block" id="courseSyllabus">
+        <div class="lms-sidebar p-3 sticky-top" style="top: 84px;">
           <div class="small mono mb-1" style="color: var(--accent-malachite);">{{ course.domain }}</div>
-          <h6 class="fw-bold mb-3">{{ course.title }}</h6>
+          <h6 class="fw-bold text-white mb-3">{{ course.title }}</h6>
+
+          {% if user.is_authenticated %}
+            <div class="mb-3 pb-3 border-bottom" style="border-color: var(--border-forest) !important;">
+              <div class="d-flex justify-content-between small mb-1">
+                <span class="text-secondary">Course Progress</span>
+                <span class="mono fw-bold" style="color: var(--accent-malachite);">{{ progress_percent }}%</span>
+              </div>
+              <div class="progress-oasis">
+                <div class="progress-oasis-bar" data-progress="{{ progress_percent|default:0 }}"></div>
+              </div>
+            </div>
+          {% endif %}
 
           {% for sec in sections %}
             <div class="mb-3">
-              <div class="small fw-bold text-uppercase text-secondary mb-1">
-                {{ sec.order }}. {{ sec.title }}
-                {% if sec.id in passed_section_ids %}<span class="text-success">✓</span>{% endif %}
+              <div class="d-flex justify-content-between align-items-center small fw-bold text-uppercase text-secondary mb-2 px-1" style="font-size: 0.72rem; letter-spacing: 0.04em;">
+                <span>Module {{ sec.order }}: {{ sec.title }}</span>
+                {% if sec.id in passed_section_ids %}
+                  <span class="badge bg-success bg-opacity-25 text-success border border-success">Passed</span>
+                {% endif %}
               </div>
-              <ul class="list-unstyled ms-2 mb-1">
+
+              <div class="d-flex flex-column gap-1">
                 {% for item in sec.lessons.all %}
-                  <li class="mb-1">
-                    <a href="{% url 'academy:lesson_detail' course.slug item.slug %}"
-                       class="text-decoration-none small d-flex justify-content-between align-items-center py-1 px-2 rounded {% if item.id == lesson.id %}fw-bold text-dark{% else %}text-light{% endif %}"
-                       {% if item.id == lesson.id %}style="background: var(--accent-malachite);"{% endif %}>
-                      <span>{{ item.title }}</span>
-                      {% if item.id in completed_ids %}<span>✓</span>{% endif %}
-                    </a>
-                  </li>
+                  <a href="{% url 'academy:lesson_detail' course.slug item.slug %}"
+                     class="lms-lesson-link {% if item.id == lesson.id %}active{% endif %}">
+                    <span>{{ sec.order }}.{{ item.order }} {{ item.title }}</span>
+                    {% if item.id in completed_ids %}
+                      <span class="mono" style="color: var(--accent-malachite);">✓</span>
+                    {% endif %}
+                  </a>
                 {% endfor %}
-              </ul>
+              </div>
+
               {% if sec.questions.exists %}
-                <a href="{% url 'academy:section_quiz' course.slug sec.id %}" class="btn btn-outline-oasis btn-sm w-100 mt-1" style="font-size: 0.78rem;">
-                  Take Section {{ sec.order }} Quiz
+                <a href="{% url 'academy:section_quiz' course.slug sec.id %}"
+                   class="btn btn-sm w-100 mt-2 {% if sec.id in passed_section_ids %}btn-outline-oasis{% else %}btn-outline-oasis{% endif %}"
+                   style="font-size: 0.78rem;">
+                  {% if sec.id in passed_section_ids %}✓ Section {{ sec.order }} Quiz Passed{% else %}📝 Section {{ sec.order }} Assessment{% endif %}
                 </a>
               {% endif %}
             </div>
           {% endfor %}
         </div>
       </div>
+    </div>
 
-      <!-- Center Reader: Original Documentation Article -->
-      <div class="col-lg-9">
-        <div class="oasis-card">
-          <div class="d-flex justify-content-between align-items-center border-bottom pb-3 mb-4" style="border-color: var(--border-forest) !important;">
-            <div>
-              <span class="mono small text-secondary">Section {{ lesson.section.order }} · {{ lesson.section.title }}</span>
-              <h1 class="fw-bold mb-0 mt-1">{{ lesson.title }}</h1>
-            </div>
-            {% if lesson.official_docs_url %}
-              <a href="{{ lesson.official_docs_url }}" target="_blank" rel="noopener" class="btn btn-outline-oasis btn-sm">
-                Official Docs ↗
+    <!-- Main Documentation Reader -->
+    <div class="col-lg-8 col-xl-9">
+      <div class="doc-reader-card">
+        <div class="d-flex flex-wrap justify-content-between align-items-start gap-3 border-bottom pb-3 mb-4" style="border-color: var(--border-forest) !important;">
+          <div>
+            <span class="pill-tag mb-2">Module {{ lesson.section.order }} · {{ lesson.section.title }}</span>
+            <h1 class="h2 fw-bold text-white mb-0">{{ lesson.title }}</h1>
+          </div>
+          {% if lesson.official_docs_url %}
+            <a href="{{ lesson.official_docs_url }}" target="_blank" rel="noopener" class="btn btn-outline-oasis btn-sm">
+              Official Reference ↗
+            </a>
+          {% endif %}
+        </div>
+
+        <article class="doc-content">
+          {{ rendered_html|safe }}
+        </article>
+
+        <!-- Bottom Action & Navigation Bar -->
+        <div class="mt-5 pt-4 border-top d-flex flex-wrap justify-content-between align-items-center gap-3" style="border-color: var(--border-forest) !important;">
+          <div>
+            {% if prev_lesson %}
+              <a href="{% url 'academy:lesson_detail' course.slug prev_lesson.slug %}" class="btn btn-outline-oasis btn-sm">
+                ← Previous
               </a>
             {% endif %}
           </div>
 
-          <article class="doc-content">
-            {{ rendered_html|safe }}
-          </article>
-
-          <hr class="my-4" style="border-color: var(--border-forest);" />
-
-          <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+          <div class="d-flex flex-wrap align-items-center gap-2">
             {% if user.is_authenticated %}
               {% if lesson.id in completed_ids %}
-                <span class="pill-tag">✓ Lesson Completed</span>
+                <span class="pill-tag">✓ Completed</span>
+                {% if next_lesson %}
+                  <a href="{% url 'academy:lesson_detail' course.slug next_lesson.slug %}" class="btn btn-malachite">
+                    Next Lesson →
+                  </a>
+                {% elif lesson.section.questions.exists %}
+                  <a href="{% url 'academy:section_quiz' course.slug lesson.section.id %}" class="btn btn-malachite">
+                    Take Section Quiz →
+                  </a>
+                {% endif %}
               {% else %}
-                <form method="post">
+                <form method="post" class="d-inline">
                   {% csrf_token %}
-                  <button type="submit" name="mark_complete" class="btn btn-malachite">Mark Lesson Completed</button>
+                  <button type="submit" name="mark_complete" class="btn btn-malachite">
+                    {% if is_last_in_section and lesson.section.questions.exists %}
+                      Complete &amp; Start Quiz →
+                    {% elif next_lesson %}
+                      Complete &amp; Continue →
+                    {% else %}
+                      Complete Lesson ✓
+                    {% endif %}
+                  </button>
                 </form>
               {% endif %}
             {% else %}
-              <a href="{% url 'accounts:login' %}" class="btn btn-outline-oasis btn-sm">Log in to track progress</a>
-            {% endif %}
-
-            {% if next_lesson %}
-              <a href="{% url 'academy:lesson_detail' course.slug next_lesson.slug %}" class="btn btn-outline-oasis">
-                Next: {{ next_lesson.title }} →
-              </a>
-            {% elif lesson.section.questions.exists %}
-              <a href="{% url 'academy:section_quiz' course.slug lesson.section.id %}" class="btn btn-malachite">
-                Proceed to Section Quiz →
+              <a href="{% url 'accounts:login' %}?next={{ request.path }}" class="btn btn-malachite btn-sm">
+                Log in to Track Progress &amp; Earn Certificate
               </a>
             {% endif %}
           </div>
@@ -91,6 +141,10 @@
 </div>
 <script>
 document.addEventListener("DOMContentLoaded", () => {
+  document.querySelectorAll(".progress-oasis-bar[data-progress]").forEach((bar) => {
+    bar.style.width = `${bar.dataset.progress}%`;
+  });
+
   document.querySelectorAll(".codehilite").forEach((block) => {
     const btn = document.createElement("button");
     btn.type = "button";

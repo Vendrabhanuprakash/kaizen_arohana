@@ -20,11 +20,24 @@
         <span>{{ SITE_BRAND_NAME }}</span>
       </a>
 
-      <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#oasisNav">
+      <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#oasisNav" aria-controls="oasisNav" aria-expanded="false" aria-label="Toggle navigation">
         <span class="navbar-toggler-icon"></span>
       </button>
 
-      <div class="d-flex align-items-center gap-2 mt-3 mt-lg-0">
+      <div class="collapse navbar-collapse" id="oasisNav">
+        <ul class="navbar-nav mx-auto mb-2 mb-lg-0 gap-lg-3">
+          <li class="nav-item">
+            <a class="nav-link nav-link-oasis {% if 'courses' in request.path %}active{% endif %}" href="{% url 'academy:course_list' %}">Courses</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link nav-link-oasis {% if 'internships' in request.path %}active{% endif %}" href="{% url 'academy:internship_list' %}">Internships</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link nav-link-oasis {% if 'verify' in request.path %}active{% endif %}" href="{% url 'academy:verify_certificate' %}">Verify ID</a>
+          </li>
+        </ul>
+
+        <div class="d-flex align-items-center gap-2 mt-3 mt-lg-0">
           {% if user.is_authenticated %}
             <a href="{% url 'academy:dashboard' %}" class="btn btn-outline-oasis btn-sm">Dashboard</a>
             <a href="{% url 'accounts:profile' %}" class="btn btn-outline-oasis btn-sm d-inline-flex align-items-center gap-2">
@@ -43,6 +56,7 @@
             <a href="{% url 'accounts:register' %}" class="btn btn-malachite btn-sm">Start Learning</a>
           {% endif %}
         </div>
+      </div>
     </div>
   </nav>
 

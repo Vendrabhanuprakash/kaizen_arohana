@@ -1,0 +1,124 @@
+{
+  "slug": "python-fundamentals-bootcamp",
+  "title": "Python 3.13 Fundamentals & Problem Solving",
+  "domain": "Programming",
+  "short_description": "Master modern Python syntax, data structures, functions, and exception handling through structured documentation and module assessments.",
+  "estimated_hours": 12,
+  "is_published": true,
+  "sections": [
+    {
+      "order": 1,
+      "title": "Variables, Data Types & Strings",
+      "lessons": [
+        {
+          "order": 1,
+          "slug": "variables-types-and-io",
+          "title": "Variables, Dynamic Typing & Formatted Output",
+          "official_docs_url": "https://docs.python.org/3/tutorial/introduction.html",
+          "content_markdown": "## How Python Stores Data\n\nUnlike C or Java, Python variables are **references** pointing to objects in memory. Modern Python encourages **type hints** for clarity.\n\n```python\nstudent_name: str = \"Ananya\"\nsemester: int = 4\ncgpa: float = 8.92\nis_eligible: bool = cgpa >= 7.5\n\nprint(f\"Student: {student_name} | Sem: {semester} | Eligible: {is_eligible}\")\n```\n\n### Key Rules\n1. Use `snake_case` for variable and function names.\n2. `input()` always returns a `str`—convert it with `int()` or `float()` before arithmetic.\n3. Use **f-strings** (`f\"...\"`) for readable string interpolation.\n\n### Practice Exercise\nWrite a script that asks the user for their name, birth year, and target CGPA, then prints their age in 2026 and points remaining to reach 10.0."
+        },
+        {
+          "order": 2,
+          "slug": "strings-and-slicing",
+          "title": "String Manipulation, Methods & Slicing",
+          "official_docs_url": "https://docs.python.org/3/library/stdtypes.html#string-methods",
+          "content_markdown": "## Indexing and Slicing\n\nStrings in Python are **immutable sequences** of Unicode characters. Extract substrings using `[start:stop:step]`.\n\n```python\ncourse_code = \"KAIZEN-PY-2026\"\n\nprint(course_code[0:6])    # 'KAIZEN'\nprint(course_code[-4:])    # '2026'\nprint(course_code[::-1])   # Reverses the string\n\nraw_email = \"  Student@KaizenArohana.IN  \"\nclean_email = raw_email.strip().lower()\nprint(clean_email)         # 'student@kaizenarohana.in'\n```\n\n### Practice Exercise\nNormalize `'  vendra bhanu prakash  '` to Title Case and generate a username formatted as `v.prakash`."
+        }
+      ],
+      "questions": [
+        {
+          "question_text": "What is the data type returned by Python's built-in input() function?",
+          "option_a": "int",
+          "option_b": "str",
+          "option_c": "float",
+          "option_d": "bool",
+          "correct_option": "B"
+        },
+        {
+          "question_text": "What does 'Python'[1:4] evaluate to?",
+          "option_a": "'Pyt'",
+          "option_b": "'yth'",
+          "option_c": "'ytho'",
+          "option_d": "'tho'",
+          "correct_option": "B"
+        }
+      ]
+    },
+    {
+      "order": 2,
+      "title": "Control Flow & Loops",
+      "lessons": [
+        {
+          "order": 1,
+          "slug": "conditionals-and-match-case",
+          "title": "If-Elif-Else & Structural Pattern Matching",
+          "official_docs_url": "https://docs.python.org/3/tutorial/controlflow.html",
+          "content_markdown": "## Conditional Branching\n\nPython uses **4-space indentation** to define blocks.\n\n```python\nscore = 84\n\nif score >= 90:\n    grade = \"O\"\nelif score >= 80:\n    grade = \"A+\"\nelif score >= 70:\n    grade = \"A\"\nelse:\n    grade = \"B\"\n\nprint(f\"Assigned Grade: {grade}\")\n```\n\n### Structural Pattern Matching (`match` / `case`)\n```python\nstatus_code = 404\n\nmatch status_code:\n    case 200:\n        print(\"OK\")\n    case 401 | 403:\n        print(\"Authentication required\")\n    case 404:\n        print(\"Resource not found\")\n    case _:\n        print(\"Unexpected status\")\n```"
+        },
+        {
+          "order": 2,
+          "slug": "loops-and-comprehensions",
+          "title": "For Loops, While Loops & List Comprehensions",
+          "official_docs_url": "https://docs.python.org/3/tutorial/datastructures.html#list-comprehensions",
+          "content_markdown": "## Iterating Cleanly with `enumerate()`\n\n```python\nmodules = [\"Basics\", \"Control Flow\", \"Data Structures\", \"OOP\"]\n\nfor idx, title in enumerate(modules, start=1):\n    print(f\"Module {idx}: {title}\")\n```\n\n### List Comprehensions\n```python\nmarks = [45, 78, 92, 33, 88, 61]\npassed_with_bonus = [min(m + 5, 100) for m in marks if m >= 50]\nprint(passed_with_bonus)  # [83, 97, 93, 66]\n```"
+        }
+      ],
+      "questions": [
+        {
+          "question_text": "Which wildcard pattern acts as the default fallback branch in a Python match-case statement?",
+          "option_a": "default:",
+          "option_b": "else:",
+          "option_c": "case _:",
+          "option_d": "case *:",
+          "correct_option": "C"
+        },
+        {
+          "question_text": "What does [x * 2 for x in [1, 2, 3, 4] if x % 2 == 0] produce?",
+          "option_a": "[2, 4, 6, 8]",
+          "option_b": "[4, 8]",
+          "option_c": "[2, 6]",
+          "option_d": "[1, 3]",
+          "correct_option": "B"
+        }
+      ]
+    },
+    {
+      "order": 3,
+      "title": "Core Data Structures & Functions",
+      "lessons": [
+        {
+          "order": 1,
+          "slug": "lists-tuples-sets-dicts",
+          "title": "Lists, Tuples, Sets & Dictionaries in Practice",
+          "official_docs_url": "https://docs.python.org/3/tutorial/datastructures.html",
+          "content_markdown": "## Choosing the Right Collection\n\n| Structure | Ordered | Mutable | Duplicates | Best Use Case |\n| :--- | :---: | :---: | :---: | :--- |\n| `list` | Yes | Yes | Yes | Ordered collections that change size |\n| `tuple` | Yes | No | Yes | Fixed records and coordinates |\n| `set` | No | Yes | No | Fast O(1) lookup and deduplication |\n| `dict` | Yes | Yes | Keys: No | Key-value mappings and JSON records |\n\n```python\nstudent = {\n    \"id\": \"KA-101\",\n    \"name\": \"Bhanu\",\n    \"skills\": [\"Python\", \"Django\", \"SQL\"]\n}\n\ncollege = student.get(\"college\", \"RVR & JC\")\nprint(college)\n```"
+        },
+        {
+          "order": 2,
+          "slug": "functions-and-exceptions",
+          "title": "Functions, Type Hints & Exception Handling",
+          "official_docs_url": "https://docs.python.org/3/tutorial/errors.html",
+          "content_markdown": "## Modular Functions & Validation\n\n```python\ndef calculate_final_score(quiz_score: float, project_score: float, weight: float = 0.4) -> float:\n    if not (0 <= quiz_score <= 100 and 0 <= project_score <= 100):\n        raise ValueError(\"Scores must be between 0 and 100.\")\n    return round((quiz_score * weight) + (project_score * (1 - weight)), 2)\n\ntry:\n    result = calculate_final_score(85, 92)\n    print(f\"Final Score: {result}\")\nexcept ValueError as err:\n    print(f\"Validation error: {err}\")\n```"
+        }
+      ],
+      "questions": [
+        {
+          "question_text": "Which dictionary method retrieves a value without raising KeyError if the key is missing?",
+          "option_a": "dict.fetch(key)",
+          "option_b": "dict.get(key, default)",
+          "option_c": "dict.find(key)",
+          "option_d": "dict[key]",
+          "correct_option": "B"
+        },
+        {
+          "question_text": "Which Python data structure removes duplicates automatically and provides O(1) lookup?",
+          "option_a": "list",
+          "option_b": "tuple",
+          "option_c": "set",
+          "option_d": "str",
+          "correct_option": "C"
+        }
+      ]
+    }
+  ]
+}

@@ -3,13 +3,25 @@
 
 {% block content %}
 <div class="container py-5">
-  <span class="pill-tag mb-2">Self-Paced Curriculum</span>
-  <h1 class="fw-bold mb-2">Documentation-Grade Engineering Courses</h1>
-  <p class="text-secondary mb-4">Original technical articles structured from official documentation with end-of-section quizzes.</p>
-  <!-- Domain Pills & Search Bar -->
+  <!-- Header Banner -->
+  <div class="d-flex flex-column flex-lg-row justify-content-between align-items-lg-end gap-3 mb-4">
+    <div>
+      <span class="pill-tag mb-2">Documentation-Driven Curriculum</span>
+      <h1 class="fw-bold display-6 mb-2">Engineering Tracks &amp; Self-Paced Courses</h1>
+      <p class="text-secondary mb-0" style="max-width: 640px;">
+        Structured technical modules modeled on official documentation—complete with hands-on code labs, section assessments, and QR-verifiable certificates.
+      </p>
+    </div>
+    <div class="meta-chip py-2 px-3">
+      <span style="color: var(--accent-malachite);">●</span>
+      <span>{{ courses|length }} Active Track{{ courses|length|pluralize }}</span>
+    </div>
+  </div>
+
+  <!-- Domain Filter & Search Bar -->
   <form method="get" class="oasis-card mb-4 p-3">
-    <div class="row g-2 align-items-center">
-      <div class="col-md-7 d-flex flex-wrap gap-2">
+    <div class="row g-3 align-items-center">
+      <div class="col-lg-7 d-flex flex-wrap gap-2">
         <a href="{% url 'academy:course_list' %}"
            class="btn btn-sm {% if not selected_domain %}btn-malachite{% else %}btn-outline-oasis{% endif %}">
           All Domains
@@ -21,31 +33,53 @@
           </a>
         {% endfor %}
       </div>
-      <div class="col-md-5 d-flex gap-2">
+      <div class="col-lg-5 d-flex gap-2">
         {% if selected_domain %}<input type="hidden" name="domain" value="{{ selected_domain }}" />{% endif %}
-        <input type="text" name="q" value="{{ query }}" placeholder="Search documentation..." class="form-control form-control-sm form-control-oasis" />
-        <button type="submit" class="btn btn-malachite btn-sm px-3">Search</button>
+        <input type="text" name="q" value="{{ query }}" placeholder="Search by topic, framework, or keyword..." class="form-control form-control-sm form-control-oasis" />
+        <button type="submit" class="btn btn-malachite btn-sm px-3">Filter</button>
+        {% if selected_domain or query %}
+          <a href="{% url 'academy:course_list' %}" class="btn btn-outline-oasis btn-sm">Reset</a>
+        {% endif %}
       </div>
     </div>
   </form>
+
+  <!-- Course Grid -->
   <div class="row g-4">
     {% for course in courses %}
-      <div class="col-md-4">
-        <div class="oasis-card h-100 d-flex flex-column">
-          <div class="d-flex justify-content-between align-items-center mb-2">
-            <span class="badge bg-success bg-opacity-25 text-success border border-success">{{ course.domain }}</span>
+      <div class="col-md-6 col-lg-4">
+        <div class="course-card-pro h-100 d-flex flex-column">
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <span class="pill-tag">{{ course.domain }}</span>
             <span class="mono small text-secondary">~{{ course.estimated_hours }} hrs</span>
           </div>
-          <h4 class="fw-bold">{{ course.title }}</h4>
-          <p class="text-secondary small flex-grow-1">{{ course.short_description }}</p>
-          <a href="{% url 'academy:course_detail' course.slug %}" class="btn btn-malachite w-100 mt-3">Start Reading Docs</a>
+
+          <h4 class="fw-bold mb-2 text-white">{{ course.title }}</h4>
+          <p class="text-secondary small flex-grow-1 mb-4">{{ course.short_description }}</p>
+
+          <!-- Curriculum Breakdown Chips -->
+          <div class="d-flex flex-wrap gap-2 mb-4 pt-3 border-top" style="border-color: var(--border-forest) !important;">
+            <span class="meta-chip">{{ course.sections.count }} Module{{ course.sections.count|pluralize }}</span>
+            <span class="meta-chip">
+              {% with total_lessons=0 %}
+                {% for sec in course.sections.all %}{% if forloop.first %}{% endif %}{% endfor %}
+              {% endwith %}
+              Graded Quizzes
+            </span>
+            <span class="meta-chip" style="color: var(--accent-malachite);">QR Certificate</span>
+          </div>
+
+          <a href="{% url 'academy:course_detail' course.slug %}" class="btn btn-malachite w-100">
+            Open Course Workspace →
+          </a>
         </div>
       </div>
     {% empty %}
       <div class="col-12">
         <div class="oasis-card text-center py-5">
-          <h5 class="fw-bold">No Published Courses Yet</h5>
-          <p class="text-secondary mb-0">Log into <code>/admin/</code> to publish your first documentation course.</p>
+          <h5 class="fw-bold mb-2">No Courses Match Your Filter</h5>
+          <p class="text-secondary mb-3">Try clearing your search filter or viewing all domains.</p>
+          <a href="{% url 'academy:course_list' %}" class="btn btn-outline-oasis btn-sm">View All Courses</a>
         </div>
       </div>
     {% endfor %}
