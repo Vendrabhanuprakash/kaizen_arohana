@@ -161,12 +161,14 @@
     0%, 100% { transform: translateY(0px); }
     50% { transform: translateY(-9px); }
   }
-  .horizontal-strap {
+.horizontal-strap {
     display: flex;
     gap: 1.5rem;
     overflow-x: auto;
     scroll-snap-type: x mandatory;
-    padding-bottom: 1rem;
+    padding-top: 14px;
+    padding-bottom: 1.25rem;
+    margin-top: -14px;
     scrollbar-width: thin;
     scrollbar-color: var(--gold-500) var(--ivory-200);
   }

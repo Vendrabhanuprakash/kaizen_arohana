@@ -772,3 +772,90 @@ main .text-light:not(.btn):not(.badge) {
 #internships-strap .horizontal-strap::-webkit-scrollbar-thumb:hover {
   background: var(--gold-400);
 }
+/* =========================================================
+   SINGLE-ROW NAVBAR LOCK & GOLD AVATAR DROPDOWN (OPTION 2)
+   ========================================================= */
+.brand-lockup,
+.brand-title strong,
+.brand-title span,
+.site-nav-links a,
+.site-nav-actions .btn {
+  white-space: nowrap;
+}
+
+.site-nav-links {
+  gap: 1.65rem;
+}
+
+.btn-glass-light.active {
+  border-color: var(--gold-400);
+  background: rgba(197, 155, 39, 0.16);
+}
+
+.avatar-dropdown-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(224, 186, 78, 0.35);
+  border-radius: 999px;
+  padding: 0.22rem 0.55rem 0.22rem 0.24rem;
+  cursor: pointer;
+  transition: border-color 0.2s ease, background 0.2s ease, transform 0.2s ease;
+}
+
+.avatar-dropdown-toggle:hover,
+.avatar-dropdown-toggle[aria-expanded="true"] {
+  border-color: var(--gold-400);
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.avatar-circle {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--gold-400), var(--gold-600));
+  color: var(--navy-950);
+  font-weight: 800;
+  font-size: 0.88rem;
+  display: grid;
+  place-items: center;
+  box-shadow: 0 4px 12px rgba(197, 155, 39, 0.35);
+}
+
+.avatar-caret {
+  color: var(--gold-400);
+  font-size: 0.72rem;
+  line-height: 1;
+}
+
+.avatar-dropdown-menu {
+  background: var(--navy-950);
+  border: 1px solid rgba(197, 155, 39, 0.35);
+  border-radius: 14px;
+  min-width: 210px;
+  padding: 0.4rem 0;
+  margin-top: 0.55rem !important;
+  box-shadow: 0 20px 45px rgba(5, 13, 26, 0.65);
+}
+
+.avatar-menu-item {
+  color: rgba(255, 255, 255, 0.85) !important;
+  font-size: 0.86rem;
+  font-weight: 600;
+  padding: 0.52rem 1rem;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.avatar-menu-item:hover {
+  background: rgba(197, 155, 39, 0.15) !important;
+  color: var(--gold-400) !important;
+}
+/* =========================================================
+   HORIZONTAL STRAP HOVER CLIPPING FIX
+   ========================================================= */
+.horizontal-strap {
+  padding-top: 14px !important;
+  padding-bottom: 1.25rem !important;
+  margin-top: -14px !important;
+}

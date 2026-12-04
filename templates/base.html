@@ -16,6 +16,7 @@
   <div class="scroll-bar" id="scrollBar"></div>
 
   <!-- Custom Glassmorphic Oxford Navy Header -->
+  <!-- Custom Glassmorphic Oxford Navy Header -->
   <header class="site-header" id="siteHeader">
     <div class="container site-nav-wrap">
       <a class="brand-lockup" href="{% url 'academy:home' %}">
@@ -31,23 +32,53 @@
         <a href="{% url 'academy:course_list' %}" class="{% if 'courses' in request.path %}active{% endif %}">Courses</a>
         <a href="{% url 'academy:internship_list' %}" class="{% if 'internships' in request.path %}active{% endif %}">Internships</a>
         <a href="{% url 'academy:home' %}#how-it-works">How It Works</a>
-        <a href="{% url 'academy:verify_certificate' %}" class="{% if 'verify' in request.path %}active{% endif %}">Verify ID</a>
+        <a href="{% url 'academy:verify_certificate' %}" class="{% if request.resolver_match.url_name == 'verify_certificate' %}active{% endif %}">Verify ID</a>
       </nav>
 
       <div class="site-nav-actions">
         {% if user.is_authenticated %}
-          <a href="{% url 'academy:dashboard' %}" class="btn btn-glass-light btn-sm">Dashboard</a>
-          <a href="{% url 'accounts:profile' %}" class="btn btn-glass-light btn-sm d-inline-flex align-items-center gap-2">
-            <span class="rounded-circle d-inline-block" style="width:8px; height:8px; background: var(--gold-400);"></span>
-            <span>{{ user.profile.full_name|default:user.username }}</span>
-            {% if user.profile.roll_number %}
-              <span class="mono small" style="color: var(--gold-400);">({{ user.profile.roll_number }})</span>
-            {% endif %}
-          </a>
-          <form method="post" action="{% url 'accounts:logout' %}" class="d-inline">
-            {% csrf_token %}
-            <button type="submit" class="btn btn-gold btn-sm">Logout</button>
-          </form>
+          <a href="{% url 'academy:dashboard' %}" class="btn btn-glass-light btn-sm {% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}">Dashboard</a>
+
+          <!-- Compact Gold Avatar Dropdown -->
+          <div class="dropdown">
+            <button
+              class="avatar-dropdown-toggle"
+              type="button"
+              id="userMenuBtn"
+              data-bs-toggle="dropdown"
+              aria-expanded="false"
+              title="{{ user.profile.full_name|default:user.username }}"
+            >
+              <span class="avatar-circle mono">
+                {{ user.profile.full_name|default:user.username|slice:":1"|upper }}
+              </span>
+              <span class="avatar-caret">&#9662;</span>
+            </button>
+
+            <ul class="dropdown-menu dropdown-menu-end avatar-dropdown-menu" aria-labelledby="userMenuBtn">
+              <li class="px-3 py-2 border-bottom" style="border-color: rgba(197, 155, 39, 0.22) !important;">
+                <div class="fw-bold text-white small">{{ user.profile.full_name|default:user.username }}</div>
+                {% if user.profile.roll_number %}
+                  <div class="mono" style="font-size: 0.72rem; color: var(--gold-400);">{{ user.profile.roll_number }}</div>
+                {% else %}
+                  <div class="small" style="font-size: 0.72rem; color: rgba(255,255,255,0.6);">Student Account</div>
+                {% endif %}
+              </li>
+              <li>
+                <a class="dropdown-item avatar-menu-item" href="{% url 'academy:dashboard' %}">Student Dashboard</a>
+              </li>
+              <li>
+                <a class="dropdown-item avatar-menu-item" href="{% url 'accounts:profile' %}">Academic Profile</a>
+              </li>
+              <li><hr class="dropdown-divider my-1" style="border-color: rgba(255,255,255,0.12);" /></li>
+              <li class="px-2 pb-1">
+                <form method="post" action="{% url 'accounts:logout' %}" class="m-0">
+                  {% csrf_token %}
+                  <button type="submit" class="btn btn-gold btn-sm w-100">Logout</button>
+                </form>
+              </li>
+            </ul>
+          </div>
         {% else %}
           <a href="{% url 'accounts:login' %}" class="btn btn-glass-light btn-sm">Log In</a>
           <a href="{% url 'accounts:register' %}" class="btn btn-gold btn-sm magnetic">Register Free</a>
@@ -58,6 +89,7 @@
     </div>
 
     <!-- Mobile Drawer -->
+    <!-- Mobile Drawer -->
     <div class="site-mobile-drawer" id="siteMobileDrawer">
       <a href="{% url 'academy:home' %}#why-us">Why {{ SITE_BRAND_NAME }}</a>
       <a href="{% url 'academy:course_list' %}">Courses</a>
@@ -67,7 +99,11 @@
       <hr style="border-color: rgba(255,255,255,0.12);" />
       {% if user.is_authenticated %}
         <a href="{% url 'academy:dashboard' %}">Dashboard</a>
-        <a href="{% url 'accounts:profile' %}">Profile ({{ user.username }})</a>
+        <a href="{% url 'accounts:profile' %}">Profile ({{ user.profile.full_name|default:user.username }})</a>
+        <form method="post" action="{% url 'accounts:logout' %}" class="mt-2">
+          {% csrf_token %}
+          <button type="submit" class="btn btn-gold btn-sm w-100">Logout</button>
+        </form>
       {% else %}
         <a href="{% url 'accounts:login' %}">Log In</a>
         <a href="{% url 'accounts:register' %}" class="btn btn-gold btn-sm mt-2">Register Free</a>
