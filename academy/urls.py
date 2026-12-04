@@ -6,7 +6,7 @@ app_name = "academy"
 urlpatterns = [
     path("", views.home_view, name="home"),
     path("dashboard/", views.dashboard_view, name="dashboard"),
-    # Self-Paced Courses (Documentation + Section Quiz)
+    # Self-Paced Courses (Modules + Section Quiz)
     path("courses/", views.course_list_view, name="course_list"),
     path("courses/<slug:course_slug>/", views.course_detail_view, name="course_detail"),
     path("courses/<slug:course_slug>/<slug:lesson_slug>/", views.lesson_detail_view, name="lesson_detail"),

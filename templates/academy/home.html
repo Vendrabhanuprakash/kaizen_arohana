@@ -1,125 +1,712 @@
 {% extends "base.html" %}
-{% block title %}{{ SITE_BRAND_NAME }} | Documentation Courses & Project Internships{% endblock %}
+{% block title %}{{ SITE_BRAND_NAME }} | Engineering Courses &amp; Project Internships{% endblock %}
+
+{% block extra_head %}
+<style>
+  .hero-stage {
+    position: relative;
+    background: radial-gradient(circle at 50% 18%, #163258 0%, var(--navy-900) 52%, var(--navy-950) 100%);
+    color: var(--white);
+    padding: 5rem 0 6rem;
+    text-align: center;
+    overflow: hidden;
+  }
+  .hero-grid-lines {
+    position: absolute;
+    inset: 0;
+    background-image:
+      linear-gradient(to right, rgba(197, 155, 39, 0.06) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(197, 155, 39, 0.06) 1px, transparent 1px);
+    background-size: 60px 60px;
+    mask-image: radial-gradient(ellipse at 50% 35%, black 20%, transparent 76%);
+    -webkit-mask-image: radial-gradient(ellipse at 50% 35%, black 20%, transparent 76%);
+    animation: gridPan 30s linear infinite;
+    pointer-events: none;
+  }
+  @keyframes gridPan {
+    0% { transform: translateY(0); }
+    100% { transform: translateY(60px); }
+  }
+  .hero-orbit-ring {
+    position: absolute;
+    top: 42%; left: 50%;
+    width: 780px; height: 780px;
+    border-radius: 50%;
+    border: 1px dashed rgba(224, 186, 78, 0.16);
+    transform: translate(-50%, -50%);
+    animation: spinOrbit 55s linear infinite;
+    pointer-events: none;
+  }
+  .hero-orbit-ring::after {
+    content: "";
+    position: absolute;
+    top: -5px; left: 50%;
+    width: 10px; height: 10px;
+    border-radius: 50%;
+    background: var(--gold-400);
+    box-shadow: 0 0 18px var(--gold-400);
+  }
+  @keyframes spinOrbit {
+    100% { transform: translate(-50%, -50%) rotate(360deg); }
+  }
+  .hero-cursor-glow {
+    position: absolute;
+    width: 600px; height: 600px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(197, 155, 39, 0.15) 0%, transparent 66%);
+    pointer-events: none;
+    transform: translate(-50%, -50%);
+  }
+  .hero-pill-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    padding: 0.44rem 1.1rem;
+    border-radius: 999px;
+    background: rgba(197, 155, 39, 0.13);
+    border: 1px solid rgba(224, 186, 78, 0.36);
+    color: var(--gold-400);
+    font-size: 0.8rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    margin-bottom: 1.5rem;
+  }
+  .live-pulse {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: var(--emerald-500);
+    animation: pulseRing 2s infinite;
+  }
+  @keyframes pulseRing {
+    0% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.75); }
+    70% { box-shadow: 0 0 0 10px rgba(16, 185, 129, 0); }
+    100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
+  }
+  .kinetic-word {
+    color: var(--gold-400);
+    display: inline-block;
+    border-bottom: 3px solid rgba(224, 186, 78, 0.45);
+    padding-bottom: 2px;
+    transition: opacity 0.35s ease, transform 0.35s ease;
+  }
+  .kinetic-word.swap-out {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+  .center-stage-wrap {
+    position: relative;
+    z-index: 3;
+    max-width: 1020px;
+    margin: 0 auto;
+  }
+  .stage-window {
+    background: rgba(13, 28, 50, 0.86);
+    border: 1px solid rgba(224, 186, 78, 0.34);
+    border-radius: 24px;
+    box-shadow: 0 30px 70px -15px rgba(5, 13, 26, 0.65);
+    overflow: hidden;
+    backdrop-filter: blur(14px);
+    text-align: left;
+  }
+  .stage-topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0.85rem 1.35rem;
+    background: rgba(5, 13, 26, 0.75);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  }
+  .traffic-dots { display: flex; gap: 0.45rem; }
+  .traffic-dots span { width: 10px; height: 10px; border-radius: 50%; }
+  .traffic-dots span:nth-child(1) { background: #EF4444; }
+  .traffic-dots span:nth-child(2) { background: #F59E0B; }
+  .traffic-dots span:nth-child(3) { background: #10B981; }
+  .stage-photo {
+    position: relative;
+    height: 350px;
+    overflow: hidden;
+  }
+  .stage-photo img {
+    width: 100%; height: 100%;
+    object-fit: cover;
+    transition: transform 0.8s ease;
+  }
+  .stage-window:hover .stage-photo img { transform: scale(1.04); }
+  .metric-tile {
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 14px;
+    padding: 0.95rem;
+    transition: border-color 0.25s ease, transform 0.25s ease;
+  }
+  .metric-tile:hover {
+    border-color: var(--gold-400);
+    transform: translateY(-3px);
+  }
+  .stage-float-badge {
+    position: absolute;
+    z-index: 5;
+    background: var(--ivory-50);
+    color: var(--ink-900);
+    border: 1px solid var(--gold-500);
+    border-radius: 14px;
+    padding: 0.85rem 1.1rem;
+    box-shadow: 0 20px 45px rgba(5, 13, 26, 0.45);
+    text-align: left;
+  }
+  .badge-float-left { top: -1.3rem; left: -1.3rem; animation: bobFloat 5s ease-in-out infinite; }
+  .badge-float-right { bottom: -1.3rem; right: -1.3rem; animation: bobFloat 6s ease-in-out infinite reverse; }
+  @keyframes bobFloat {
+    0%, 100% { transform: translateY(0px); }
+    50% { transform: translateY(-9px); }
+  }
+  .horizontal-strap {
+    display: flex;
+    gap: 1.5rem;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    padding-bottom: 1rem;
+    scrollbar-width: thin;
+    scrollbar-color: var(--gold-500) var(--ivory-200);
+  }
+  .strap-item-course {
+    flex: 0 0 340px;
+    scroll-snap-align: start;
+    background: var(--white);
+    border: 1px solid var(--ivory-300);
+    border-radius: 18px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+  }
+  .strap-item-course:hover {
+    transform: translateY(-5px);
+    border-color: var(--gold-500);
+    box-shadow: 0 18px 40px -15px rgba(11, 25, 44, 0.14);
+  }
+  .strap-item-intern {
+    flex: 0 0 365px;
+    scroll-snap-align: start;
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(224, 186, 78, 0.26);
+    border-radius: 18px;
+    padding: 1.85rem;
+    display: flex;
+    flex-direction: column;
+    transition: transform 0.25s ease, background 0.25s ease, border-color 0.25s ease;
+  }
+  .strap-item-intern:hover {
+    transform: translateY(-5px);
+    background: rgba(255, 255, 255, 0.08);
+    border-color: var(--gold-400);
+  }
+  .arrow-circle-btn {
+    width: 42px; height: 42px;
+    border-radius: 50%;
+    background: var(--white);
+    border: 1px solid var(--ivory-300);
+    color: var(--navy-900);
+    font-weight: 800;
+    cursor: pointer;
+    display: grid;
+    place-items: center;
+    transition: all 0.2s ease;
+  }
+  .arrow-circle-btn:hover {
+    background: var(--navy-900);
+    color: var(--gold-400);
+    border-color: var(--navy-900);
+  }
+  .faq-card {
+    background: var(--white);
+    border: 1px solid var(--ivory-300);
+    border-radius: 14px;
+    overflow: hidden;
+  }
+  .faq-btn {
+    width: 100%;
+    background: none;
+    border: none;
+    padding: 1.1rem 1.3rem;
+    text-align: left;
+    font-weight: 700;
+    color: var(--navy-900);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    cursor: pointer;
+  }
+  .faq-body {
+    max-height: 0;
+    overflow: hidden;
+    padding: 0 1.3rem;
+    font-size: 0.9rem;
+    color: var(--ink-600);
+    transition: max-height 0.35s ease, padding 0.35s ease;
+  }
+  .faq-card.open .faq-body {
+    max-height: 180px;
+    padding: 0 1.3rem 1.15rem;
+  }
+  @media (max-width: 991px) {
+    .stage-float-badge { display: none; }
+  }
+</style>
+{% endblock %}
 
 {% block content %}
-<!-- Hero Section -->
-<section class="hero-section">
-  <div class="container">
-    <div class="row align-items-center g-5">
-      <div class="col-lg-7">
-        <span class="pill-tag mb-3">Built for Indian Engineering Students</span>
-        <h1 class="display-4 fw-bold tracking-tight mb-3">
-          Continuous Self-Change.<br />
-          <span style="color: var(--accent-malachite);">Verifiable Engineering Proof.</span>
-        </h1>
-        <p class="lead text-secondary mb-4">
-          Master core stacks through original, documentation-grade guides, then build real deployed applications in structured 4, 8, and 14-week internship tracks backed by GitHub, live demos, and QR verification.
-        </p>
-        <div class="d-flex flex-wrap gap-3">
-          <a href="{% url 'academy:internship_list' %}" class="btn btn-malachite px-4 py-2">Explore Internships</a>
-          <a href="{% url 'academy:course_list' %}" class="btn btn-outline-oasis px-4 py-2">Browse Documentation Courses</a>
-        </div>
+<!-- =========================================================
+     1. HERO CENTER ATTRACTION
+     ========================================================= -->
+<section class="hero-stage" id="heroStage">
+  <div class="hero-grid-lines"></div>
+  <div class="hero-orbit-ring"></div>
+  <div class="hero-cursor-glow" id="heroCursorGlow"></div>
+
+  <div class="container position-relative" style="z-index: 3;">
+    <div class="mx-auto reveal" style="max-width: 860px;">
+      <div class="hero-pill-badge">
+        <span class="live-pulse"></span>
+        <span>2026 Engineering Cohort Open &middot; Free Registration</span>
       </div>
 
-      <div class="col-lg-5">
-        <div class="oasis-card">
-          <div class="d-flex justify-content-between align-items-center mb-3">
-            <span class="mono small" style="color: var(--accent-malachite);">// CREDENTIAL_VERIFY</span>
-            <span class="badge bg-success bg-opacity-25 text-success border border-success">Instant Lookup</span>
+      <h1 class="serif fw-bold mb-3" style="font-size: clamp(2.5rem, 5vw, 4.1rem); line-height: 1.08;">
+        Build Real Software.<br />
+        Earn <span class="kinetic-word" id="kineticWord">Verified Offer Letters</span>
+      </h1>
+
+      <p class="mx-auto mb-4" style="font-size: 1.1rem; color: rgba(255,255,255,0.8); max-width: 660px;">
+        An engineering-first learning and virtual internship academy for B.Tech &amp; Diploma students. Master core stacks, complete 4-, 8-, or 14-week capstone builds, and graduate with QR-verifiable credentials.
+      </p>
+
+      <div class="d-flex justify-content-center flex-wrap gap-3 mb-5">
+        {% if user.is_authenticated %}
+          <a href="{% url 'academy:dashboard' %}" class="btn btn-gold px-4 py-3 fs-6 magnetic">Open Student Dashboard &rarr;</a>
+          <a href="{% url 'academy:course_list' %}" class="btn btn-glass-light px-4 py-3 fs-6">Browse Courses</a>
+        {% else %}
+          <a href="{% url 'accounts:register' %}" class="btn btn-gold px-4 py-3 fs-6 magnetic">Register Free Now &rarr;</a>
+          <a href="#courses-strap" class="btn btn-glass-light px-4 py-3 fs-6">Explore Courses</a>
+        {% endif %}
+      </div>
+    </div>
+
+    <!-- Centerpiece Interactive Window -->
+    <div class="center-stage-wrap reveal">
+      <div class="stage-float-badge badge-float-left">
+        <div class="mono" style="font-size: 0.7rem; color: var(--emerald-700); font-weight: 800;">&bull; INSTANT OFFER LETTER</div>
+        <div class="fw-bold small mt-1">8-Week AI &amp; ML Track</div>
+        <div class="mono text-secondary" style="font-size: 0.72rem;">ID: KA-INT-2026-49C2B1</div>
+      </div>
+
+      <div class="stage-window">
+        <div class="stage-topbar">
+          <div class="traffic-dots"><span></span><span></span><span></span></div>
+          <span class="mono small" style="color: rgba(255,255,255,0.68);">{{ SITE_BRAND_NAME }} &middot; Student Engineering Workspace</span>
+          <span class="mono small" style="color: var(--gold-400);">AICTE Aligned</span>
+        </div>
+
+        <div class="row g-0 align-items-center">
+          <div class="col-lg-6">
+            <div class="stage-photo">
+              <img src="https://images.unsplash.com/photo-1522071820081-009f0129c71c?auto=format&fit=crop&w=950&q=85" alt="Engineering students collaborating on capstone software projects" />
+            </div>
           </div>
-          <h5 class="fw-bold mb-2">Verify Offer Letter or Certificate</h5>
-          <p class="text-secondary small mb-3">
-            Enter an Intern ID (<span class="mono">KA-INT-...</span>) or Certificate ID (<span class="mono">KA-CRT-...</span>) to inspect student work.
-          </p>
-          <form method="get" action="{% url 'academy:verify_certificate' %}" class="d-flex gap-2">
-            <input type="text" name="id" class="form-control form-control-oasis mono" placeholder="KA-CRT-2026-XXXXXX" required />
-            <button type="submit" class="btn btn-malachite">Verify</button>
-          </form>
-        </div>
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- Two-Engine Architecture Overview -->
-<section class="py-5">
-  <div class="container">
-    <div class="row g-4 mb-5">
-      <div class="col-md-6">
-        <div class="oasis-card h-100">
-          <span class="pill-tag mb-3">01 · Self-Paced Courses</span>
-          <h3 class="fw-bold mb-2">Documentation-First Curriculum</h3>
-          <p class="text-secondary">
-            Zero bloated filler. Every course is structured section-by-section directly from official technical specifications, complete with original code examples and end-of-section MCQ checkpoints.
-          </p>
-          <a href="{% url 'academy:course_list' %}" class="text-decoration-none fw-semibold" style="color: var(--accent-malachite);">
-            Start Reading Guides →
-          </a>
-        </div>
-      </div>
-
-      <div class="col-md-6">
-        <div class="oasis-card h-100">
-          <span class="pill-tag mb-3">02 · Structured Internships</span>
-          <h3 class="fw-bold mb-2">4, 8 & 14-Week Capstone Tracks</h3>
-          <p class="text-secondary">
-            Follow a clear week-by-week engineering timeline, receive an instant Offer Letter, and graduate by shipping a live deployed website, public GitHub repository, and code walkthrough video.
-          </p>
-          <a href="{% url 'academy:internship_list' %}" class="text-decoration-none fw-semibold" style="color: var(--accent-malachite);">
-            View Internship Tracks →
-          </a>
-        </div>
-      </div>
-    </div>
-
-    <!-- Featured Internship Tracks -->
-    {% if featured_tracks %}
-      <div class="d-flex justify-content-between align-items-end mb-3">
-        <div>
-          <span class="mono small" style="color: var(--accent-malachite);">ACTIVE COHORTS</span>
-          <h3 class="fw-bold mb-0">Featured Internship Tracks</h3>
-        </div>
-        <a href="{% url 'academy:internship_list' %}" class="btn btn-outline-oasis btn-sm">View All</a>
-      </div>
-      <div class="row g-4 mb-5">
-        {% for track in featured_tracks %}
-          <div class="col-md-4">
-            <div class="oasis-card h-100 d-flex flex-column">
-              <div class="d-flex justify-content-between align-items-center mb-2">
-                <span class="badge bg-success bg-opacity-25 text-success border border-success">{{ track.duration_weeks }} Weeks</span>
-                <span class="text-secondary small">{{ track.domain }}</span>
+          <div class="col-lg-6 p-4 p-lg-5">
+            <span class="mono small text-uppercase" style="color: var(--gold-400); letter-spacing: 0.1em;">Academic &amp; Industry Proof</span>
+            <h3 class="serif h3 text-white mt-2 mb-3">Designed for College Credits &amp; Technical Interviews</h3>
+            <p class="small mb-4" style="color: rgba(255,255,255,0.75);">
+              Every student profile links directly to their college roll number, GitHub capstone repository, and live deployed application.
+            </p>
+            <div class="row g-3">
+              <div class="col-6">
+                <div class="metric-tile">
+                  <strong class="fs-4 d-block" style="color: var(--gold-400);">14 Weeks</strong>
+                  <span class="small" style="color: rgba(255,255,255,0.72);">Max Capstone Track</span>
+                </div>
               </div>
-              <h5 class="fw-bold">{{ track.title }}</h5>
-              <p class="text-secondary small flex-grow-1">{{ track.overview|truncatewords:22 }}</p>
-              <a href="{% url 'academy:internship_list' %}" class="btn btn-outline-oasis btn-sm w-100 mt-2">Inspect Roadmap</a>
+              <div class="col-6">
+                <div class="metric-tile">
+                  <strong class="fs-4 d-block" style="color: var(--gold-400);">100% QR</strong>
+                  <span class="small" style="color: rgba(255,255,255,0.72);">Verifiable Credentials</span>
+                </div>
+              </div>
+              <div class="col-6">
+                <div class="metric-tile">
+                  <strong class="fs-4 d-block" style="color: var(--gold-400);">&#8377;0</strong>
+                  <span class="small" style="color: rgba(255,255,255,0.72);">Enrollment &amp; Courses</span>
+                </div>
+              </div>
+              <div class="col-6">
+                <div class="metric-tile">
+                  <strong class="fs-4 d-block" style="color: var(--gold-400);">24/7</strong>
+                  <span class="small" style="color: rgba(255,255,255,0.72);">Self-Paced Portal</span>
+                </div>
+              </div>
             </div>
           </div>
-        {% endfor %}
-      </div>
-    {% endif %}
-
-    <!-- Featured Courses -->
-    {% if featured_courses %}
-      <div class="d-flex justify-content-between align-items-end mb-3">
-        <div>
-          <span class="mono small" style="color: var(--accent-malachite);">TECHNICAL DOCS</span>
-          <h3 class="fw-bold mb-0">Self-Paced Courses</h3>
         </div>
-        <a href="{% url 'academy:course_list' %}" class="btn btn-outline-oasis btn-sm">All Courses</a>
       </div>
-      <div class="row g-4">
-        {% for course in featured_courses %}
-          <div class="col-md-4">
-            <div class="oasis-card h-100 d-flex flex-column">
-              <span class="text-secondary small mb-1">{{ course.domain }} · ~{{ course.estimated_hours }} hrs</span>
-              <h5 class="fw-bold">{{ course.title }}</h5>
-              <p class="text-secondary small flex-grow-1">{{ course.short_description|truncatewords:22 }}</p>
-              <a href="{% url 'academy:course_detail' course.slug %}" class="btn btn-malachite btn-sm w-100 mt-2">Open Docs</a>
-            </div>
-          </div>
-        {% endfor %}
+
+      <div class="stage-float-badge badge-float-right">
+        <div class="mono" style="font-size: 0.7rem; color: var(--gold-600); font-weight: 800;">&#10003; CAPSTONE APPROVED</div>
+        <div class="fw-bold small mt-1">QR Completion Certificate</div>
+        <div class="mono text-secondary" style="font-size: 0.72rem;">ID: KA-CRT-2026-8F92A1</div>
       </div>
-    {% endif %}
+    </div>
   </div>
 </section>
+
+<!-- =========================================================
+     2. WHY USE OUR WEBSITE (6-CARD VALUE BENTO)
+     ========================================================= -->
+<section class="py-5 my-3" id="why-us">
+  <div class="container">
+    <div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-5 reveal">
+      <div>
+        <span class="mono small fw-bold text-uppercase" style="color: var(--gold-600); letter-spacing: 0.12em;">Why Students Choose {{ SITE_BRAND_NAME }}</span>
+        <h2 class="serif display-6 fw-bold mt-1 mb-2" style="color: var(--navy-900);">Built to Solve What Generic Course Sites Ignore</h2>
+        <p class="text-secondary mb-0" style="max-width: 580px;">
+          Watching passive videos doesn't pass technical interviews or satisfy college internship guidelines. Here is what sets our platform apart.
+        </p>
+      </div>
+      {% if not user.is_authenticated %}
+        <a href="{% url 'accounts:register' %}" class="btn btn-navy">Create Free Student Account &rarr;</a>
+      {% endif %}
+    </div>
+
+    <div class="row g-4">
+      <div class="col-md-6 col-lg-4 reveal">
+        <div class="reason-card h-100">
+          <div class="reason-icon">&#128220;</div>
+          <h5 class="fw-bold" style="color: var(--navy-900);">Instant Roll-Number Offer Letters</h5>
+          <p class="text-secondary small mb-0">Enroll in any 4-, 8-, or 14-week track and generate an official Offer Letter carrying your college name, branch, roll number, and unique Intern ID.</p>
+        </div>
+      </div>
+      <div class="col-md-6 col-lg-4 reveal">
+        <div class="reason-card h-100">
+          <div class="reason-icon">&#128272;</div>
+          <h5 class="fw-bold" style="color: var(--navy-900);">Tamper-Proof QR Verification</h5>
+          <p class="text-secondary small mb-0">Recruiters and department faculty can scan your certificate QR code to verify your live GitHub repository, demo link, and completion date.</p>
+        </div>
+      </div>
+      <div class="col-md-6 col-lg-4 reveal">
+        <div class="reason-card h-100">
+          <div class="reason-icon">&#128187;</div>
+          <h5 class="fw-bold" style="color: var(--navy-900);">Real GitHub &amp; Live URL Reviews</h5>
+          <p class="text-secondary small mb-0">No fake multiple-choice-only internships. You ship a working application hosted on Render, Vercel, or GitHub Pages before earning your badge.</p>
+        </div>
+      </div>
+      <div class="col-md-6 col-lg-4 reveal">
+        <div class="reason-card h-100">
+          <div class="reason-icon">&#9889;</div>
+          <h5 class="fw-bold" style="color: var(--navy-900);">Fast, Distraction-Free Courses</h5>
+          <p class="text-secondary small mb-0">Clean technical lessons with copyable code blocks, practice challenges, and graded section quizzes engineered for rapid retention.</p>
+        </div>
+      </div>
+      <div class="col-md-6 col-lg-4 reveal">
+        <div class="reason-card h-100">
+          <div class="reason-icon">&#127891;</div>
+          <h5 class="fw-bold" style="color: var(--navy-900);">4, 8 &amp; 14-Week Semester Tracks</h5>
+          <p class="text-secondary small mb-0">Flexible durations mapped directly to B.Tech and Diploma academic calendars, mini-project windows, and semester internship mandates.</p>
+        </div>
+      </div>
+      <div class="col-md-6 col-lg-4 reveal">
+        <div class="reason-card h-100">
+          <div class="reason-icon">&#127963;</div>
+          <h5 class="fw-bold" style="color: var(--navy-900);">Zero Paywalls to Start Learning</h5>
+          <p class="text-secondary small mb-0">Register free, access all self-paced courses, complete weekly milestones, and build your verified engineering portfolio without upfront fees.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- =========================================================
+     3. COURSES STRAP (DYNAMIC FROM DATABASE)
+     ========================================================= -->
+<section class="py-5" id="courses-strap" style="background: var(--ivory-200); border-top: 1px solid var(--ivory-300); border-bottom: 1px solid var(--ivory-300);">
+  <div class="container">
+    <div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4 reveal">
+      <div>
+        <span class="mono small fw-bold text-uppercase" style="color: var(--gold-600); letter-spacing: 0.12em;">Self-Paced Curriculum</span>
+        <h2 class="serif display-6 fw-bold mt-1 mb-1" style="color: var(--navy-900);">Explore Engineering Courses</h2>
+        <p class="text-secondary mb-0">Register once to unlock all modules, interactive code labs, and graded section assessments.</p>
+      </div>
+      <div class="d-flex align-items-center gap-2">
+        <button type="button" class="arrow-circle-btn" data-scroll-target="courseTrack" data-dir="-1" aria-label="Scroll left">&larr;</button>
+        <button type="button" class="arrow-circle-btn" data-scroll-target="courseTrack" data-dir="1" aria-label="Scroll right">&rarr;</button>
+        <a href="{% url 'academy:course_list' %}" class="btn btn-gold">All Courses</a>
+      </div>
+    </div>
+
+    <div class="horizontal-strap reveal" id="courseTrack">
+      {% for course in featured_courses %}
+        <article class="strap-item-course">
+          <div class="position-relative" style="height: 165px; background: var(--navy-900);">
+            <img src="https://images.unsplash.com/photo-1555066931-4365d14bab8c?auto=format&fit=crop&w=700&q=80" alt="{{ course.title }}" class="w-100 h-100" style="object-fit: cover;" />
+            <span class="position-absolute top-0 start-0 m-3 badge rounded-pill" style="background: rgba(11,25,44,0.9); color: var(--gold-400); border: 1px solid rgba(224,186,78,0.35);">
+              {{ course.domain }}
+            </span>
+          </div>
+          <div class="p-4 d-flex flex-column flex-grow-1">
+            <span class="mono small text-secondary">{{ course.estimated_hours }} Hours &middot; Graded Quizzes</span>
+            <h5 class="fw-bold mt-1 mb-2" style="color: var(--navy-900);">{{ course.title }}</h5>
+            <p class="text-secondary small flex-grow-1 mb-3">{{ course.short_description }}</p>
+            {% if user.is_authenticated %}
+              <a href="{% url 'academy:course_detail' course.slug %}" class="btn btn-navy w-100">Start Course &rarr;</a>
+            {% else %}
+              <a href="{% url 'accounts:register' %}" class="btn btn-navy w-100">Register to Enroll &rarr;</a>
+            {% endif %}
+          </div>
+        </article>
+      {% empty %}
+        <div class="oasis-card w-100 text-center py-4">
+          <p class="text-secondary mb-2">Courses are syncing. Register free to get notified as new modules go live.</p>
+          <a href="{% url 'accounts:register' %}" class="btn btn-gold btn-sm">Register Free</a>
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- =========================================================
+     4. INTERNSHIPS STRAP (DYNAMIC FROM DATABASE)
+     ========================================================= -->
+<section class="py-5" id="internships-strap" style="background: var(--navy-900); color: var(--white);">
+  <div class="container py-2">
+    <div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4 reveal">
+      <div>
+        <span class="mono small fw-bold text-uppercase" style="color: var(--gold-400); letter-spacing: 0.12em;">Project-Based Internships</span>
+        <h2 class="serif display-6 fw-bold text-white mt-1 mb-1">Virtual Internship Tracks</h2>
+        <p class="mb-0" style="color: rgba(255,255,255,0.75);">Select a 4-, 8-, or 14-week track, download your Offer Letter immediately, and submit your capstone for certification.</p>
+      </div>
+      <div class="d-flex align-items-center gap-2">
+        <button type="button" class="arrow-circle-btn" data-scroll-target="internTrack" data-dir="-1" aria-label="Scroll left">&larr;</button>
+        <button type="button" class="arrow-circle-btn" data-scroll-target="internTrack" data-dir="1" aria-label="Scroll right">&rarr;</button>
+        <a href="{% url 'academy:internship_list' %}" class="btn btn-gold">All Tracks &rarr;</a>
+      </div>
+    </div>
+
+    <div class="horizontal-strap reveal" id="internTrack">
+      {% for track in featured_tracks %}
+        <div class="strap-item-intern">
+          <span class="mono small fw-bold px-2 py-1 rounded mb-3 align-self-start" style="background: rgba(224,186,78,0.16); color: var(--gold-400);">
+            {{ track.duration_weeks }} WEEKS &middot; {{ track.domain|upper }}
+          </span>
+          <h4 class="serif text-white mb-2">{{ track.title }}</h4>
+          <p class="small flex-grow-1 mb-3" style="color: rgba(255,255,255,0.75);">{{ track.overview|truncatewords:24 }}</p>
+          <ul class="list-unstyled small mb-4" style="color: rgba(255,255,255,0.88);">
+            <li class="mb-1"><span style="color: var(--gold-400);">&#10003;</span> Instant Offer Letter with Intern ID</li>
+            <li class="mb-1"><span style="color: var(--gold-400);">&#10003;</span> {{ track.duration_weeks }} Weekly Engineering Milestones</li>
+            <li><span style="color: var(--gold-400);">&#10003;</span> QR-Verified Completion Certificate</li>
+          </ul>
+          {% if user.is_authenticated %}
+            <a href="{% url 'academy:internship_enroll' track.slug %}" class="btn btn-gold w-100">Enroll in {{ track.duration_weeks }}-Week Track</a>
+          {% else %}
+            <a href="{% url 'accounts:register' %}" class="btn btn-gold w-100">Register for {{ track.duration_weeks }}-Week Track</a>
+          {% endif %}
+        </div>
+      {% empty %}
+        <div class="p-4 rounded-4 border border-warning text-center w-100">
+          <p class="mb-2">Internship cohorts are opening soon. Create your free student profile now.</p>
+          <a href="{% url 'accounts:register' %}" class="btn btn-gold btn-sm">Register Free</a>
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- =========================================================
+     4B. SIMPLE 4-STEP WORKFLOW
+     ========================================================= -->
+<section class="pt-5 pb-3" id="how-it-works">
+  <div class="container">
+    <div class="mb-4 reveal">
+      <span class="mono small fw-bold text-uppercase" style="color: var(--gold-600); letter-spacing: 0.12em;">Simple 4-Step Workflow</span>
+      <h2 class="serif display-6 fw-bold mt-1 mb-2" style="color: var(--navy-900);">From Registration to Verified Credential</h2>
+      <p class="text-secondary mb-0" style="max-width: 580px;">
+        A clear, transparent progression from free student registration to a QR-verifiable internship or course certificate.
+      </p>
+    </div>
+
+    <div class="row g-4 reveal">
+      <div class="col-md-6 col-lg-3">
+        <div class="workflow-step-card">
+          <span class="workflow-step-pill mono">STEP 01</span>
+          <h5 class="fw-bold mb-2" style="color: var(--navy-900);">Register Your Profile</h5>
+          <p class="text-secondary small mb-0">Create your free student account with your college name, branch, and roll number.</p>
+        </div>
+      </div>
+
+      <div class="col-md-6 col-lg-3">
+        <div class="workflow-step-card">
+          <span class="workflow-step-pill mono">STEP 02</span>
+          <h5 class="fw-bold mb-2" style="color: var(--navy-900);">Complete Courses &amp; Quizzes</h5>
+          <p class="text-secondary small mb-0">Study structured modules at your own pace and pass section quizzes with 70%+.</p>
+        </div>
+      </div>
+
+      <div class="col-md-6 col-lg-3">
+        <div class="workflow-step-card">
+          <span class="workflow-step-pill mono">STEP 03</span>
+          <h5 class="fw-bold mb-2" style="color: var(--navy-900);">Build &amp; Submit Capstone</h5>
+          <p class="text-secondary small mb-0">Follow weekly internship milestones and submit your GitHub repo and live demo link.</p>
+        </div>
+      </div>
+
+      <div class="col-md-6 col-lg-3">
+        <div class="workflow-step-card">
+          <span class="workflow-step-pill mono">STEP 04</span>
+          <h5 class="fw-bold mb-2" style="color: var(--navy-900);">Share QR Certificate</h5>
+          <p class="text-secondary small mb-0">Download your certificate and let recruiters verify it instantly via unique ID.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- =========================================================
+     5. LIVE VERIFIER + FAQ ACCORDION
+     ========================================================= -->
+<section class="py-5 my-3" id="verify-section">
+  <div class="container">
+    <div class="row g-4 align-items-start">
+      <!-- Live Verifier -->
+      <div class="col-lg-6 reveal">
+        <div class="p-4 p-lg-5 rounded-4" style="background: var(--navy-900); color: var(--white); border: 1px solid rgba(197,155,39,0.35);">
+          <span class="mono small fw-bold text-uppercase" style="color: var(--gold-400); letter-spacing: 0.1em;">Live Credential Check</span>
+          <h3 class="serif h3 text-white mt-1 mb-2">Verify Any Certificate or Intern ID</h3>
+          <p class="small mb-3" style="color: rgba(255,255,255,0.75);">
+            Enter a real issued ID to open the official verification record, or test sample IDs below.
+          </p>
+
+          <form action="{% url 'academy:verify_certificate' %}" method="get" class="d-flex gap-2 flex-wrap mb-3">
+            <input type="text" name="id" id="verifyInput" value="KA-CRT-2026-8F92A1" class="form-control form-control-oasis mono flex-grow-1" style="background: rgba(5,13,26,0.75) !important; color: #fff !important; border-color: rgba(255,255,255,0.22) !important;" placeholder="Enter ID..." />
+            <button type="submit" class="btn btn-gold px-4">Verify Live</button>
+          </form>
+
+          <div class="d-flex gap-2 flex-wrap mb-3">
+            <button type="button" class="btn btn-glass-light btn-sm mono id-chip" data-id="KA-CRT-2026-8F92A1" style="font-size:0.74rem;">KA-CRT-2026-8F92A1</button>
+            <button type="button" class="btn btn-glass-light btn-sm mono id-chip" data-id="KA-INT-2026-49C2B1" style="font-size:0.74rem;">KA-INT-2026-49C2B1</button>
+          </div>
+
+          <div class="p-3 rounded-3" style="background: var(--ivory-50); color: var(--ink-900); border: 2px solid var(--gold-500);">
+            <div class="d-flex justify-content-between align-items-center mb-1">
+              <span class="mono badge bg-success-subtle text-success border border-success" id="vStatus">&#10003; SAMPLE PREVIEW</span>
+              <span class="mono small text-secondary" id="vId">KA-CRT-2026-8F92A1</span>
+            </div>
+            <div class="small fw-bold text-uppercase" style="color: var(--gold-600);" id="vType">Internship Completion Certificate</div>
+            <div class="serif fw-bold fs-5" id="vName">Verified Engineering Graduate</div>
+            <div class="small text-secondary" id="vTrack">Applied AI &amp; Recommender Systems (8 Weeks)</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- FAQ Accordion -->
+      <div class="col-lg-6 reveal">
+        <span class="mono small fw-bold text-uppercase" style="color: var(--gold-600); letter-spacing: 0.1em;">Frequently Asked Questions</span>
+        <h3 class="serif h3 fw-bold mt-1 mb-3" style="color: var(--navy-900);">Everything Students Ask Before Registering</h3>
+
+        <div class="d-flex flex-column gap-3">
+          <div class="faq-card open">
+            <button type="button" class="faq-btn">
+              <span>Is registration and course access really free?</span>
+              <span style="color: var(--gold-600);">+</span>
+            </button>
+            <div class="faq-body">
+              Yes. Creating an account, studying all self-paced engineering courses, taking quizzes, and enrolling in internship tracks is 100% free.
+            </div>
+          </div>
+
+          <div class="faq-card">
+            <button type="button" class="faq-btn">
+              <span>How quickly do I get my Internship Offer Letter?</span>
+              <span style="color: var(--gold-600);">+</span>
+            </button>
+            <div class="faq-body">
+              Immediately after completing your student academic profile (Full Name, College, Roll Number, and Branch) and enrolling in a 4-, 8-, or 14-week track.
+            </div>
+          </div>
+
+          <div class="faq-card">
+            <button type="button" class="faq-btn">
+              <span>What is required to earn the Internship Certificate?</span>
+              <span style="color: var(--gold-600);">+</span>
+            </button>
+            <div class="faq-body">
+              You must submit a public GitHub repository URL, a live hosted demo URL, and a short walkthrough video explaining your project for mentor review.
+            </div>
+          </div>
+
+          <div class="faq-card">
+            <button type="button" class="faq-btn">
+              <span>Can my college verify my certificate online?</span>
+              <span style="color: var(--gold-600);">+</span>
+            </button>
+            <div class="faq-body">
+              Yes. Every Offer Letter and Certificate includes a unique ID and scannable QR code pointing directly to our public verification portal.
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+  const hero = document.getElementById("heroStage");
+  const glow = document.getElementById("heroCursorGlow");
+  if (hero && glow) {
+    hero.addEventListener("mousemove", (e) => {
+      const r = hero.getBoundingClientRect();
+      glow.style.left = `${e.clientX - r.left}px`;
+      glow.style.top = `${e.clientY - r.top}px`;
+    });
+  }
+
+  const words = ["Verified Offer Letters", "QR-Verified Certificates", "Production GitHub Projects", "Real Engineering Skills"];
+  const kineticEl = document.getElementById("kineticWord");
+  let idx = 0;
+  setInterval(() => {
+    if (!kineticEl) return;
+    kineticEl.classList.add("swap-out");
+    setTimeout(() => {
+      idx = (idx + 1) % words.length;
+      kineticEl.textContent = words[idx];
+      kineticEl.classList.remove("swap-out");
+    }, 340);
+  }, 3000);
+
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach((entry) => {
+      if (entry.isIntersecting) entry.target.classList.add("in-view");
+    });
+  }, { threshold: 0.12 });
+  document.querySelectorAll(".reveal").forEach((el) => observer.observe(el));
+
+  document.querySelectorAll(".arrow-circle-btn").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const target = document.getElementById(btn.dataset.scrollTarget);
+      const dir = parseInt(btn.dataset.dir, 10);
+      if (target) target.scrollBy({ left: dir * 370, behavior: "smooth" });
+    });
+  });
+
+  document.querySelectorAll(".id-chip").forEach((chip) => {
+    chip.addEventListener("click", () => {
+      document.getElementById("verifyInput").value = chip.dataset.id;
+      document.getElementById("vId").textContent = chip.dataset.id;
+    });
+  });
+
+  document.querySelectorAll(".faq-btn").forEach((btn) => {
+    btn.addEventListener("click", () => btn.parentElement.classList.toggle("open"));
+  });
+});
+</script>
 {% endblock %}

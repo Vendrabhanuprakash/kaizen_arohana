@@ -46,7 +46,7 @@ class Lesson(models.Model):
     title = models.CharField(max_length=200)
     slug = models.SlugField(max_length=220, blank=True)
     content_markdown = models.TextField(
-        help_text="Write original documentation-style tutorial content in Markdown."
+        help_text="Write original module-style tutorial content in Markdown."
     )
     official_docs_url = models.URLField(
         blank=True,

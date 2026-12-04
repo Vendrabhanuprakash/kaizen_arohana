@@ -78,7 +78,7 @@
                 <h6 class="fw-bold mb-0">{{ entry.course.title }}</h6>
                 <span class="mono small" style="color: var(--accent-malachite);">{{ entry.percent }}%</span>
               </div>
-              <p class="text-secondary small mb-2">{{ entry.done }} of {{ entry.total }} documentation lessons completed</p>
+              <p class="text-secondary small mb-2">{{ entry.done }} of {{ entry.total }} lessons completed</p>
               <div class="progress mb-3" style="height: 8px; background: #04110A;">
                 <div class="progress-bar" style="width: {{ entry.percent }}%; background: var(--accent-malachite);"></div>
               </div>
@@ -89,7 +89,7 @@
       </div>
     {% else %}
       <div class="oasis-card text-center py-4">
-        <p class="text-secondary mb-3">Start any documentation-driven course to track section progress here.</p>
+        <p class="text-secondary mb-3">Start any  course to track section progress here.</p>
         <a href="{% url 'academy:course_list' %}" class="btn btn-outline-oasis btn-sm">Open Course Catalog</a>
       </div>
     {% endif %}

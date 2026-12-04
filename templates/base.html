@@ -4,94 +4,181 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>{% block title %}{{ SITE_BRAND_NAME }} | Engineering Courses & Virtual Internships{% endblock %}</title>
+  <title>{% block title %}{{ SITE_BRAND_NAME }} | Engineering Courses &amp; Project Internships{% endblock %}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700;9..144,800&family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
   <link href="{% static 'css/oasis.css' %}" rel="stylesheet" />
   {% block extra_head %}{% endblock %}
 </head>
 <body>
+  <div class="scroll-bar" id="scrollBar"></div>
 
-  <!-- Navigation -->
-  <nav class="navbar navbar-expand-lg navbar-dark navbar-oasis sticky-top">
-    <div class="container">
+  <!-- Custom Glassmorphic Oxford Navy Header -->
+  <header class="site-header" id="siteHeader">
+    <div class="container site-nav-wrap">
       <a class="brand-lockup" href="{% url 'academy:home' %}">
-        <span class="brand-badge mono">KA</span>
-        <span>{{ SITE_BRAND_NAME }}</span>
+        <span class="brand-crest mono">{{ SITE_BRAND_NAME|slice:":2"|upper }}</span>
+        <span class="brand-title">
+          <strong>{{ SITE_BRAND_NAME }}</strong>
+          <span>Engineering Academy</span>
+        </span>
       </a>
 
-      <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#oasisNav" aria-controls="oasisNav" aria-expanded="false" aria-label="Toggle navigation">
-        <span class="navbar-toggler-icon"></span>
-      </button>
+      <nav class="site-nav-links" id="siteNavLinks">
+        <a href="{% url 'academy:home' %}#why-us">Why {{ SITE_BRAND_NAME }}</a>
+        <a href="{% url 'academy:course_list' %}" class="{% if 'courses' in request.path %}active{% endif %}">Courses</a>
+        <a href="{% url 'academy:internship_list' %}" class="{% if 'internships' in request.path %}active{% endif %}">Internships</a>
+        <a href="{% url 'academy:home' %}#how-it-works">How It Works</a>
+        <a href="{% url 'academy:verify_certificate' %}" class="{% if 'verify' in request.path %}active{% endif %}">Verify ID</a>
+      </nav>
 
-      <div class="collapse navbar-collapse" id="oasisNav">
-        <ul class="navbar-nav mx-auto mb-2 mb-lg-0 gap-lg-3">
-          <li class="nav-item">
-            <a class="nav-link nav-link-oasis {% if 'courses' in request.path %}active{% endif %}" href="{% url 'academy:course_list' %}">Courses</a>
-          </li>
-          <li class="nav-item">
-            <a class="nav-link nav-link-oasis {% if 'internships' in request.path %}active{% endif %}" href="{% url 'academy:internship_list' %}">Internships</a>
-          </li>
-          <li class="nav-item">
-            <a class="nav-link nav-link-oasis {% if 'verify' in request.path %}active{% endif %}" href="{% url 'academy:verify_certificate' %}">Verify ID</a>
-          </li>
-        </ul>
-
-        <div class="d-flex align-items-center gap-2 mt-3 mt-lg-0">
-          {% if user.is_authenticated %}
-            <a href="{% url 'academy:dashboard' %}" class="btn btn-outline-oasis btn-sm">Dashboard</a>
-            <a href="{% url 'accounts:profile' %}" class="btn btn-outline-oasis btn-sm d-inline-flex align-items-center gap-2">
-              <span class="rounded-circle d-inline-block" style="width:8px; height:8px; background: var(--accent-malachite);"></span>
-              <span>{{ user.profile.full_name|default:user.username }}</span>
-              {% if user.profile.roll_number %}
-                <span class="mono small text-secondary">({{ user.profile.roll_number }})</span>
-              {% endif %}
-            </a>
-            <form method="post" action="{% url 'accounts:logout' %}" class="d-inline">
-              {% csrf_token %}
-              <button type="submit" class="btn btn-malachite btn-sm">Logout</button>
-            </form>
-          {% else %}
-            <a href="{% url 'accounts:login' %}" class="btn btn-outline-oasis btn-sm">Log In</a>
-            <a href="{% url 'accounts:register' %}" class="btn btn-malachite btn-sm">Start Learning</a>
-          {% endif %}
-        </div>
+      <div class="site-nav-actions">
+        {% if user.is_authenticated %}
+          <a href="{% url 'academy:dashboard' %}" class="btn btn-glass-light btn-sm">Dashboard</a>
+          <a href="{% url 'accounts:profile' %}" class="btn btn-glass-light btn-sm d-inline-flex align-items-center gap-2">
+            <span class="rounded-circle d-inline-block" style="width:8px; height:8px; background: var(--gold-400);"></span>
+            <span>{{ user.profile.full_name|default:user.username }}</span>
+            {% if user.profile.roll_number %}
+              <span class="mono small" style="color: var(--gold-400);">({{ user.profile.roll_number }})</span>
+            {% endif %}
+          </a>
+          <form method="post" action="{% url 'accounts:logout' %}" class="d-inline">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-gold btn-sm">Logout</button>
+          </form>
+        {% else %}
+          <a href="{% url 'accounts:login' %}" class="btn btn-glass-light btn-sm">Log In</a>
+          <a href="{% url 'accounts:register' %}" class="btn btn-gold btn-sm magnetic">Register Free</a>
+        {% endif %}
       </div>
-    </div>
-  </nav>
 
-  <!-- Django Messages -->
+      <button type="button" class="site-mobile-btn" id="siteMobileBtn" aria-label="Toggle Menu">&#9776;</button>
+    </div>
+
+    <!-- Mobile Drawer -->
+    <div class="site-mobile-drawer" id="siteMobileDrawer">
+      <a href="{% url 'academy:home' %}#why-us">Why {{ SITE_BRAND_NAME }}</a>
+      <a href="{% url 'academy:course_list' %}">Courses</a>
+      <a href="{% url 'academy:internship_list' %}">Internships</a>
+      <a href="{% url 'academy:home' %}#how-it-works">How It Works</a>
+      <a href="{% url 'academy:verify_certificate' %}">Verify ID</a>
+      <hr style="border-color: rgba(255,255,255,0.12);" />
+      {% if user.is_authenticated %}
+        <a href="{% url 'academy:dashboard' %}">Dashboard</a>
+        <a href="{% url 'accounts:profile' %}">Profile ({{ user.username }})</a>
+      {% else %}
+        <a href="{% url 'accounts:login' %}">Log In</a>
+        <a href="{% url 'accounts:register' %}" class="btn btn-gold btn-sm mt-2">Register Free</a>
+      {% endif %}
+    </div>
+  </header>
+
+  <!-- Flash Messages -->
   {% if messages %}
     <div class="container mt-3">
       {% for message in messages %}
-        <div class="alert alert-dark border-success text-light d-flex justify-content-between align-items-center mb-2" style="background:#0D2818; border-color:#16DB65 !important;">
+        <div class="alert d-flex justify-content-between align-items-center mb-2 shadow-sm" style="background: var(--navy-900); color: var(--white); border: 1px solid var(--gold-500); border-radius: 12px;">
           <span>{{ message }}</span>
-          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="alert"></button>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="alert" aria-label="Close"></button>
         </div>
       {% endfor %}
     </div>
   {% endif %}
 
-  <!-- Main Page Content -->
+  <!-- Main Content -->
   <main class="flex-grow-1">
     {% block content %}{% endblock %}
   </main>
 
-  <!-- Footer -->
-  <footer class="oasis-footer">
-    <div class="container d-flex flex-column flex-md-row justify-content-between align-items-center gap-3">
-      <div>
-        <strong class="text-white">{{ SITE_BRAND_NAME }}</strong> — Documentation-Driven Courses & Project Internships for Engineering Students.
+  <!-- Multi-Column Classic Academic Footer -->
+  <footer class="classic-footer">
+    <div class="container">
+      <div class="row g-4 pb-4 border-bottom" style="border-color: rgba(255, 255, 255, 0.1) !important;">
+        <div class="col-lg-5">
+          <div class="d-flex align-items-center gap-2 mb-2">
+            <span class="brand-crest mono" style="width:32px; height:32px; font-size:0.85rem;">{{ SITE_BRAND_NAME|slice:":2"|upper }}</span>
+            <strong class="text-white fs-5">{{ SITE_BRAND_NAME }}</strong>
+          </div>
+          <p class="small mb-0" style="color: rgba(255, 255, 255, 0.72); max-width: 360px;">
+            Self-paced engineering courses and 4-, 8-, and 14-week project internships with QR-verifiable Offer Letters and Certificates.
+          </p>
+        </div>
+
+        <div class="col-6 col-lg-2">
+          <h6 class="footer-heading">Curriculum</h6>
+          <ul class="list-unstyled d-flex flex-column gap-2 mb-0 small">
+            <li><a href="{% url 'academy:course_list' %}">All Courses</a></li>
+            <li><a href="{% url 'academy:internship_list' %}">4-Week Sprint</a></li>
+            <li><a href="{% url 'academy:internship_list' %}">8-Week Track</a></li>
+            <li><a href="{% url 'academy:internship_list' %}">14-Week Capstone</a></li>
+          </ul>
+        </div>
+
+        <div class="col-6 col-lg-2">
+          <h6 class="footer-heading">Credentials</h6>
+          <ul class="list-unstyled d-flex flex-column gap-2 mb-0 small">
+            <li><a href="{% url 'academy:verify_certificate' %}">Verify Certificate</a></li>
+            <li><a href="{% url 'academy:verify_certificate' %}">Verify Offer Letter</a></li>
+          </ul>
+        </div>
+
+        <div class="col-lg-3">
+          <h6 class="footer-heading">Student Portal</h6>
+          <ul class="list-unstyled d-flex flex-column gap-2 mb-0 small">
+            {% if user.is_authenticated %}
+              <li><a href="{% url 'academy:dashboard' %}">Student Dashboard</a></li>
+              <li><a href="{% url 'accounts:profile' %}">Academic Profile</a></li>
+            {% else %}
+              <li><a href="{% url 'accounts:register' %}">Register Free Account</a></li>
+              <li><a href="{% url 'accounts:login' %}">Student Login</a></li>
+            {% endif %}
+          </ul>
+        </div>
       </div>
-      <div class="d-flex gap-4">
-        <a href="{% url 'academy:course_list' %}" class="text-decoration-none text-secondary">Curriculum</a>
-        <a href="{% url 'academy:internship_list' %}" class="text-decoration-none text-secondary">4/8/14-Week Tracks</a>
-        <a href="{% url 'academy:verify_certificate' %}" class="text-decoration-none text-secondary">Verify ID</a>
+
+      <div class="d-flex flex-column flex-sm-row justify-content-between align-items-center gap-2 pt-3 small" style="color: rgba(255, 255, 255, 0.55);">
+        <span>&copy; {% now "Y" %} {{ SITE_BRAND_NAME }}. All rights reserved.</span>
+        <span>Built for Engineering Students &middot; India</span>
       </div>
     </div>
   </footer>
 
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      const scrollBar = document.getElementById("scrollBar");
+      const header = document.getElementById("siteHeader");
+      const mobileBtn = document.getElementById("siteMobileBtn");
+      const mobileDrawer = document.getElementById("siteMobileDrawer");
+
+      window.addEventListener("scroll", () => {
+        const y = window.scrollY;
+        const max = document.documentElement.scrollHeight - window.innerHeight;
+        if (scrollBar) scrollBar.style.width = `${max > 0 ? (y / max) * 100 : 0}%`;
+        if (header) header.classList.toggle("scrolled", y > 40);
+      }, { passive: true });
+
+      if (mobileBtn && mobileDrawer) {
+        mobileBtn.addEventListener("click", () => {
+          mobileDrawer.classList.toggle("open");
+        });
+      }
+
+      document.querySelectorAll(".magnetic").forEach((btn) => {
+        btn.addEventListener("mousemove", (e) => {
+          const r = btn.getBoundingClientRect();
+          const x = (e.clientX - r.left - r.width / 2) * 0.16;
+          const y = (e.clientY - r.top - r.height / 2) * 0.22;
+          btn.style.transform = `translate(${x}px, ${y}px)`;
+        });
+        btn.addEventListener("mouseleave", () => {
+          btn.style.transform = "translate(0, 0)";
+        });
+      });
+    });
+  </script>
   {% block extra_js %}{% endblock %}
 </body>
 </html>

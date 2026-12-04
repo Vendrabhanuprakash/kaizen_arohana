@@ -4,17 +4,18 @@
 {% block content %}
 <div class="container py-5">
   <!-- Header Banner -->
+<!-- Header Banner -->
   <div class="d-flex flex-column flex-lg-row justify-content-between align-items-lg-end gap-3 mb-4">
     <div>
-      <span class="pill-tag mb-2">Documentation-Driven Curriculum</span>
-      <h1 class="fw-bold display-6 mb-2">Engineering Tracks &amp; Self-Paced Courses</h1>
+      <span class="pill-tag mb-2">Self-Paced Curriculum</span>
+      <h1 class="fw-bold display-6 mb-2">Engineering Courses</h1>
       <p class="text-secondary mb-0" style="max-width: 640px;">
-        Structured technical modules modeled on official documentation—complete with hands-on code labs, section assessments, and QR-verifiable certificates.
+        Structured technical modules with hands-on code labs, section assessments, and QR-verifiable certificates.
       </p>
     </div>
     <div class="meta-chip py-2 px-3">
       <span style="color: var(--accent-malachite);">●</span>
-      <span>{{ courses|length }} Active Track{{ courses|length|pluralize }}</span>
+      <span>{{ courses|length }} Active Course{{ courses|length|pluralize }}</span>
     </div>
   </div>
 
