@@ -859,3 +859,162 @@ main .text-light:not(.btn):not(.badge) {
   padding-bottom: 1.25rem !important;
   margin-top: -14px !important;
 }
+/* =========================================================
+   STEP-TO-STEP TWIN-RAIL WINDING WORKFLOW (#how-it-works)
+   ========================================================= */
+.workflow-section {
+  background: var(--ivory-100);
+  padding: 5.5rem 0;
+  border-bottom: 1px solid var(--ivory-300);
+  position: relative;
+  overflow-x: clip;
+}
+
+.pathway-canvas {
+  position: relative;
+  width: 100%;
+  max-width: 1200px;
+  margin: 2.25rem auto 0;
+  height: 860px;
+  padding-inline: 1.25rem;
+}
+
+.pathway-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 1;
+  overflow: visible;
+}
+
+.step-node-card {
+  position: relative;
+  z-index: 3;
+  width: 330px;
+  max-width: 100%;
+  background: var(--white);
+  border: 1.5px solid var(--ivory-300);
+  border-radius: 18px;
+  padding: 1.15rem 1.3rem;
+  box-shadow: 0 16px 38px rgba(11, 25, 44, 0.09);
+  cursor: pointer;
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+              border-color 0.28s ease,
+              box-shadow 0.28s ease,
+              background 0.28s ease;
+}
+
+.step-node-card.active {
+  border-color: var(--gold-500);
+  transform: translateY(-4px);
+  box-shadow: 0 22px 46px rgba(197, 155, 39, 0.22);
+}
+
+.step-node-card.active .step-card-header {
+  background: var(--navy-900);
+  color: var(--white);
+}
+
+.step-node-card:hover,
+.step-node-card.active:hover {
+  z-index: 5;
+  border-color: var(--gold-400);
+  transform: translateY(-8px) scale(1.02);
+  box-shadow: 0 26px 56px rgba(11, 25, 44, 0.16), 0 0 0 3px rgba(197, 155, 39, 0.22);
+}
+
+.step-node-card:hover .step-card-header {
+  background: var(--navy-900);
+  color: var(--white);
+}
+
+.step-node-card:hover .step-badge {
+  background: var(--gold-500);
+  color: var(--navy-950);
+  border-color: var(--gold-400);
+}
+
+.step-node-card.step-card-4.converted {
+  border-color: var(--gold-500);
+  background: linear-gradient(180deg, var(--white) 0%, #FFFDF7 100%);
+  transform: translateY(-6px) scale(1.015);
+  box-shadow: 0 24px 52px rgba(197, 155, 39, 0.3);
+}
+
+.step-node-card.step-card-4.converted:hover {
+  transform: translateY(-9px) scale(1.025);
+}
+
+.step-node-card.step-card-4.converted .step-card-header {
+  background: var(--navy-950);
+  color: var(--white);
+}
+
+.step-node-card.step-card-4.converted .step-badge {
+  background: var(--gold-500);
+  color: var(--navy-950);
+  border-color: var(--gold-400);
+}
+
+.step-card-header {
+  margin: -1.15rem -1.3rem 0.85rem;
+  padding: 0.7rem 1.2rem;
+  border-radius: 16px 16px 0 0;
+  background: var(--ivory-50);
+  border-bottom: 1px solid var(--ivory-300);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  transition: background 0.25s ease, color 0.25s ease;
+}
+
+.step-badge {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.7rem;
+  font-weight: 800;
+  padding: 0.2rem 0.65rem;
+  border-radius: 999px;
+  background: var(--gold-100);
+  color: var(--gold-600);
+  border: 1px solid rgba(197, 155, 39, 0.4);
+  transition: background 0.25s ease, color 0.25s ease;
+}
+
+.step-node-card.active .step-badge {
+  background: var(--gold-500);
+  color: var(--navy-950);
+  border-color: var(--gold-400);
+}
+
+@media (min-width: 992px) {
+  .pathway-canvas { padding-inline: 0; }
+  .step-card-1 { position: absolute; top: 18px; left: 15%; }
+  .step-card-2 { position: absolute; top: 105px; right: 11%; }
+  .step-card-3 { position: absolute; top: 465px; left: 15%; }
+  .step-card-4 { position: absolute; top: 645px; right: 13%; }
+}
+
+@media (max-width: 991px) {
+  .pathway-canvas {
+    height: auto;
+    min-height: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+    padding-inline: 1.5rem;
+  }
+  .pathway-svg { display: none; }
+  .step-node-card { width: 100%; }
+}
+
+@media (max-width: 575px) {
+  .pathway-canvas { padding-inline: 1.25rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .step-node-card,
+  .step-card-header,
+  .step-badge { transition: none; }
+}
