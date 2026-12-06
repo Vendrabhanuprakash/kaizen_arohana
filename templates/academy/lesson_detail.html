@@ -61,7 +61,7 @@
 
               {% if sec.questions.exists %}
                 <a href="{% url 'academy:section_quiz' course.slug sec.id %}"
-                   class="btn btn-sm w-100 mt-2 {% if sec.id in passed_section_ids %}btn-outline-oasis{% else %}btn-outline-oasis{% endif %}"
+                   class="btn btn-sm w-100 mt-2 btn-outline-oasis"
                    style="font-size: 0.78rem;">
                   {% if sec.id in passed_section_ids %}✓ Section {{ sec.order }} Quiz Passed{% else %}📝 Section {{ sec.order }} Assessment{% endif %}
                 </a>
@@ -72,7 +72,7 @@
       </div>
     </div>
 
-<!-- Main Lesson Reader -->
+    <!-- Main Lesson Reader -->
     <div class="col-lg-8 col-xl-9">
       <div class="doc-reader-card">
         <div class="d-flex flex-wrap justify-content-between align-items-start gap-3 border-bottom pb-3 mb-4" style="border-color: var(--border-forest) !important;">
@@ -139,24 +139,352 @@
     </div>
   </div>
 </div>
+
+<style>
+  .codehilite {
+    position: relative;
+    border: 1px solid var(--border-forest, #1f3d2b);
+    border-radius: 10px;
+    background: #050e09;
+    overflow: hidden;
+  }
+  .codehilite pre {
+    margin: 0;
+    padding: 2.75rem 1rem 1rem 1rem;
+    overflow-x: auto;
+  }
+  .code-actions {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    z-index: 3;
+  }
+  .code-actions .copy-code-btn,
+  .code-actions .try-code-btn {
+    position: static !important;
+    top: auto !important;
+    right: auto !important;
+    bottom: auto !important;
+    left: auto !important;
+    margin: 0 !important;
+    padding: 4px 11px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    line-height: 1.3;
+    border-radius: 6px;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: all 0.15s ease;
+  }
+  .try-code-btn {
+    border: 1px solid rgba(34, 197, 94, 0.5);
+    background: rgba(16, 185, 129, 0.14);
+    color: #a7f3d0;
+  }
+  .try-code-btn:hover,
+  .try-code-btn.active {
+    background: var(--accent-malachite, #10b981);
+    border-color: var(--accent-malachite, #10b981);
+    color: #050e09;
+  }
+  .split-sandbox-card {
+    margin-top: 12px;
+    border-radius: 12px;
+    background: #06120c;
+    border: 1px solid rgba(197, 155, 39, 0.4);
+    overflow: hidden;
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
+  }
+  .split-sandbox-header {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    padding: 9px 14px;
+    background: #091a11;
+    border-bottom: 1px solid var(--border-forest, #1f3d2b);
+    font-size: 0.8rem;
+  }
+  .split-sandbox-badge {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    color: #eab308;
+    font-weight: 600;
+  }
+  .split-sandbox-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  @media (max-width: 991.98px) {
+    .split-sandbox-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+  .split-pane {
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+  }
+  .split-pane-left {
+    border-right: 1px solid var(--border-forest, #1f3d2b);
+  }
+  @media (max-width: 991.98px) {
+    .split-pane-left {
+      border-right: none;
+      border-bottom: 1px solid var(--border-forest, #1f3d2b);
+    }
+  }
+  .split-pane-label {
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: #9ca3af;
+    margin-bottom: 8px;
+    font-weight: 600;
+  }
+  .split-editor {
+    width: 100%;
+    min-height: 190px;
+    flex: 1;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-size: 0.84rem;
+    line-height: 1.5;
+    background: #040b07;
+    color: #f8f5f0;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 8px;
+    padding: 10px 12px;
+    resize: vertical;
+  }
+  .split-editor:focus {
+    outline: none;
+    border-color: rgba(197, 155, 39, 0.75);
+  }
+  .split-console {
+    min-height: 190px;
+    flex: 1;
+    padding: 10px 12px;
+    border-radius: 8px;
+    background: #030805;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    color: #d1fae5;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-size: 0.82rem;
+    line-height: 1.5;
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+  .split-preview-frame {
+    width: 100%;
+    min-height: 190px;
+    flex: 1;
+    background: #ffffff;
+    border-radius: 8px;
+    border: 1px solid rgba(255, 255, 255, 0.15);
+  }
+</style>
+
 <script>
 document.addEventListener("DOMContentLoaded", () => {
   document.querySelectorAll(".progress-oasis-bar[data-progress]").forEach((bar) => {
     bar.style.width = `${bar.dataset.progress}%`;
   });
 
+  function getCookie(name) {
+    const match = document.cookie.match(new RegExp("(^| )" + name + "=([^;]+)"));
+    return match ? decodeURIComponent(match[2]) : "";
+  }
+
+  const csrfToken =
+    document.querySelector("[name=csrfmiddlewaretoken]")?.value || getCookie("csrftoken");
+  const runUrl = "{% url 'academy:run_code' %}";
+
+  function isHtmlSnippet(text) {
+    const trimmed = text.trim();
+    return (
+      /^<!doctype html/i.test(trimmed) ||
+      /^<(html|head|body|div|section|article|header|footer|form|table|ul|ol|p|h[1-6]|a|img|button|input|label)\b/i.test(trimmed)
+    );
+  }
+
   document.querySelectorAll(".codehilite").forEach((block) => {
-    const btn = document.createElement("button");
-    btn.type = "button";
-    btn.className = "copy-code-btn";
-    btn.textContent = "Copy";
-    btn.addEventListener("click", async () => {
-      const code = block.querySelector("pre")?.innerText || "";
-      await navigator.clipboard.writeText(code);
-      btn.textContent = "Copied!";
-      setTimeout(() => (btn.textContent = "Copy"), 1800);
+    const pre = block.querySelector("pre");
+    if (!pre) return;
+
+    // Ensure only one copy button and one try button exist per code block
+    block.querySelectorAll(".copy-code-btn, .try-code-btn, .code-actions").forEach((el) => el.remove());
+
+    const actions = document.createElement("div");
+    actions.className = "code-actions";
+
+    const tryBtn = document.createElement("button");
+    tryBtn.type = "button";
+    tryBtn.className = "try-code-btn";
+    tryBtn.textContent = "Try It";
+
+    const copyBtn = document.createElement("button");
+    copyBtn.type = "button";
+    copyBtn.className = "copy-code-btn";
+    copyBtn.textContent = "Copy";
+    copyBtn.addEventListener("click", async () => {
+      await navigator.clipboard.writeText(pre.innerText || "");
+      copyBtn.textContent = "Copied!";
+      setTimeout(() => (copyBtn.textContent = "Copy"), 1800);
     });
-    block.appendChild(btn);
+
+    let sandboxCard = null;
+
+    tryBtn.addEventListener("click", () => {
+      if (sandboxCard) {
+        const isHidden = sandboxCard.style.display === "none";
+        sandboxCard.style.display = isHidden ? "block" : "none";
+        tryBtn.classList.toggle("active", isHidden);
+        return;
+      }
+
+      const initialCode = pre.innerText || "";
+      const htmlMode = isHtmlSnippet(initialCode);
+
+      sandboxCard = document.createElement("div");
+      sandboxCard.className = "split-sandbox-card";
+
+      const header = document.createElement("div");
+      header.className = "split-sandbox-header";
+
+      const badge = document.createElement("span");
+      badge.className = "split-sandbox-badge";
+      badge.textContent = htmlMode ? "Interactive HTML Preview" : "Interactive Python Sandbox";
+
+      const headerControls = document.createElement("div");
+      headerControls.className = "d-flex align-items-center gap-2";
+
+      const runBtn = document.createElement("button");
+      runBtn.type = "button";
+      runBtn.className = "btn btn-sm btn-malachite py-1 px-3";
+      runBtn.textContent = htmlMode ? "Render Preview" : "▶ Run Code";
+
+      const resetBtn = document.createElement("button");
+      resetBtn.type = "button";
+      resetBtn.className = "btn btn-sm btn-outline-oasis py-1 px-2";
+      resetBtn.textContent = "Reset";
+
+      headerControls.appendChild(runBtn);
+      headerControls.appendChild(resetBtn);
+      header.appendChild(badge);
+      header.appendChild(headerControls);
+
+      const grid = document.createElement("div");
+      grid.className = "split-sandbox-grid";
+
+      const leftPane = document.createElement("div");
+      leftPane.className = "split-pane split-pane-left";
+
+      const leftLabel = document.createElement("div");
+      leftLabel.className = "split-pane-label";
+      leftLabel.textContent = "Editable Code";
+
+      const editor = document.createElement("textarea");
+      editor.className = "split-editor";
+      editor.value = initialCode;
+
+      leftPane.appendChild(leftLabel);
+      leftPane.appendChild(editor);
+
+      const rightPane = document.createElement("div");
+      rightPane.className = "split-pane";
+
+      const rightLabel = document.createElement("div");
+      rightLabel.className = "split-pane-label";
+      rightLabel.textContent = htmlMode ? "Live Preview" : "Output Console";
+
+      rightPane.appendChild(rightLabel);
+
+      let previewFrame = null;
+      let consoleBox = null;
+
+      if (htmlMode) {
+        previewFrame = document.createElement("iframe");
+        previewFrame.className = "split-preview-frame";
+        previewFrame.setAttribute("sandbox", "allow-scripts");
+        previewFrame.srcdoc = initialCode;
+        rightPane.appendChild(previewFrame);
+      } else {
+        consoleBox = document.createElement("div");
+        consoleBox.className = "split-console";
+        consoleBox.textContent = "Click '▶ Run Code' to see output here.";
+        rightPane.appendChild(consoleBox);
+      }
+
+      resetBtn.addEventListener("click", () => {
+        editor.value = initialCode;
+        if (htmlMode && previewFrame) {
+          previewFrame.srcdoc = initialCode;
+        } else if (consoleBox) {
+          consoleBox.style.color = "#d1fae5";
+          consoleBox.textContent = "Code reset. Click '▶ Run Code' to execute.";
+        }
+      });
+
+      runBtn.addEventListener("click", async () => {
+        if (htmlMode && previewFrame) {
+          previewFrame.srcdoc = editor.value;
+          return;
+        }
+
+        runBtn.disabled = true;
+        runBtn.textContent = "Running...";
+        if (consoleBox) {
+          consoleBox.style.color = "#f8f5f0";
+          consoleBox.textContent = "Executing...";
+        }
+
+        try {
+          const response = await fetch(runUrl, {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              "X-CSRFToken": csrfToken,
+            },
+            body: JSON.stringify({ code: editor.value }),
+          });
+          const data = await response.json();
+
+          if (consoleBox) {
+            if (data.status === "ok") {
+              consoleBox.style.color = "#86efac";
+              consoleBox.textContent = data.output || "(Program finished with no output)";
+            } else {
+              consoleBox.style.color = "#fca5a5";
+              consoleBox.textContent = data.error || data.output || "Execution error.";
+            }
+          }
+        } catch (err) {
+          if (consoleBox) {
+            consoleBox.style.color = "#fca5a5";
+            consoleBox.textContent = "Network or server error while running code.";
+          }
+        } finally {
+          runBtn.disabled = false;
+          runBtn.textContent = "▶ Run Code";
+        }
+      });
+
+      grid.appendChild(leftPane);
+      grid.appendChild(rightPane);
+
+      sandboxCard.appendChild(header);
+      sandboxCard.appendChild(grid);
+
+      block.insertAdjacentElement("afterend", sandboxCard);
+      tryBtn.classList.add("active");
+    });
+
+    actions.appendChild(tryBtn);
+    actions.appendChild(copyBtn);
+    block.appendChild(actions);
   });
 });
 </script>

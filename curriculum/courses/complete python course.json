@@ -1,0 +1,545 @@
+{
+  "slug": "complete-python-programming-course",
+  "title": "Complete Python Programming & Development",
+  "domain": "Programming Language",
+  "short_description": "A complete end-to-end Python course covering environment setup, core syntax, control flow, data collections, functions, object-oriented programming, standard library & practical development, and concurrency, testing, and deployment.",
+  "estimated_hours": 24,
+  "is_published": true,
+  "sections": [
+    {
+      "order": 1,
+      "title": "Getting Started & Python Fundamentals",
+      "lessons": [
+        {
+          "order": 1,
+          "slug": "installing-running-python-and-print",
+          "title": "Installing Python, Running Scripts, Print, and Comments",
+          "official_docs_url": "https://docs.python.org/3/tutorial/interpreter.html",
+          "content_markdown": "## Concept & Mental Model\nProgramming is writing clear instructions that a computer can follow step by step. Python is a high-level, readable programming language used across web backends, automation scripts, data processing, machine learning, and backend APIs.\n\nInstall Python 3 from python.org (or use a trusted coding environment/playground) and run a `.py` file from your terminal using `python script.py` or `python3 script.py`. The built-in `print()` function displays text and values on screen, while a `#` character outside a string literal starts a single-line comment that Python ignores during execution.\n\n```python\n# Print a welcome message and a numeric value\nprint(\"Welcome to Python\")\nprint(\"Active users:\", 120)\n```\n\nExpected output:\n```text\nWelcome to Python\nActive users: 120\n```\n\n### Key Rules & Common Pitfalls\n1. **Comments only start outside strings:** A `#` inside quotes like `\"Order #101\"` is normal text, not a comment.\n2. **Quotes define string literals:** Unquoted words like `print(Hello)` cause a `NameError` because Python treats unquoted names as variable identifiers.\n3. **Indentation has meaning:** In Python, leading spaces group blocks of code; mixing tabs and spaces inconsistently causes `IndentationError`.\n\n### Practice Exercise\nCreate a small script with a comment at the top, print your city name and current year, and include `#42` inside a printed string."
+        },
+        {
+          "order": 2,
+          "slug": "variables-data-types-and-references",
+          "title": "Variables, Core Data Types, and Object References",
+          "official_docs_url": "https://docs.python.org/3/tutorial/introduction.html#using-python-as-a-calculator",
+          "content_markdown": "## Concept & Mental Model\nA **variable** is a name bound to an object in memory so you can reuse data instead of repeating literal values. Core built-in data types include `int` (whole numbers like `10`), `float` (decimal numbers like `3.5`), `str` (text like `\"Python\"`), and `bool` (`True` or `False`).\n\nIn Python, variables act as references to objects rather than fixed memory boxes of a rigid width. Rebinding a name (`count = 20`) points `count` to another object; if other references still point to the earlier object, it remains reachable, and unreachable objects may be reclaimed by garbage collection without a guarantee of instant cleanup.\n\n```python\ncourse_name = \"Python\"\nlessons_count = 40\ncompletion_ratio = 0.25\nis_active = True\n\nprint(type(course_name).__name__, lessons_count, completion_ratio, is_active)\n```\n\nExpected output:\n```text\nstr 40 0.25 True\n```\n\n### Key Rules & Common Pitfalls\n1. **Naming rules:** Variable names use letters, digits, and underscores (`_`), cannot start with a digit, cannot contain spaces or hyphens, and cannot be Python reserved keywords (`if`, `for`, `class`, `return`, etc.).\n2. **Case sensitivity:** `score` and `Score` are two distinct names.\n3. **Avoid assuming fixed object identity:** Do not rely on implementation-level caching for small numbers or strings when comparing values; use `==` for value equality.\n\n### Practice Exercise\nAssign an `int`, a `float`, a `str`, and a `bool` to four descriptive `snake_case` variables and print each value along with its type name."
+        },
+        {
+          "order": 3,
+          "slug": "input-type-conversion-and-f-strings",
+          "title": "User Input, Type Conversion, and f-Strings",
+          "official_docs_url": "https://docs.python.org/3/tutorial/inputoutput.html#fancier-output-formatting",
+          "content_markdown": "## Concept & Mental Model\nThe `input()` function pauses to read what the user types and always returns a `str` (string). To do math on numeric text, convert it explicitly with `int()` or `float()`. Once conditions are introduced later, you can also check `.isdigit()` or `.strip()` before converting untrusted user input.\n\n**f-strings** (`f\"...{expression}...\"`) embed expressions directly inside string literals cleanly and legibly.\n\n```python\nraw_price = \"150\"\nraw_qty = \"3\"\nprice = int(raw_price)\nqty = int(raw_qty)\ntotal = price * qty\n\nprint(f\"Subtotal for {qty} items at {price} each: {total}\")\n```\n\nExpected output:\n```text\nSubtotal for 3 items at 150 each: 450\n```\n\n### Key Rules & Common Pitfalls\n1. **`input()` always returns `str`:** Adding `input(\"Age: \") + 1` without `int()` raises `TypeError`.\n2. **Invalid conversions raise `ValueError`:** Calling `int(\"abc\")` or `int(\"12.5\")` raises `ValueError`; float strings like `\"12.5\"` first convert via `float(\"12.5\")`.\n3. **Keep f-strings readable:** Put straightforward expressions inside `{...}` rather than overly dense logic.\n\n### Practice Exercise\nConvert `width_str = \"6\"` and `height_str = \"4\"` to `int`, compute the area, and print the result using an f-string."
+        },
+        {
+          "order": 4,
+          "slug": "operators-strings-and-augmented-assignment",
+          "title": "Operators, Strings, and Augmented Assignment",
+          "official_docs_url": "https://docs.python.org/3/reference/expressions.html",
+          "content_markdown": "## Concept & Mental Model\nPython provides arithmetic operators (`+`, `-`, `*`, `/`, `//`, `%`, `**`), comparison operators (`==`, `!=`, `<`, `<=`, `>`, `>=`), logical operators (`and`, `or`, `not`), and **augmented assignment** operators (`+=`, `-=`, `*=`, `/=`) that update a variable in place or by rebinding.\n\nFor ordinary `int` and `float` operands, `/` performs true division returning a `float` (e.g., `5 / 2` is `2.5`), `//` performs floor division (rounding toward negative infinity, e.g., `-5 // 2` is `-3`), `%` gives the remainder, and `**` computes exponentiation. For strings, `+` concatenates (`str` + `str`), and multiplying a `str` by an `int` repeats it (`\"ha\" * 3` is `\"hahaha\"`), whereas multiplying a `str` by a `float` raises `TypeError`.\n\n```python\ntitle = \"  python course  \".strip().capitalize()\nbalance = 500\nbalance -= 120\nbalance += 30\n\nprint(title)\nprint(\"Balance:\", balance)\nprint(\"Floor/Mod:\", 17 // 5, 17 % 5)\nprint(\"Repeat:\", \"go! \" * 2)\n```\n\nExpected output:\n```text\nPython course\nBalance: 410\nFloor/Mod: 3 2\nRepeat: go! go! \n```\n\n### Key Rules & Common Pitfalls\n1. **String methods return new strings:** Strings are immutable, so `.strip()`, `.lower()`, `.upper()`, and `.capitalize()` return a new string rather than mutating the original in place.\n2. **Do not multiply strings by floats:** `\"abc\" * 2.0` raises `TypeError: can't multiply sequence by non-int of type 'float'`.\n3. **Division by zero:** Using `/` or `//` or `%` with a zero divisor raises `ZeroDivisionError`.\n\n### Practice Exercise\nClean `raw_name = \"  ravi kumar  \"` with `.strip()` and `.title()`, update `points = 10` with `+= 15` and `-= 5`, and print both results."
+        }
+      ],
+      "questions": [
+        {
+          "question_text": "What does print(\"Price: #99\") output in Python?",
+          "option_a": "Price:",
+          "option_b": "Price: #99",
+          "option_c": "SyntaxError",
+          "option_d": "Nothing, because # starts a comment",
+          "correct_option": "B"
+        },
+        {
+          "question_text": "What is the result of \"py\" * 3 in Python?",
+          "option_a": "TypeError",
+          "option_b": "py3",
+          "option_c": "pypypy",
+          "option_d": "9",
+          "correct_option": "C"
+        },
+        {
+          "question_text": "Which expression raises TypeError when executed?",
+          "option_a": "\"abc\" * 2",
+          "option_b": "10 / 2",
+          "option_c": "\"abc\" * 1.5",
+          "option_d": "10 // 3",
+          "correct_option": "C"
+        },
+        {
+          "question_text": "What is the value of -7 // 2 for integer operands?",
+          "option_a": "-3",
+          "option_b": "-4",
+          "option_c": "-3.5",
+          "option_d": "3",
+          "correct_option": "B"
+        },
+        {
+          "question_text": "Which statement converts user input text \"42\" into an integer?",
+          "option_a": "str(\"42\")",
+          "option_b": "bool(\"42\")",
+          "option_c": "int(\"42\")",
+          "option_d": "float(\"42\")",
+          "correct_option": "C"
+        }
+      ]
+    },
+    {
+      "order": 2,
+      "title": "Decision Making & Loops",
+      "lessons": [
+        {
+          "order": 1,
+          "slug": "booleans-comparisons-and-conditionals",
+          "title": "Booleans, Conditionals, Logical Operators, and Conditional Expressions",
+          "official_docs_url": "https://docs.python.org/3/tutorial/controlflow.html#if-statements",
+          "content_markdown": "## Concept & Mental Model\nPrograms make decisions by testing conditions that evaluate to truthiness (`True` or `False`). `if`, `elif`, and `else` run the first matching branch and skip the rest.\n\nLogical operators `and`, `or`, and `not` combine conditions using short-circuit evaluation. When used with non-Boolean operands, `a and b` returns `a` if `a` is falsy else `b`, while `a or b` returns `a` if `a` is truthy else `b`. A **conditional expression** (`x if condition else y`) lets you choose between two values inline.\n\n```python\nscore = 84\ngrade = \"A\" if score >= 80 else \"B\"\n\nraw_count = \" 15 \"\ncleaned = raw_count.strip()\nif cleaned.isdigit() and int(cleaned) > 0:\n    print(f\"Grade: {grade} | Valid count: {int(cleaned)}\")\nelse:\n    print(\"Invalid count\")\n```\n\nExpected output:\n```text\nGrade: A | Valid count: 15\n```\n\n### Key Rules & Common Pitfalls\n1. **Assignment `=` vs. equality `==`:** Writing `if x = 5:` is a `SyntaxError`; use `==` to compare equality.\n2. **Validate before `int()`:** Checking `.isdigit()` on a stripped string prevents `ValueError` on non-digit text, though `.isdigit()` can also match certain Unicode digits—use `.isascii() and s.isdigit()` when restricting to ASCII digits `0-9`.\n3. **Keep conditional expressions concise:** Use `a if cond else b` only when short and clear; use multi-line `if`/`elif`/`else` for complex logic.\n\n### Practice Exercise\nWrite an `if`/`elif`/`else` block that prints `\"Child\"` for age `< 13`, `\"Teen\"` for `13` to `17`, and `\"Adult\"` for `>= 18`."
+        },
+        {
+          "order": 2,
+          "slug": "for-loops-and-range",
+          "title": "For Loops and the range() Function",
+          "official_docs_url": "https://docs.python.org/3/tutorial/controlflow.html#for-statements",
+          "content_markdown": "## Concept & Mental Model\nA `for` loop steps through each item of an iterable (such as a `range`, string, or collection) without repeating code manually. `range(stop)`, `range(start, stop)`, and `range(start, stop, step)` generate arithmetic sequences lazily on demand; `stop` is always exclusive.\n\n```python\ntotal = 0\nfor num in range(1, 6):\n    total += num\n\nprint(\"Sum 1..5:\", total)\nfor even in range(0, 10, 2):\n    print(even, end=\" \")\nprint()\n```\n\nExpected output:\n```text\nSum 1..5: 15\n0 2 4 6 8 \n```\n\n### Key Rules & Common Pitfalls\n1. **`stop` is excluded:** `range(1, 6)` produces `1, 2, 3, 4, 5`, not `6`.\n2. **Non-zero `step`:** `step` cannot be `0` (`ValueError: range() arg 3 must not be zero`).\n3. **Accumulator initialization:** Initialize running totals like `total = 0` outside the loop, not inside it.\n\n### Practice Exercise\nUse `range(10, 0, -2)` in a `for` loop to print countdown numbers separated by spaces."
+        },
+        {
+          "order": 3,
+          "slug": "while-loops-and-termination",
+          "title": "While Loops, State Updates, and Termination",
+          "official_docs_url": "https://docs.python.org/3/reference/compound_stmts.html#the-while-statement",
+          "content_markdown": "## Concept & Mental Model\nA `while` loop repeats a block as long as its condition remains truthy. It fits situations where you do not know the exact number of iterations in advance, such as waiting until a target threshold is reached.\n\nEvery `while` loop depends on the variables inside its condition changing over time so the condition eventually becomes false. If a loop condition depends on `saved < 100`, forgetting to update `saved` keeps `saved < 100` true; if a condition depends only on a variable that never changes, the loop never ends.\n\n```python\nsaved = 0\nweeks = 0\nwhile saved < 100:\n    weeks += 1\n    saved += 35\n\nprint(f\"Reached {saved} in {weeks} weeks\")\n```\n\nExpected output:\n```text\nReached 105 in 3 weeks\n```\n\n### Key Rules & Common Pitfalls\n1. **Update state inside the loop:** Ensure the condition variable(s) progress toward termination so you do not create an infinite loop.\n2. **Test boundary conditions:** Check what happens when the starting value already meets or exceeds the target (`saved = 120` runs `0` times).\n\n### Practice Exercise\nStart `energy = 50` and `rounds = 0`; in a `while energy > 0:` loop, subtract `20` from `energy` and increment `rounds` by `1`, then print `rounds`."
+        },
+        {
+          "order": 4,
+          "slug": "break-continue-pass-and-nested-loops",
+          "title": "break, continue, pass, and Nested Loops",
+          "official_docs_url": "https://docs.python.org/3/tutorial/controlflow.html#break-and-continue-statements-and-else-clauses-on-loops",
+          "content_markdown": "## Concept & Mental Model\nLoop control statements change how loops execute:\n- `break` immediately exits the innermost enclosing loop.\n- `continue` skips the rest of the current iteration and moves to the next iteration.\n- `pass` is a no-op placeholder where Python syntax requires an indented statement (such as a stub block under development).\n\nA **nested loop** places one loop inside another—useful for row-and-column grids or pair comparisons.\n\n```python\nfor i in range(1, 6):\n    if i == 2:\n        continue\n    if i == 5:\n        break\n    print(\"Item:\", i)\n\nfor row in range(1, 3):\n    for col in range(1, 4):\n        if row == 2 and col == 2:\n            pass\n        print(f\"({row},{col})\", end=\" \")\n    print()\n```\n\nExpected output:\n```text\nItem: 1\nItem: 3\nItem: 4\n(1,1) (1,2) (1,3) \n(2,1) (2,2) (2,3) \n```\n\n### Key Rules & Common Pitfalls\n1. **`break` exits only the innermost loop:** In nested loops, `break` inside the inner loop does not automatically exit the outer loop.\n2. **Use `pass` intentionally:** Leaving a block completely empty causes an `IndentationError`; `pass` keeps syntax valid while marking unfinished logic.\n\n### Practice Exercise\nLoop `n` from `1` to `10`: skip multiples of `3` with `continue`, stop when `n == 8` with `break`, and print remaining values."
+        }
+      ],
+      "questions": [
+        {
+          "question_text": "What does a break statement do inside a for loop?",
+          "option_a": "Pauses the program forever",
+          "option_b": "Exits the innermost enclosing loop immediately",
+          "option_c": "Skips only the current iteration and continues the loop",
+          "option_d": "Restarts the loop from index 0",
+          "correct_option": "B"
+        },
+        {
+          "question_text": "How many numbers does range(2, 8, 2) generate?",
+          "option_a": "2 numbers: 2, 4",
+          "option_b": "3 numbers: 2, 4, 6",
+          "option_c": "4 numbers: 2, 4, 6, 8",
+          "option_d": "3 numbers: 2, 5, 8",
+          "correct_option": "B"
+        },
+        {
+          "question_text": "When is pass most appropriately used?",
+          "option_a": "To exit a while loop early",
+          "option_b": "To replace else statements",
+          "option_c": "As a syntactically valid placeholder block",
+          "option_d": "To convert strings into integers",
+          "correct_option": "C"
+        },
+        {
+          "question_text": "What is printed by `print(\"ok\" if 10 > 20 else \"no\")`?",
+          "option_a": "ok",
+          "option_b": "no",
+          "option_c": "True",
+          "option_d": "SyntaxError",
+          "correct_option": "B"
+        },
+        {
+          "question_text": "Why is `if count = 0:` invalid in Python?",
+          "option_a": "count cannot be named count",
+          "option_b": "= is assignment rather than comparison ==",
+          "option_c": "0 is not allowed in if statements",
+          "option_d": "if requires parentheses around 0",
+          "correct_option": "B"
+        }
+      ]
+    },
+    {
+      "order": 3,
+      "title": "Data Collections",
+      "lessons": [
+        {
+          "order": 1,
+          "slug": "strings-indexing-and-slicing",
+          "title": "Strings, Indexing, and Slicing",
+          "official_docs_url": "https://docs.python.org/3/tutorial/introduction.html#strings",
+          "content_markdown": "## Concept & Mental Model\nA **string** (`str`) is an ordered, immutable sequence of Unicode characters. Python supports **zero-based positive indexing** (`0` from the start) and **negative indexing** (`-1` from the end).\n\nFor the 7-character word `\"AROHANA\"`, positive indices are `0` through `6` (`'A'` at `0`, `'R'` at `1`, `'O'` at `2`, `'H'` at `3`, `'A'` at `4`, `'N'` at `5`, `'A'` at `6`), and negative indices are `-7` through `-1`. Slicing (`seq[start:stop:step]`) extracts elements from `start` up to (but not including) `stop` with step `step`.\n\n```python\nword = \"AROHANA\"\nprint(word[0], word[6], word[-1], word[-7])\nprint(word[1:4])\nprint(word[::-1])\n```\n\nExpected output:\n```text\nA A A A\nROH\nANAHORA\n```\n\n### Key Rules & Common Pitfalls\n1. **Stop index is exclusive:** `word[1:4]` stops before index `4`.\n2. **Out-of-range indexing vs. slicing:** Direct indexing past bounds raises `IndexError`, whereas out-of-range slice bounds clamp cleanly.\n3. **Do not assume slicing always returns a distinct object for every type/case:** Focus on value and type contracts rather than relying on `s[:] is not s`.\n\n### Practice Exercise\nGiven `code = \"PYTHON\"`, print `code[1:4]`, `code[-3:]`, and `\"THO\" in code`."
+        },
+        {
+          "order": 2,
+          "slug": "lists-methods-and-nested-lists",
+          "title": "Lists, Methods, and Nested Lists",
+          "official_docs_url": "https://docs.python.org/3/tutorial/datastructures.html#more-on-lists",
+          "content_markdown": "## Concept & Mental Model\nA **list** (`[...]`) is a mutable, ordered sequence holding references to objects. Unlike fixed-type arrays in lower-level languages, a Python list can hold elements of different types and grow or shrink dynamically.\n\nLists can also contain other lists (**nested lists**), making two-dimensional tables or grids straightforward (`matrix[row][col]`).\n\n```python\ntasks = [\"plan\", \"build\", \"test\"]\ntasks.append(\"ship\")\ntasks.insert(1, \"review\")\nremoved = tasks.pop()\ntasks.remove(\"plan\")\n\ngrid = [[1, 2], [3, 4]]\nprint(tasks, removed, grid[1][0])\n```\n\nExpected output:\n```text\n['review', 'build', 'test'] ship 3\n```\n\n### Key Rules & Common Pitfalls\n1. **Mutating methods return `None`:** `.append()`, `.extend()`, `.insert()`, `.pop()`, `.remove()`, `.clear()`, `.sort()`, and `.reverse()` mutate the list and return `None`.\n2. **`.remove()` vs. `.pop()` vs. `del`:** `.remove(x)` deletes the first matching value (`ValueError` if missing); `.pop(i)` removes and returns item at `i` (default `-1`, `IndexError` if empty); `del lst[i]` deletes by index or slice without returning.\n3. **Avoid mutating a list while iterating forward over it:** Loop over a copy or build a new list instead.\n\n### Practice Exercise\nCreate `nums = [4, 2, 9, 2]`, remove the first `2`, append `7`, and print the list."
+        },
+        {
+          "order": 3,
+          "slug": "tuples-packing-and-unpacking",
+          "title": "Tuples, Packing, Unpacking, and Immutability",
+          "official_docs_url": "https://docs.python.org/3/tutorial/datastructures.html#tuples-and-sequences",
+          "content_markdown": "## Concept & Mental Model\nA **tuple** is an ordered sequence defined by commas (usually inside parentheses like `(10, 20)`). Tuples are **immutable**: their element slots cannot be reassigned (`t[0] = 99` raises `TypeError`).\n\n**Packing** groups values into a tuple; **unpacking** assigns elements to variables (`a, b = pair`), with `*` (`first, *mid, last = seq`) capturing excess items into a list.\n\n```python\npt = (3, 7)\nx, y = pt\nsingle = (99,)\nhead, *tail = [10, 20, 30, 40]\n\nholder = ([1, 2], \"ok\")\nholder[0].append(3)\nprint(x, y, type(single).__name__, head, tail, holder)\n```\n\nExpected output:\n```text\n3 7 tuple 10 [20, 30, 40] ([1, 2, 3], 'ok')\n```\n\n### Key Rules & Common Pitfalls\n1. **Single-element tuple needs a comma:** `(99,)` is a tuple; `(99)` is an integer.\n2. **Immutability does not guarantee hashability:** A tuple containing a mutable `list` (`holder`) is not hashable (`hash(holder)` raises `TypeError`) and its inner list can still be mutated.\n\n### Practice Exercise\nUnpack `(100, 200, 300)` into `a`, `b`, `c` and swap `a` and `c` in one assignment."
+        },
+        {
+          "order": 4,
+          "slug": "dictionaries-and-nested-dictionaries",
+          "title": "Dictionaries and Nested Dictionaries",
+          "official_docs_url": "https://docs.python.org/3/tutorial/datastructures.html#dictionaries",
+          "content_markdown": "## Concept & Mental Model\nA **dictionary** (`dict`) maps hashable keys to values (`{\"id\": 101, \"role\": \"student\"}`). Dictionaries preserve insertion order (Python 3.7+), which is distinct from sorted order.\n\nUse `.get(key, default)` for safe lookups when a key may not exist, and nest dictionaries to model structured records.\n\n```python\nprofile = {\"name\": \"Meera\", \"points\": 50}\nprofile[\"points\"] += 25\nprint(profile.get(\"badge\", \"none\"))\n\nusers = {\"u1\": {\"active\": True}, \"u2\": {\"active\": False}}\nprint(users[\"u1\"][\"active\"])\n```\n\nExpected output:\n```text\nnone\nTrue\n```\n\n### Key Rules & Common Pitfalls\n1. **Keys must be hashable:** Lists, sets, and dicts cannot be dictionary keys (`TypeError`).\n2. **Missing keys:** `d[\"missing\"]` raises `KeyError`; `d.get(\"missing\", fallback)` avoids crashing.\n\n### Practice Exercise\nCreate `counts = {\"a\": 2}`, increment `\"a\"` by `1`, safely read `\"b\"` with default `0`, and iterate with `.items()`."
+        },
+        {
+          "order": 5,
+          "slug": "sets-set-operations-and-frozensets",
+          "title": "Sets, Set Operations, and Frozensets",
+          "official_docs_url": "https://docs.python.org/3/tutorial/datastructures.html#sets",
+          "content_markdown": "## Concept & Mental Model\nA **set** stores unique hashable elements and supports union (`|`), intersection (`&`), difference (`-`), and symmetric difference (`^`). A **`frozenset`** is an immutable set that is hashable.\n\n```python\ns1 = {1, 2, 3}\ns2 = {3, 4}\nprint(sorted(s1 | s2), sorted(s1 & s2), sorted(s1 - s2), sorted(s1 ^ s2))\nfs = frozenset({1, 2})\nprint(type(fs).__name__, fs.issubset(s1))\n```\n\nExpected output:\n```text\n[1, 2, 3, 4] [3] [1, 2] [1, 2, 4]\nfrozenset True\n```\n\n### Key Rules & Common Pitfalls\n1. **Empty set is `set()`, not `{}`:** `{}` creates an empty dictionary.\n2. **No guaranteed order or indexing:** Do not index sets with `s[0]` or assume a fixed iteration order.\n\n### Practice Exercise\nRemove duplicates from `[1, 2, 2, 3, 1]` using a set and print the sorted unique values."
+        },
+        {
+          "order": 6,
+          "slug": "aliasing-copying-comprehensions-and-collections",
+          "title": "Aliasing, Shallow vs. Deep Copy, Comprehensions, Search/Sort, and collections",
+          "official_docs_url": "https://docs.python.org/3/library/collections.html",
+          "content_markdown": "## Concept & Mental Model\n**Aliasing** happens when two names reference the same object (`b = a`). `==` tests value equality, whereas `is` tests object identity (`id(a) == id(b)`). A **shallow copy** (`.copy()`, `copy.copy()`) copies the outer container while sharing inner references; a **deep copy** (`copy.deepcopy()`) recursively copies nested objects.\n\n**Comprehensions** (`[x*x for x in nums if x%2==0]`, `{k: v ...}`, `{x ...}`) build collections concisely. For search and sorting: **linear search** checks items sequentially (`O(n)` average and worst case); **binary search** (`O(log n)`) requires a **sorted** sequence; `sorted()` returns a new list while `.sort()` mutates a list in place and returns `None`. `collections.Counter` and `collections.deque` provide specialized counting and two-ended queue operations.\n\n```python\nimport copy\nfrom collections import Counter, deque\n\nnested = [[1], [2]]\ndeep = copy.deepcopy(nested)\ndeep[0].append(9)\nsquares_even = [x * x for x in range(6) if x % 2 == 0]\ncnts = Counter([\"x\", \"y\", \"x\"])\ndq = deque([1, 2])\ndq.appendleft(0)\n\nprint(nested, deep, squares_even, cnts[\"x\"], list(dq))\n```\n\nExpected output:\n```text\n[[1], [2]] [[1, 9], [2]] [0, 4, 16] 2 [0, 1, 2]\n```\n\n### Key Rules & Common Pitfalls\n1. **Binary search requires sorted input:** Never run binary search on unsorted data expecting valid results.\n2. **Keep comprehensions readable:** Use standard loops when conditions or nesting become complex.\n\n### Practice Exercise\nUse `Counter` on `[\"py\", \"sql\", \"py\"]` and a list comprehension to filter numbers greater than `10` from `[4, 12, 7, 25]`."
+        }
+      ],
+      "questions": [
+        {
+          "question_text": "What does list.sort() return?",
+          "option_a": "A new sorted list",
+          "option_b": "None, after sorting the list in place",
+          "option_c": "The number of swapped items",
+          "option_d": "True",
+          "correct_option": "B"
+        },
+        {
+          "question_text": "Which statement accurately contrasts == and is?",
+          "option_a": "== checks object identity; is checks value equality",
+          "option_b": "== checks value equality; is checks whether two names reference the same object",
+          "option_c": "Both check memory address only",
+          "option_d": "is only works on integers",
+          "correct_option": "B"
+        },
+        {
+          "question_text": "What is a prerequisite for binary search on a sequence?",
+          "option_a": "Elements must be strings",
+          "option_b": "The sequence must already be sorted",
+          "option_c": "Elements must be unique",
+          "option_d": "It must be stored in a set",
+          "correct_option": "B"
+        },
+        {
+          "question_text": "What does {} create in Python?",
+          "option_a": "An empty set",
+          "option_b": "An empty tuple",
+          "option_c": "An empty dict",
+          "option_d": "A frozenset",
+          "correct_option": "C"
+        },
+        {
+          "question_text": "When is copy.deepcopy() needed instead of a shallow copy?",
+          "option_a": "When a list is empty",
+          "option_b": "When mutating nested mutable objects should not affect the original",
+          "option_c": "When sorting a list of integers",
+          "option_d": "When reading a dictionary key with .get()",
+          "correct_option": "B"
+        }
+      ]
+    },
+    {
+      "order": 4,
+      "title": "Functions & Problem-Solving",
+      "lessons": [
+        {
+          "order": 1,
+          "slug": "functions-parameters-arguments-and-return",
+          "title": "Defining Functions, Parameters, Arguments, and Return Values",
+          "official_docs_url": "https://docs.python.org/3/tutorial/controlflow.html#defining-functions",
+          "content_markdown": "## Concept & Mental Model\nFunctions group reusable logic under a single name using `def`. **Parameters** are named inputs in the function definition; **arguments** are values supplied when calling the function.\n\nPython supports positional, keyword (`name=val`), default (`rate=0.1`), `*args` (variable positional arguments as a tuple), and `**kwargs` (variable keyword arguments as a dictionary). A `return` statement returns a value to the caller; if omitted, the function returns `None`.\n\n```python\ndef total_cost(base: float, *extras: float, tax: float = 0.0) -> float:\n    subtotal = base + sum(extras)\n    return round(subtotal * (1 + tax), 2)\n\n\nprint(total_cost(100.0, 20.0, tax=0.1))\n```\n\nExpected output:\n```text\n132.0\n```\n\n### Key Rules & Common Pitfalls\n1. **Never use a mutable default argument (`def f(x=[]):`):** Mutable defaults are evaluated once at function definition time and shared across calls; use `x=None` and initialize inside the function.\n2. **`return` vs. `print()`:** Printing inside a function does not return a value (`None` is returned unless `return` is executed).\n3. **Parameter ordering:** Non-default parameters precede default parameters.\n\n### Practice Exercise\nWrite a function `greet(name, greeting=\"Hello\")` that returns an f-string greeting and test both default and custom greetings."
+        },
+        {
+          "order": 2,
+          "slug": "scope-and-recursion",
+          "title": "LEGB Scope and Recursion",
+          "official_docs_url": "https://docs.python.org/3/reference/executionmodel.html#resolution-of-names",
+          "content_markdown": "## Concept & Mental Model\nPython resolves names in **LEGB** order: **L**ocal, **E**nclosing, **G**lobal, and **B**uilt-in. Use `global` or `nonlocal` only when deliberately rebinding an outer variable, and prefer explicit parameters and return values.\n\n**Recursion** happens when a function calls itself on a smaller case until hitting a **base case** that stops recursion.\n\n```python\ndef countdown(n: int) -> list[int]:\n    if n <= 0:\n        return []\n    return [n] + countdown(n - 1)\n\n\nprint(countdown(3))\n```\n\nExpected output:\n```text\n[3, 2, 1]\n```\n\n### Key Rules & Common Pitfalls\n1. **Always include a base case:** Missing or unreachable base cases cause `RecursionError`.\n2. **Avoid shadowing built-ins:** Naming a variable `list` or `sum` shadows the built-in function in that scope.\n\n### Practice Exercise\nWrite a recursive function `sum_to_n(n)` for `n >= 0` that returns `0` when `n == 0` and `n + sum_to_n(n - 1)` otherwise."
+        },
+        {
+          "order": 3,
+          "slug": "lambdas-closures-decorators-and-type-hints",
+          "title": "Lambda Expressions, Closures, Decorators, and Type Hints",
+          "official_docs_url": "https://docs.python.org/3/glossary.html#term-decorator",
+          "content_markdown": "## Concept & Mental Model\nA `lambda` expression defines a small anonymous single-expression function (`lambda x: x * 2`), commonly passed as a `key` function to `sorted()`. A **closure** is a nested function that captures variables from an enclosing scope.\n\nA **decorator** wraps a function to extend behavior—such as logging or validation—without rewriting the wrapped function. **Type hints** (`def add(a: int, b: int) -> int:`) document expected types for tooling and readability without enforcing runtime type checks by themselves.\n\n```python\nfrom functools import wraps\n\n\ndef log_calls(fn):\n    @wraps(fn)\n    def inner(*args, **kwargs):\n        print(f\"Running {fn.__name__}\")\n        return fn(*args, **kwargs)\n    return inner\n\n\n@log_calls\ndef double(x: int) -> int:\n    return x * 2\n\n\npairs = [(\"b\", 2), (\"a\", 1)]\nprint(sorted(pairs, key=lambda item: item[1]))\nprint(double(5))\n```\n\nExpected output:\n```text\n[('a', 1), ('b', 2)]\nRunning double\n10\n```\n\n### Key Rules & Common Pitfalls\n1. **Use `@functools.wraps(fn)` in decorators:** Preserves function metadata like `__name__` and `__doc__`.\n2. **Type hints are not runtime enforcement:** Passing a wrong type at runtime still executes unless checked by code or static type tools.\n\n### Practice Exercise\nUse `sorted()` with a `lambda` key to sort `[{\"name\": \"x\", \"score\": 20}, {\"name\": \"y\", \"score\": 10}]` by `\"score\"`."
+        }
+      ],
+      "questions": [
+        {
+          "question_text": "What is the order of Python's LEGB name lookup rule?",
+          "option_a": "Local, Enclosing, Global, Built-in",
+          "option_b": "Global, Local, Enclosing, Built-in",
+          "option_c": "Local, Global, Enclosing, Built-in",
+          "option_d": "Built-in, Global, Enclosing, Local",
+          "correct_option": "A"
+        },
+        {
+          "question_text": "Why should you avoid `def append_to(val, bucket=[]):`?",
+          "option_a": "Lists cannot be used as function parameters",
+          "option_b": "bucket is created once at definition time and shared across calls",
+          "option_c": "Functions cannot return lists",
+          "option_d": "It raises a SyntaxError on import",
+          "correct_option": "B"
+        },
+        {
+          "question_text": "What happens if a recursive function lacks a stopping base case?",
+          "option_a": "Python automatically converts it to a while loop",
+          "option_b": "It returns None after 10 steps",
+          "option_c": "It raises RecursionError",
+          "option_d": "It ignores the recursive call",
+          "correct_option": "C"
+        },
+        {
+          "question_text": "Do Python type hints automatically block wrong types at runtime?",
+          "option_a": "Yes, always",
+          "option_b": "No, they are annotations unless checked by tools or explicit code",
+          "option_c": "Only inside loops",
+          "option_d": "Only for floats",
+          "correct_option": "B"
+        },
+        {
+          "question_text": "Which helper preserves a wrapped function's __name__ inside a decorator?",
+          "option_a": "functools.wraps",
+          "option_b": "sys.exit",
+          "option_c": "math.floor",
+          "option_d": "iter()",
+          "correct_option": "A"
+        }
+      ]
+    },
+    {
+      "order": 5,
+      "title": "Object-Oriented Programming",
+      "lessons": [
+        {
+          "order": 1,
+          "slug": "classes-objects-constructors-and-attributes",
+          "title": "Classes, Objects, Constructors, Attributes, and Methods",
+          "official_docs_url": "https://docs.python.org/3/tutorial/classes.html",
+          "content_markdown": "## Concept & Mental Model\nA **class** defines a blueprint for creating **objects** (instances) with state and methods. The `__init__(self, ...)` method initializes a newly created instance.\n\n**Instance attributes** (`self.name`) belong to each instance, whereas **class attributes** live on the class object and are shared across instances unless shadowed on an instance. Instance methods take `self`; `@classmethod` takes `cls`; `@staticmethod` takes neither.\n\n```python\nclass Wallet:\n    currency = \"INR\"\n\n    def __init__(self, owner: str, balance: float = 0.0):\n        self.owner = owner\n        self.balance = balance\n\n    def add_funds(self, amount: float) -> float:\n        if amount < 0:\n            raise ValueError(\"Amount must be non-negative\")\n        self.balance += amount\n        return self.balance\n\n\nw = Wallet(\"Bhanu\", 200.0)\nprint(w.owner, w.currency, w.add_funds(50.0))\n```\n\nExpected output:\n```text\nBhanu INR 250.0\n```\n\n### Key Rules & Common Pitfalls\n1. **Always pass `self` on instance methods:** Calling `w.add_funds(50)` passes `w` as `self` automatically.\n2. **Mutating a shared mutable class attribute:** Modifying a shared list on the class affects all instances sharing that list.\n\n### Practice Exercise\nCreate a `Book` class with `title` and `pages` initialized in `__init__`, plus a `summary()` method returning a formatted string."
+        },
+        {
+          "order": 2,
+          "slug": "encapsulation-inheritance-polymorphism-abstraction-and-composition",
+          "title": "Encapsulation, Inheritance, MRO, Polymorphism, Abstraction, Dunders, and Composition",
+          "official_docs_url": "https://docs.python.org/3/library/abc.html",
+          "content_markdown": "## Concept & Mental Model\n- **Encapsulation** protects internal state; single leading underscore (`_x`) signals internal use by convention, double leading underscore (`__x`, without trailing underscores) triggers name mangling (`_ClassName__x`), and `@property` exposes controlled attribute access.\n- **Inheritance** derives subclasses from base classes (single, multiple, multilevel, hierarchical, or hybrid), resolving lookup order via **Method Resolution Order (MRO)** (`Cls.__mro__`).\n- **Polymorphism** lets distinct classes share method names or special (**dunder**) methods like `__str__` and `__len__`.\n- **Abstraction** (`abc.ABC` and `@abstractmethod`) defines required methods that concrete subclasses must implement.\n- **Composition** builds objects out of component objects (\"has-a\") rather than over-relying on deep inheritance.\n\n```python\nfrom abc import ABC, abstractmethod\n\n\nclass PaymentMethod(ABC):\n    @abstractmethod\n    def pay(self, amount: float) -> str:\n        pass\n\n\nclass CardPayment(PaymentMethod):\n    def __init__(self, last4: str):\n        self.last4 = last4\n\n    def pay(self, amount: float) -> str:\n        return f\"Paid {amount:.2f} via card ending {self.last4}\"\n\n    def __str__(self) -> str:\n        return f\"CardPayment(****{self.last4})\"\n\n\ncard = CardPayment(\"4242\")\nprint(card)\nprint(card.pay(199.5))\n```\n\nExpected output:\n```text\nCardPayment(****4242)\nPaid 199.50 via card ending 4242\n```\n\n### Key Rules & Common Pitfalls\n1. **Abstract methods must be implemented:** Instantiating a subclass that leaves an `@abstractmethod` unimplemented raises `TypeError`.\n2. **Call `super().__init__(...)` when overriding `__init__`:** Otherwise parent attributes initialized in `__init__` will not exist.\n3. **Python does not overload methods by parameter signature:** Defining two methods with the same name in a class replaces the earlier one; use optional/default arguments or `*args`/`**kwargs` instead.\n\n### Practice Exercise\nCreate a `UpiPayment(PaymentMethod)` subclass implementing `pay(self, amount)` and `__str__`."
+        }
+      ],
+      "questions": [
+        {
+          "question_text": "What happens when you instantiate a subclass of ABC that has an unimplemented @abstractmethod?",
+          "option_a": "It returns None",
+          "option_b": "It raises TypeError",
+          "option_c": "It skips the abstract method automatically",
+          "option_d": "It compiles only in debug mode",
+          "correct_option": "B"
+        },
+        {
+          "question_text": "Which special method controls human-readable string formatting such as print(obj)?",
+          "option_a": "__del__",
+          "option_b": "__str__",
+          "option_c": "__import__",
+          "option_d": "__mro__",
+          "correct_option": "B"
+        },
+        {
+          "question_text": "How does Python determine attribute/method lookup order across inheritance hierarchies?",
+          "option_a": "Alphabetically by method name",
+          "option_b": "Via Method Resolution Order (MRO)",
+          "option_c": "Randomly at runtime",
+          "option_d": "Only from the last base class",
+          "correct_option": "B"
+        },
+        {
+          "question_text": "What does __init__ do when a new class instance is created?",
+          "option_a": "Deletes the object from memory",
+          "option_b": "Initializes attributes on the newly created instance via self",
+          "option_c": "Imports external modules",
+          "option_d": "Converts the class into a dictionary",
+          "correct_option": "B"
+        },
+        {
+          "question_text": "When is composition generally preferred over deep inheritance?",
+          "option_a": "When a class has a helper component rather than being a strict subtype",
+          "option_b": "Whenever a class has fewer than two attributes",
+          "option_c": "Only when using integers",
+          "option_d": "When __init__ is not used",
+          "correct_option": "A"
+        }
+      ]
+    },
+    {
+      "order": 6,
+      "title": "Modules, Files, Exceptions & Standard Library",
+      "lessons": [
+        {
+          "order": 1,
+          "slug": "modules-packages-and-exception-handling",
+          "title": "Modules, Packages, Virtual Environments, and Exception Handling",
+          "official_docs_url": "https://docs.python.org/3/tutorial/errors.html",
+          "content_markdown": "## Concept & Mental Model\nOrganize code into **modules** (`.py` files) and **packages** (directories of modules), and isolate project dependencies in a **virtual environment** (`python -m venv .venv`). Use `try` / `except` / `else` / `finally` to handle runtime errors gracefully instead of letting unexpected exceptions crash a program.\n\n```python\ndef safe_divide(a: float, b: float) -> float | None:\n    try:\n        result = a / b\n    except ZeroDivisionError:\n        return None\n    else:\n        return round(result, 2)\n    finally:\n        pass\n\n\nprint(safe_divide(10, 4), safe_divide(10, 0))\n```\n\nExpected output:\n```text\n2.5 None\n```\n\n### Key Rules & Common Pitfalls\n1. **Catch specific exceptions:** Prefer catching `ValueError` or `ZeroDivisionError` over a bare `except:` that swallows keyboard interrupts or real bugs.\n2. **Keep `try` blocks focused:** Only wrap code that can raise the expected exception.\n\n### Practice Exercise\nWrite a function `parse_positive_int(text)` that converts `text` to `int` inside `try`/`except ValueError` and returns `None` if invalid or `<= 0`."
+        },
+        {
+          "order": 2,
+          "slug": "files-json-csv-and-stdlib-modules",
+          "title": "File I/O, JSON, CSV, and Standard Library Modules (math, random, datetime, re)",
+          "official_docs_url": "https://docs.python.org/3/library/json.html",
+          "content_markdown": "## Concept & Mental Model\nUse `with open(..., encoding=\"utf-8\")` as a context manager so files close automatically even if an error occurs. The Python standard library provides `json` for structured data exchange, `csv` for tabular rows, `math` for mathematical functions, `random` for non-cryptographic pseudo-randomness (and `secrets` for security tokens), `datetime` for dates/times, and `re` for regular expressions.\n\n```python\nimport json\nimport math\n\npayload = {\"course\": \"Python\", \"sections\": 8}\nencoded = json.dumps(payload)\ndecoded = json.loads(encoded)\n\nprint(decoded[\"course\"], math.sqrt(81))\n```\n\nExpected output:\n```text\nPython 9.0\n```\n\n### Key Rules & Common Pitfalls\n1. **Always specify `encoding=\"utf-8\"` for text files:** Avoids platform-dependent encoding surprises.\n2. **Do not use `random` for passwords or cryptographic tokens:** Use the `secrets` module for security-sensitive randomness.\n3. **JSON types vs. Python types:** JSON uses double quotes and maps objects/arrays/booleans/null to `dict`/`list`/`bool`/`None`.\n\n### Practice Exercise\nSerialize a dictionary of two subjects and scores with `json.dumps()`, parse it back with `json.loads()`, and print `math.ceil(4.2)`."
+        }
+      ],
+      "questions": [
+        {
+          "question_text": "Why is `with open(\"notes.txt\", \"r\", encoding=\"utf-8\") as f:` recommended?",
+          "option_a": "It automatically converts text into JSON",
+          "option_b": "It ensures the file is properly closed when exiting the with block",
+          "option_c": "It bypasses file permission errors",
+          "option_d": "It sorts lines alphabetically",
+          "correct_option": "B"
+        },
+        {
+          "question_text": "Which module should be used for cryptographic/security tokens rather than random?",
+          "option_a": "secrets",
+          "option_b": "math",
+          "option_c": "csv",
+          "option_d": "calendar",
+          "correct_option": "A"
+        },
+        {
+          "question_text": "What does json.loads('{\"ok\": true}') return in Python?",
+          "option_a": "A string",
+          "option_b": "A dictionary {'ok': True}",
+          "option_c": "A list",
+          "option_d": "A tuple",
+          "correct_option": "B"
+        },
+        {
+          "question_text": "Why is catching a bare `except:` discouraged in production code?",
+          "option_a": "It causes a SyntaxError",
+          "option_b": "It can mask unexpected errors and interrupt signals",
+          "option_c": "It only catches ValueError",
+          "option_d": "It slows down imports",
+          "correct_option": "B"
+        }
+      ]
+    },
+    {
+      "order": 7,
+      "title": "Iterators, Generators, Memory & Concurrency",
+      "lessons": [
+        {
+          "order": 1,
+          "slug": "iterators-generators-and-context-managers",
+          "title": "Iterators, Generators, and Context Managers",
+          "official_docs_url": "https://docs.python.org/3/glossary.html#term-generator",
+          "content_markdown": "## Concept & Mental Model\nAn **iterator** produces items one at a time via `__next__()` (called by `next()`). A **generator function** uses `yield` to pause and resume execution state lazily, streaming items without allocating a full list in memory up front. A **context manager** manages setup and teardown via `__enter__` and `__exit__` (or `@contextlib.contextmanager`).\n\n```python\ndef even_up_to(limit: int):\n    for n in range(0, limit + 1, 2):\n        yield n\n\n\nvalues = list(even_up_to(6))\nprint(values)\n```\n\nExpected output:\n```text\n[0, 2, 4, 6]\n```\n\n### Key Rules & Common Pitfalls\n1. **Generators are single-pass:** Once exhausted, iterating over the same generator object again yields no items unless you create a new generator.\n2. **Generator functions return a generator object when called:** Their body runs only as items are pulled via `next()` or iteration.\n\n### Practice Exercise\nWrite a generator function `countdown_gen(start)` that yields `start`, `start - 1`, ..., down to `1`."
+        },
+        {
+          "order": 2,
+          "slug": "cpython-execution-memory-and-concurrency",
+          "title": "CPython Execution, Bytecode, Memory, Pattern Matching, and Concurrency",
+          "official_docs_url": "https://docs.python.org/3/library/asyncio.html",
+          "content_markdown": "## Concept & Mental Model\nIn CPython, source code is parsed and compiled into **bytecode** executed by the **Python Virtual Machine (PVM)**. Python 3.10+ also provides structural **pattern matching** (`match` / `case`).\n\nFor concurrent work, choose the right tool for the workload: threads (`threading` / `ThreadPoolExecutor`) suit I/O-bound tasks; separate processes (`multiprocessing` / `ProcessPoolExecutor`) suit CPU-bound tasks; `asyncio` coordinates single-threaded cooperative I/O coroutines (`async def` / `await`).\n\n```python\ndef describe_command(cmd):\n    match cmd:\n        case {\"action\": \"ping\"}:\n            return \"pong\"\n        case {\"action\": \"echo\", \"text\": msg}:\n            return msg\n        case _:\n            return \"unknown\"\n\n\nprint(describe_command({\"action\": \"echo\", \"text\": \"hi\"}))\n```\n\nExpected output:\n```text\nhi\n```\n\n### Key Rules & Common Pitfalls\n1. **Bytecode caching is not guaranteed for every file:** CPython writes `.pyc` cache files under conditions such as importable modules when writable, not unconditionally for every script execution.\n2. **Match workload to concurrency model:** Use `asyncio` or threads for network/I/O waits; use multiprocessing for heavy CPU work.\n\n### Practice Exercise\nAdd a `case {\"action\": \"add\", \"a\": x, \"b\": y}:` branch to `describe_command` that returns `x + y`."
+        }
+      ],
+      "questions": [
+        {
+          "question_text": "What keyword turns a function into a generator function that yields values lazily?",
+          "option_a": "async",
+          "option_b": "yield",
+          "option_c": "global",
+          "option_d": "assert",
+          "correct_option": "B"
+        },
+        {
+          "question_text": "Which concurrency approach fits CPU-bound computation across multiple cores best?",
+          "option_a": "multiprocessing",
+          "option_b": "time.sleep()",
+          "option_c": "pass",
+          "option_d": "frozenset",
+          "correct_option": "A"
+        },
+        {
+          "question_text": "What happens if you iterate a second time over an already-exhausted generator instance?",
+          "option_a": "It raises ValueError",
+          "option_b": "It yields no remaining items",
+          "option_c": "It resets automatically to index 0",
+          "option_d": "It converts into a tuple",
+          "correct_option": "B"
+        },
+        {
+          "question_text": "Which Python version introduced structural pattern matching (`match` / `case`)?",
+          "option_a": "Python 2.7",
+          "option_b": "Python 3.5",
+          "option_c": "Python 3.10",
+          "option_d": "Python 1.0",
+          "correct_option": "C"
+        }
+      ]
+    },
+    {
+      "order": 8,
+      "title": "Testing, Clean Code, Security & Deployment",
+      "lessons": [
+        {
+          "order": 1,
+          "slug": "clean-code-pep8-logging-and-testing",
+          "title": "Clean Code, PEP 8, Logging, and Unit Testing",
+          "official_docs_url": "https://docs.python.org/3/library/unittest.html",
+          "content_markdown": "## Concept & Mental Model\nMaintainable software follows **PEP 8** style conventions (4-space indentation, clear `snake_case` names for functions/variables, `CapWords` for classes), uses the `logging` module rather than scattered `print()` statements for diagnostic levels, and verifies behavior with automated unit tests (`unittest` or `pytest`).\n\n```python\nimport unittest\n\n\ndef clamp_score(value: int) -> int:\n    if value < 0:\n        return 0\n    if value > 100:\n        return 100\n    return value\n\n\nclass TestClampScore(unittest.TestCase):\n    def test_boundaries(self):\n        self.assertEqual(clamp_score(-5), 0)\n        self.assertEqual(clamp_score(120), 100)\n        self.assertEqual(clamp_score(75), 75)\n\n\nprint(clamp_score(88))\n```\n\nExpected output:\n```text\n88\n```\n\n### Key Rules & Common Pitfalls\n1. **Test boundary inputs:** Always test minimum, maximum, empty, and invalid edge cases alongside normal inputs.\n2. **Keep functions focused:** Small, single-purpose functions are easier to read, test, and refactor.\n\n### Practice Exercise\nWrite a function `is_passing(score, pass_mark=40)` and test boundary values `39`, `40`, and `100`."
+        },
+        {
+          "order": 2,
+          "slug": "version-control-security-packaging-and-deployment",
+          "title": "Git Workflows, Security Basics, Packaging, and Deployment",
+          "official_docs_url": "https://packaging.python.org/",
+          "content_markdown": "## Concept & Mental Model\nShipping reliable Python applications combines version control (`git`), basic security hygiene, clean packaging (`pyproject.toml`), and environment-driven deployment.\n\nNever hardcode passwords, API keys, or secrets in source code or commit `.env` secrets to Git; load configuration from environment variables (`os.environ`). Validate untrusted inputs and use parameterized queries rather than string concatenation when interacting with databases or external services.\n\n```python\nimport os\n\n\ndef get_app_env() -> str:\n    return os.environ.get(\"APP_ENV\", \"development\")\n\n\nprint(\"Environment:\", get_app_env())\n```\n\nExpected output:\n```text\nEnvironment: development\n```\n\n### Key Rules & Common Pitfalls\n1. **Never commit secrets or credentials:** Keep API keys and database passwords out of tracked source files and repositories.\n2. **Pin/manage dependencies cleanly:** Maintain clear dependency specifications and test in a clean virtual environment before deploying.\n\n### Practice Exercise\nList three checks you perform before deploying a Python service to production (such as environment variables, input validation, and unit tests)."
+        }
+      ],
+      "questions": [
+        {
+          "question_text": "What is a core security practice when deploying Python applications?",
+          "option_a": "Hardcoding secret keys directly inside public source files",
+          "option_b": "Loading secrets/configuration via environment variables and keeping secrets out of Git",
+          "option_c": "Disabling all input checks",
+          "option_d": "Ignoring test failures before release",
+          "correct_option": "B"
+        },
+        {
+          "question_text": "In PEP 8, what naming style is standard for functions and variables?",
+          "option_a": "snake_case",
+          "option_b": "UPPER_SNAKE_CASE only",
+          "option_c": "PascalCase for all variables",
+          "option_d": "Hyphenated-names",
+          "correct_option": "A"
+        },
+        {
+          "question_text": "Why are boundary test cases important in unit testing?",
+          "option_a": "Off-by-one and limit bugs frequently occur at boundaries",
+          "option_b": "They replace normal test cases",
+          "option_c": "They make code run faster automatically",
+          "option_d": "They remove the need for return statements",
+          "correct_option": "A"
+        },
+        {
+          "question_text": "Which standard library module provides structured diagnostic logging levels?",
+          "option_a": "logging",
+          "option_b": "random",
+          "option_c": "calendar",
+          "option_d": "keyword",
+          "correct_option": "A"
+        }
+      ]
+    }
+  ]
+}

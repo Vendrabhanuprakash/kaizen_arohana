@@ -8,6 +8,7 @@ urlpatterns = [
     path("dashboard/", views.dashboard_view, name="dashboard"),
     # Self-Paced Courses (Modules + Section Quiz)
     path("courses/", views.course_list_view, name="course_list"),
+    path("courses/run-code/", views.run_code_view, name="run_code"),
     path("courses/<slug:course_slug>/", views.course_detail_view, name="course_detail"),
     path("courses/<slug:course_slug>/<slug:lesson_slug>/", views.lesson_detail_view, name="lesson_detail"),
     path("courses/<slug:course_slug>/section/<int:section_id>/quiz/", views.section_quiz_view, name="section_quiz"),

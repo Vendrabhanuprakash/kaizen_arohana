@@ -20,7 +20,11 @@ from .models import (
     LessonProgress,
     SectionQuizAttempt,
 )
-
+import json
+import subprocess
+import sys
+from django.http import JsonResponse
+from django.views.decorators.http import require_POST
 
 def _generate_qr_base64(url: str) -> str:
     """Generates a crisp base64 PNG QR code for Offer Letters & Certificates."""
@@ -149,7 +153,7 @@ def course_list_view(request):
         },
     )
 
-
+@login_required
 def course_detail_view(request, course_slug):
     course = get_object_or_404(Course, slug=course_slug, is_published=True)
     first_section = course.sections.first()
@@ -161,7 +165,7 @@ def course_detail_view(request, course_slug):
         )
     return render(request, "academy/course_empty.html", {"course": course})
 
-
+@login_required
 def lesson_detail_view(request, course_slug, lesson_slug):
     course = get_object_or_404(Course, slug=course_slug, is_published=True)
     sections = course.sections.prefetch_related("lessons", "questions").all()
@@ -310,6 +314,65 @@ def section_quiz_view(request, course_slug, section_id):
         },
     )
 
+BLOCKED_TOKENS = (
+    "import os",
+    "from os",
+    "import sys",
+    "from sys",
+    "import subprocess",
+    "from subprocess",
+    "import shutil",
+    "import socket",
+    "import pathlib",
+    "from pathlib",
+    "open(",
+    "__import__",
+    "eval(",
+    "exec(",
+)
+
+@login_required
+@require_POST
+def run_code_view(request):
+    """Executes short Python snippets in an isolated subprocess with a strict timeout."""
+    try:
+        payload = json.loads(request.body.decode("utf-8"))
+    except (json.JSONDecodeError, UnicodeDecodeError):
+        return JsonResponse({"status": "error", "output": "", "error": "Invalid JSON payload."}, status=400)
+
+    code = (payload.get("code") or "").strip()
+    if not code:
+        return JsonResponse({"status": "error", "output": "", "error": "No code provided."})
+    if len(code) > 4000:
+        return JsonResponse({"status": "error", "output": "", "error": "Code exceeds 4,000-character limit."})
+
+    lowered = code.lower()
+    for token in BLOCKED_TOKENS:
+        if token in lowered:
+            return JsonResponse({
+                "status": "error",
+                "output": "",
+                "error": f"Blocked operation in sandbox: '{token}' is not allowed.",
+            })
+
+    try:
+        result = subprocess.run(
+            [sys.executable, "-I", "-S", "-c", code],
+            capture_output=True,
+            text=True,
+            timeout=3,
+            env={},
+        )
+        stdout = result.stdout[:4000]
+        stderr = result.stderr[:4000]
+        status = "ok" if result.returncode == 0 else "error"
+        return JsonResponse({"status": status, "output": stdout, "error": stderr})
+    except subprocess.TimeoutExpired:
+        return JsonResponse({
+            "status": "timeout",
+            "output": "",
+            "error": "Execution timed out (3-second limit). Check for infinite loops or input() calls.",
+        })
 
 # ==========================================
 # INTERNSHIPS (EduSkills-Style Weekly Roadmap)

@@ -5,31 +5,31 @@
 <div class="container py-5">
   <div class="row justify-content-center">
     <div class="col-lg-8">
-      <div class="oasis-card">
+      <div class="oasis-card text-white">
         <span class="pill-tag mb-2">Section {{ section.order }} Checkpoint</span>
-        <h2 class="fw-bold mb-1">{{ section.title }} — Assessment</h2>
+        <h2 class="fw-bold text-white mb-1">{{ section.title }} — Assessment</h2>
         <p class="text-secondary small mb-4">Score 70% or higher to clear this section toward your Course Completion Certificate.</p>
 
         <form method="post">
           {% csrf_token %}
           {% for q in questions %}
-            <div class="p-3 rounded mb-3" style="background: #050E09; border: 1px solid var(--border-forest);">
-              <p class="fw-semibold mb-2">{{ forloop.counter }}. {{ q.question_text }}</p>
+            <div class="p-3 rounded mb-3" style="background: #050E09; border: 1px solid var(--border-forest); color: #f8f5f0;">
+              <p class="fw-semibold mb-2" style="color: #f8f5f0;">{{ forloop.counter }}. {{ q.question_text }}</p>
               <div class="form-check mb-1">
                 <input class="form-check-input" type="radio" name="question_{{ q.id }}" value="A" id="q{{ q.id }}a" required />
-                <label class="form-check-label small" for="q{{ q.id }}a">{{ q.option_a }}</label>
+                <label class="form-check-label small" for="q{{ q.id }}a" style="color: #e5e7eb;">{{ q.option_a }}</label>
               </div>
               <div class="form-check mb-1">
                 <input class="form-check-input" type="radio" name="question_{{ q.id }}" value="B" id="q{{ q.id }}b" />
-                <label class="form-check-label small" for="q{{ q.id }}b">{{ q.option_b }}</label>
+                <label class="form-check-label small" for="q{{ q.id }}b" style="color: #e5e7eb;">{{ q.option_b }}</label>
               </div>
               <div class="form-check mb-1">
                 <input class="form-check-input" type="radio" name="question_{{ q.id }}" value="C" id="q{{ q.id }}c" />
-                <label class="form-check-label small" for="q{{ q.id }}c">{{ q.option_c }}</label>
+                <label class="form-check-label small" for="q{{ q.id }}c" style="color: #e5e7eb;">{{ q.option_c }}</label>
               </div>
               <div class="form-check">
                 <input class="form-check-input" type="radio" name="question_{{ q.id }}" value="D" id="q{{ q.id }}d" />
-                <label class="form-check-label small" for="q{{ q.id }}d">{{ q.option_d }}</label>
+                <label class="form-check-label small" for="q{{ q.id }}d" style="color: #e5e7eb;">{{ q.option_d }}</label>
               </div>
             </div>
           {% empty %}

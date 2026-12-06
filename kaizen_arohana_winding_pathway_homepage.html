@@ -1,0 +1,687 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kaizen Arohana | Engineering Courses &amp; Project Internships</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700;9..144,800&family=JetBrains+Mono:wght@500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <style>
+    :root {
+      --navy-950: #050D1A;
+      --navy-900: #0B192C;
+      --navy-800: #132844;
+      --navy-700: #1D3B63;
+      --ivory-50:  #FDFCFA;
+      --ivory-100: #F8F5F0;
+      --ivory-200: #EFEAE1;
+      --ivory-300: #E0D8C8;
+      --gold-600:  #A88019;
+      --gold-500:  #C59B27;
+      --gold-400:  #E0BA4E;
+      --gold-100:  rgba(197, 155, 39, 0.15);
+      --emerald-700: #0F5C4E;
+      --emerald-500: #10B981;
+      --ink-900: #0F172A;
+      --ink-600: #475569;
+      --white: #FFFFFF;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      margin: 0;
+      background-color: var(--ivory-100);
+      color: var(--ink-900);
+      font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+      line-height: 1.65;
+      overflow-x: hidden;
+    }
+
+    .serif { font-family: 'Fraunces', Georgia, serif; letter-spacing: -0.025em; }
+    .mono { font-family: 'JetBrains Mono', monospace; }
+
+    /* Top Scroll Bar */
+    .scroll-bar {
+      position: fixed;
+      top: 0; left: 0;
+      height: 3px;
+      width: 0%;
+      background: linear-gradient(90deg, var(--gold-500), var(--emerald-500), var(--gold-400));
+      z-index: 9999;
+    }
+
+    /* Navbar */
+    .site-header {
+      position: sticky;
+      top: 0;
+      z-index: 1030;
+      background: rgba(11, 25, 44, 0.96);
+      backdrop-filter: blur(16px);
+      border-bottom: 1px solid rgba(197, 155, 39, 0.25);
+      padding: 0.9rem 0;
+    }
+    .site-nav-wrap {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1.5rem;
+    }
+    .brand-lockup {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.75rem;
+      text-decoration: none;
+      color: var(--white);
+      white-space: nowrap;
+    }
+    .brand-crest {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--gold-400), var(--gold-600));
+      color: var(--navy-950);
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 0.95rem;
+    }
+    .brand-title strong { display: block; font-size: 1.05rem; font-weight: 800; line-height: 1.1; color: var(--white); }
+    .brand-title span { display: block; font-size: 0.62rem; text-transform: uppercase; letter-spacing: 0.14em; color: var(--gold-400); }
+
+    .site-nav-links {
+      display: flex;
+      align-items: center;
+      gap: 1.65rem;
+    }
+    .site-nav-links a {
+      color: rgba(255, 255, 255, 0.84);
+      text-decoration: none;
+      font-size: 0.92rem;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .site-nav-links a:hover { color: var(--gold-400); }
+
+    .btn-gold {
+      background: linear-gradient(135deg, var(--gold-400), var(--gold-500));
+      color: var(--navy-950) !important;
+      font-weight: 700;
+      border: none;
+      border-radius: 10px;
+      padding: 0.58rem 1.25rem;
+      text-decoration: none;
+      display: inline-block;
+      white-space: nowrap;
+    }
+    .btn-glass-light {
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--white) !important;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      border-radius: 10px;
+      padding: 0.56rem 1.15rem;
+      font-weight: 600;
+      text-decoration: none;
+      display: inline-block;
+      white-space: nowrap;
+    }
+
+    /* Hero */
+    .hero-stage {
+      background: radial-gradient(circle at 82% 18%, rgba(197, 155, 39, 0.18), transparent 44%),
+                  linear-gradient(155deg, var(--navy-950) 0%, var(--navy-900) 58%, var(--navy-800) 100%);
+      color: var(--white);
+      padding: 4.5rem 0 4rem;
+      border-bottom: 1px solid rgba(197, 155, 39, 0.25);
+    }
+
+    /* =========================================================
+       STEP-TO-STEP TWIN-RAIL WINDING WORKFLOW (#how-it-works)
+       ========================================================= */
+    .workflow-section {
+      background: var(--ivory-100);
+      padding: 5.5rem 0;
+      border-bottom: 1px solid var(--ivory-300);
+      position: relative;
+      overflow-x: clip;
+    }
+
+    .pathway-canvas {
+      position: relative;
+      width: 100%;
+      max-width: 1200px;
+      margin: 2.25rem auto 0;
+      height: 860px;
+      padding-inline: 1.25rem;
+    }
+
+    .pathway-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 1;
+      overflow: visible;
+    }
+
+    .step-node-card {
+      position: relative;
+      z-index: 3;
+      width: 330px;
+      max-width: 100%;
+      background: var(--white);
+      border: 1.5px solid var(--ivory-300);
+      border-radius: 18px;
+      padding: 1.15rem 1.3rem;
+      box-shadow: 0 16px 38px rgba(11, 25, 44, 0.09);
+      cursor: pointer;
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+                  border-color 0.28s ease,
+                  box-shadow 0.28s ease,
+                  background 0.28s ease;
+    }
+
+    .step-node-card.active {
+      border-color: var(--gold-500);
+      transform: translateY(-4px);
+      box-shadow: 0 22px 46px rgba(197, 155, 39, 0.22);
+    }
+
+    .step-node-card.active .step-card-header {
+      background: var(--navy-900);
+      color: var(--white);
+    }
+
+    /* Distinct hover feedback whether card is active or inactive */
+    .step-node-card:hover,
+    .step-node-card.active:hover {
+      z-index: 5;
+      border-color: var(--gold-400);
+      transform: translateY(-8px) scale(1.02);
+      box-shadow: 0 26px 56px rgba(11, 25, 44, 0.16), 0 0 0 3px rgba(197, 155, 39, 0.22);
+    }
+
+    .step-node-card:hover .step-card-header {
+      background: var(--navy-900);
+      color: var(--white);
+    }
+
+    .step-node-card:hover .step-badge {
+      background: var(--gold-500);
+      color: var(--navy-950);
+      border-color: var(--gold-400);
+    }
+
+    .step-node-card.step-card-4.converted {
+      border-color: var(--gold-500);
+      background: linear-gradient(180deg, var(--white) 0%, #FFFDF7 100%);
+      transform: translateY(-6px) scale(1.015);
+      box-shadow: 0 24px 52px rgba(197, 155, 39, 0.3);
+    }
+
+    .step-node-card.step-card-4.converted:hover {
+      transform: translateY(-9px) scale(1.025);
+    }
+
+    .step-node-card.step-card-4.converted .step-card-header {
+      background: var(--navy-950);
+      color: var(--white);
+    }
+
+    .step-node-card.step-card-4.converted .step-badge {
+      background: var(--gold-500);
+      color: var(--navy-950);
+      border-color: var(--gold-400);
+    }
+
+    .step-card-header {
+      margin: -1.15rem -1.3rem 0.85rem;
+      padding: 0.7rem 1.2rem;
+      border-radius: 16px 16px 0 0;
+      background: var(--ivory-50);
+      border-bottom: 1px solid var(--ivory-300);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      transition: background 0.25s ease, color 0.25s ease;
+    }
+
+    .step-badge {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.7rem;
+      font-weight: 800;
+      padding: 0.2rem 0.65rem;
+      border-radius: 999px;
+      background: var(--gold-100);
+      color: var(--gold-600);
+      border: 1px solid rgba(197, 155, 39, 0.4);
+      transition: background 0.25s ease, color 0.25s ease;
+    }
+
+    .step-node-card.active .step-badge {
+      background: var(--gold-500);
+      color: var(--navy-950);
+      border-color: var(--gold-400);
+    }
+
+    /* Staggered desktop layout */
+    @media (min-width: 992px) {
+      .pathway-canvas { padding-inline: 0; }
+      .step-card-1 { position: absolute; top: 18px; left: 15%; }
+      .step-card-2 { position: absolute; top: 105px; right: 11%; }
+      .step-card-3 { position: absolute; top: 465px; left: 15%; }
+      .step-card-4 { position: absolute; top: 645px; right: 13%; }
+    }
+
+    /* Clean left/right breathing room when screen is minimized / narrow */
+    @media (max-width: 991px) {
+      .pathway-canvas {
+        height: auto;
+        min-height: auto;
+        display: flex;
+        flex-direction: column;
+        gap: 1.25rem;
+        padding-inline: 1.5rem;
+      }
+      .pathway-svg { display: none; }
+      .step-node-card { width: 100%; }
+    }
+
+    @media (max-width: 575px) {
+      .pathway-canvas { padding-inline: 1.25rem; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      .step-node-card,
+      .step-card-header,
+      .step-badge { transition: none; }
+    }
+
+    /* Footer */
+    footer.classic-footer {
+      background: var(--navy-950);
+      color: rgba(255, 255, 255, 0.75);
+      padding: 3rem 0 2rem;
+      border-top: 1px solid rgba(197, 155, 39, 0.25);
+    }
+  </style>
+</head>
+<body>
+  <div class="scroll-bar" id="scrollBar"></div>
+
+  <!-- Header -->
+  <header class="site-header">
+    <div class="container site-nav-wrap">
+      <a class="brand-lockup" href="#">
+        <span class="brand-crest mono">KA</span>
+        <span class="brand-title">
+          <strong>Kaizen Arohana</strong>
+          <span>Engineering Academy</span>
+        </span>
+      </a>
+      <nav class="site-nav-links">
+        <a href="#how-it-works">How It Works</a>
+        <a href="#tracks">Courses &amp; Internships</a>
+      </nav>
+      <div class="d-flex gap-2">
+        <a href="#" class="btn-glass-light btn-sm">Log In</a>
+        <a href="#" class="btn-gold btn-sm">Register Free</a>
+      </div>
+    </div>
+  </header>
+
+  <!-- Hero Section -->
+  <section class="hero-stage">
+    <div class="container">
+      <div class="row align-items-center g-4">
+        <div class="col-lg-7">
+          <div class="mono text-warning small mb-2">STRUCTURED ENGINEERING &amp; CAPSTONE PLATFORM</div>
+          <h1 class="serif display-5 fw-bold mb-3">Build Real Systems. Earn Verifiable Credentials.</h1>
+          <p class="lead mb-4" style="color: rgba(255,255,255,0.82);">
+            Follow guided engineering tracks, complete graded assessments, ship capstone projects, and share verified credentials with a single click.
+          </p>
+          <div class="d-flex flex-wrap gap-3">
+            <a href="#how-it-works" class="btn-gold">Explore 4-Step Workflow</a>
+            <a href="#tracks" class="btn-glass-light">View Tracks</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4-Step Workflow Section -->
+  <section class="workflow-section" id="how-it-works">
+    <div class="container text-center">
+      <div class="mono small fw-bold text-uppercase" style="letter-spacing: 0.14em; color: var(--gold-600);">
+        Kaizen Arohana Engineering Academy
+      </div>
+      <h2 class="serif display-6 fw-bold mt-1 mb-2" style="color: var(--navy-900);">
+        From Registration to Verified Credential
+      </h2>
+      <p class="mx-auto mb-0" style="max-width: 620px; color: var(--ink-600);">
+        Scroll down—or hover and click any step—to trace the pathway from Step 01 to Step 04 and unlock your verified credential state.
+      </p>
+    </div>
+
+    <div class="pathway-canvas" id="pathwayCanvas">
+      <svg class="pathway-svg" id="pathwaySvg" viewBox="0 0 1200 860" preserveAspectRatio="none">
+        <defs>
+          <linearGradient id="evenGoldBeam" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stop-color="#D4A82A" />
+            <stop offset="50%" stop-color="#E7C256" />
+            <stop offset="100%" stop-color="#C59B27" />
+          </linearGradient>
+          <filter id="orbGlow" x="-60%" y="-60%" width="220%" height="220%">
+            <feGaussianBlur stdDeviation="5" result="blur" />
+            <feMerge>
+              <feMergeNode in="blur" />
+              <feMergeNode in="SourceGraphic" />
+            </feMerge>
+          </filter>
+        </defs>
+
+        <path id="upperGoldRail" fill="none" stroke="#C59B27" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" opacity="0.75" />
+        <path id="lowerGoldRail" fill="none" stroke="#C59B27" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" opacity="0.75" />
+        <path id="centerDashedRail" fill="none" stroke="#0B192C" stroke-width="2.4" stroke-dasharray="9 8" stroke-linecap="round" opacity="0.8" />
+        <path id="masterRoutePath" d="" fill="none" stroke="none" />
+        <path id="masterGoldBeam" d="" fill="none" stroke="url(#evenGoldBeam)" stroke-width="6.5" stroke-linecap="round" />
+
+        <circle id="routeTracerHalo" cx="0" cy="0" r="15" fill="none" stroke="#E0BA4E" stroke-opacity="0.35" stroke-width="2" />
+        <circle id="routeTracerOrb" cx="0" cy="0" r="9.5" fill="#FFF4C2" stroke="#C59B27" stroke-width="3.5" filter="url(#orbGlow)" />
+      </svg>
+
+      <!-- Step 01 -->
+      <div class="step-node-card step-card-1" data-step-threshold="0.04">
+        <div class="step-card-header">
+          <strong class="small">Register Profile</strong>
+          <span class="step-badge">STEP 01</span>
+        </div>
+        <p class="small mb-2" style="color: var(--ink-600);">
+          Create your account and set up your academic and internship track details.
+        </p>
+        <span class="badge rounded-pill" style="background: rgba(16,185,129,0.16); color: #065F46;">
+          Student Onboarding
+        </span>
+      </div>
+
+      <!-- Step 02 -->
+      <div class="step-node-card step-card-2" data-step-threshold="0.34">
+        <div class="step-card-header">
+          <strong class="small">Complete Courses</strong>
+          <span class="step-badge">STEP 02</span>
+        </div>
+        <p class="small mb-2" style="color: var(--ink-600);">
+          Learn core engineering concepts through structured lessons and graded quizzes.
+        </p>
+        <div class="d-flex align-items-center justify-content-between small fw-semibold" style="color: var(--navy-900);">
+          <span>70%+ Quiz Pass</span>
+          <span class="mono" style="color: var(--gold-600);">LMS Modules</span>
+        </div>
+      </div>
+
+      <!-- Step 03 -->
+      <div class="step-node-card step-card-3" data-step-threshold="0.62">
+        <div class="step-card-header">
+          <strong class="small">Build Capstone</strong>
+          <span class="step-badge">STEP 03</span>
+        </div>
+        <p class="small mb-2" style="color: var(--ink-600);">
+          Complete weekly milestones and submit your repository and live project link.
+        </p>
+        <span class="badge rounded-pill" style="background: var(--navy-900); color: var(--gold-400);">
+          GitHub + Live Demo
+        </span>
+      </div>
+
+      <!-- Step 04 -->
+      <div class="step-node-card step-card-4" data-step-threshold="0.88">
+        <div class="step-card-header">
+          <strong class="small" id="step4Title">Share QR Certificate</strong>
+          <span class="step-badge" id="step4Badge">STEP 04</span>
+        </div>
+        <p class="small mb-2" id="step4Desc" style="color: var(--ink-600);">
+          Earn your verified certificate and share its unique ID for instant verification.
+        </p>
+        <span class="badge rounded-pill" id="step4StatusBadge" style="background: var(--gold-100); color: var(--gold-600); border: 1px solid rgba(197,155,39,0.4);">
+          Instant ID Check
+        </span>
+      </div>
+    </div>
+  </section>
+
+  <!-- Lower Section -->
+  <section class="py-5" id="tracks" style="background: var(--white);">
+    <div class="container py-3">
+      <h3 class="serif fw-bold mb-2" style="color: var(--navy-900);">Courses &amp; Virtual Internship Tracks</h3>
+      <p style="color: var(--ink-600);">
+        4-week sprints, 8-week engineering tracks, and 14-week capstones designed for hands-on execution.
+      </p>
+    </div>
+  </section>
+
+  <footer class="classic-footer">
+    <div class="container d-flex flex-wrap justify-content-between align-items-center gap-2">
+      <div class="small">Kaizen Arohana Engineering Academy</div>
+      <div class="small mono" style="color: var(--gold-400);">Oxford Navy • Alabaster • Antique Gold</div>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      const canvas = document.getElementById('pathwayCanvas');
+      const svg = document.getElementById('pathwaySvg');
+      const routePath = document.getElementById('masterRoutePath');
+      const upperRail = document.getElementById('upperGoldRail');
+      const lowerRail = document.getElementById('lowerGoldRail');
+      const centerDashedRail = document.getElementById('centerDashedRail');
+      const goldBeam = document.getElementById('masterGoldBeam');
+      const tracerOrb = document.getElementById('routeTracerOrb');
+      const tracerHalo = document.getElementById('routeTracerHalo');
+      const scrollBar = document.getElementById('scrollBar');
+      const stepCards = Array.from(document.querySelectorAll('.step-node-card'));
+      const step4Card = document.querySelector('.step-card-4');
+      const step4Title = document.getElementById('step4Title');
+      const step4Badge = document.getElementById('step4Badge');
+      const step4Desc = document.getElementById('step4Desc');
+      const step4StatusBadge = document.getElementById('step4StatusBadge');
+
+      if (!canvas || !svg || !routePath || !goldBeam || !tracerOrb || stepCards.length < 4) return;
+
+      const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      let totalLength = 1;
+
+      function getAnchorPoint(card, side) {
+        const cRect = canvas.getBoundingClientRect();
+        const r = card.getBoundingClientRect();
+        const x = side === 'left'
+          ? (r.left - cRect.left)
+          : side === 'right'
+            ? (r.right - cRect.left)
+            : (r.left - cRect.left + r.width * 0.5);
+        const y = r.top - cRect.top + r.height * 0.5;
+        return { x, y };
+      }
+
+      function buildConnectedPathAndRails() {
+        const cRect = canvas.getBoundingClientRect();
+        if (cRect.width < 1 || cRect.height < 1) return;
+
+        svg.setAttribute('viewBox', `0 0 ${Math.round(cRect.width)} ${Math.round(cRect.height)}`);
+
+        const p1 = getAnchorPoint(stepCards[0], 'right');
+        const p2 = getAnchorPoint(stepCards[1], 'left');
+        const p3 = getAnchorPoint(stepCards[2], 'right');
+        const p4 = getAnchorPoint(stepCards[3], 'left');
+
+        const mid12X = (p1.x + p2.x) * 0.5;
+        const mid23Y = (p2.y + p3.y) * 0.5;
+        const loopRightX = Math.min(cRect.width - 28, Math.max(p2.x, p3.x) + 120);
+        const loopLeftX = Math.max(28, Math.min(p2.x, p3.x) - 110);
+        const mid34X = (p3.x + p4.x) * 0.5;
+
+        const d = [
+          `M ${p1.x.toFixed(1)} ${p1.y.toFixed(1)}`,
+          `C ${mid12X.toFixed(1)} ${p1.y.toFixed(1)}, ${mid12X.toFixed(1)} ${p2.y.toFixed(1)}, ${p2.x.toFixed(1)} ${p2.y.toFixed(1)}`,
+          `C ${loopRightX.toFixed(1)} ${p2.y.toFixed(1)}, ${loopRightX.toFixed(1)} ${(mid23Y - 35).toFixed(1)}, ${(mid12X).toFixed(1)} ${mid23Y.toFixed(1)}`,
+          `C ${loopLeftX.toFixed(1)} ${(mid23Y + 35).toFixed(1)}, ${loopLeftX.toFixed(1)} ${p3.y.toFixed(1)}, ${p3.x.toFixed(1)} ${p3.y.toFixed(1)}`,
+          `C ${mid34X.toFixed(1)} ${p3.y.toFixed(1)}, ${mid34X.toFixed(1)} ${p4.y.toFixed(1)}, ${p4.x.toFixed(1)} ${p4.y.toFixed(1)}`
+        ].join(' ');
+
+        routePath.setAttribute('d', d);
+        goldBeam.setAttribute('d', d);
+
+        totalLength = Math.max(1, routePath.getTotalLength());
+        const samples = 280;
+        const offset = 12;
+        const rawNormals = [];
+
+        for (let i = 0; i <= samples; i++) {
+          const dist = (i / samples) * totalLength;
+          const pt = routePath.getPointAtLength(dist);
+          const ptNext = routePath.getPointAtLength(Math.min(totalLength, dist + 2));
+          const ptPrev = routePath.getPointAtLength(Math.max(0, dist - 2));
+
+          const dx = ptNext.x - ptPrev.x;
+          const dy = ptNext.y - ptPrev.y;
+          const len = Math.hypot(dx, dy) || 1;
+          rawNormals.push({ pt, nx: -dy / len, ny: dx / len });
+        }
+
+        // Smooth normals across neighbors so tight S-turns never pinch into a sharp cusp
+        const smoothRadius = 4;
+        const upperPts = [];
+        const lowerPts = [];
+        const centerPts = [];
+
+        for (let i = 0; i <= samples; i++) {
+          let sumNx = 0;
+          let sumNy = 0;
+          let count = 0;
+          for (let k = -smoothRadius; k <= smoothRadius; k++) {
+            const idx = Math.min(samples, Math.max(0, i + k));
+            sumNx += rawNormals[idx].nx;
+            sumNy += rawNormals[idx].ny;
+            count++;
+          }
+          const avgLen = Math.hypot(sumNx, sumNy) || 1;
+          const snx = sumNx / avgLen;
+          const sny = sumNy / avgLen;
+          const { pt } = rawNormals[i];
+
+          upperPts.push(`${i === 0 ? 'M' : 'L'} ${(pt.x + snx * offset).toFixed(1)} ${(pt.y + sny * offset).toFixed(1)}`);
+          lowerPts.push(`${i === 0 ? 'M' : 'L'} ${(pt.x - snx * offset).toFixed(1)} ${(pt.y - sny * offset).toFixed(1)}`);
+          centerPts.push(`${i === 0 ? 'M' : 'L'} ${pt.x.toFixed(1)} ${pt.y.toFixed(1)}`);
+        }
+
+        if (upperRail) upperRail.setAttribute('d', upperPts.join(' '));
+        if (lowerRail) lowerRail.setAttribute('d', lowerPts.join(' '));
+        if (centerDashedRail) centerDashedRail.setAttribute('d', centerPts.join(' '));
+
+        goldBeam.style.strokeDasharray = totalLength;
+      }
+
+      let targetProgress = prefersReducedMotion ? 1 : 0;
+      let currentProgress = prefersReducedMotion ? 1 : 0;
+
+      function applyWorkflowVisuals(progressVal) {
+        const clamped = Math.min(1, Math.max(0, progressVal));
+        const activeLength = totalLength * clamped;
+        goldBeam.style.strokeDashoffset = totalLength - activeLength;
+
+        const pt = routePath.getPointAtLength(activeLength);
+        const cx = pt.x.toFixed(1);
+        const cy = pt.y.toFixed(1);
+        tracerOrb.setAttribute('cx', cx);
+        tracerOrb.setAttribute('cy', cy);
+        if (tracerHalo) {
+          tracerHalo.setAttribute('cx', cx);
+          tracerHalo.setAttribute('cy', cy);
+        }
+
+        stepCards.forEach((card) => {
+          const threshold = parseFloat(card.dataset.stepThreshold || '0');
+          card.classList.toggle('active', clamped >= threshold);
+        });
+
+        const converted = clamped >= 0.88;
+        if (step4Card) {
+          step4Card.classList.toggle('converted', converted);
+        }
+        if (step4Title) {
+          step4Title.textContent = converted ? 'Verified Credential Issued' : 'Share QR Certificate';
+        }
+        if (step4Badge) {
+          step4Badge.textContent = converted ? 'VERIFIED' : 'STEP 04';
+        }
+        if (step4Desc) {
+          step4Desc.textContent = converted
+            ? 'Unique credential ID active with QR verification for recruiters and academic records.'
+            : 'Earn your verified certificate and share its unique ID for instant verification.';
+        }
+        if (step4StatusBadge) {
+          step4StatusBadge.textContent = converted ? 'QR Ready • Instant Lookup' : 'Instant ID Check';
+        }
+      }
+
+      function updateTargetProgress() {
+        const docScrollable = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+        if (scrollBar) {
+          scrollBar.style.width = `${Math.min(100, Math.max(0, (window.scrollY / docScrollable) * 100))}%`;
+        }
+
+        if (prefersReducedMotion) {
+          targetProgress = 1;
+          currentProgress = 1;
+          applyWorkflowVisuals(1);
+          return;
+        }
+
+        const rect = canvas.getBoundingClientRect();
+        const vh = window.innerHeight;
+        const rawProgress = (vh * 0.82 - rect.top) / (rect.height + vh * 0.25);
+        targetProgress = Math.min(1, Math.max(0, rawProgress));
+      }
+
+      function handleResize() {
+        buildConnectedPathAndRails();
+        updateTargetProgress();
+        applyWorkflowVisuals(currentProgress);
+      }
+
+      stepCards.forEach((card, idx) => {
+        card.addEventListener('click', () => {
+          const stepTargets = [0.05, 0.36, 0.65, 0.96];
+          targetProgress = stepTargets[idx] ?? 0;
+          if (prefersReducedMotion) {
+            currentProgress = targetProgress;
+            applyWorkflowVisuals(currentProgress);
+          }
+        });
+      });
+
+      function renderWorkflowFrame() {
+        if (!prefersReducedMotion) {
+          currentProgress += (targetProgress - currentProgress) * 0.14;
+          if (Math.abs(targetProgress - currentProgress) < 0.0005) {
+            currentProgress = targetProgress;
+          }
+          applyWorkflowVisuals(currentProgress);
+        }
+        requestAnimationFrame(renderWorkflowFrame);
+      }
+
+      window.addEventListener('scroll', updateTargetProgress, { passive: true });
+      window.addEventListener('resize', handleResize, { passive: true });
+      buildConnectedPathAndRails();
+      updateTargetProgress();
+      applyWorkflowVisuals(currentProgress);
+      requestAnimationFrame(renderWorkflowFrame);
+    })();
+  </script>
+</body>
+</html>
