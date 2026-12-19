@@ -1,4 +1,7 @@
-from django.contrib import admin
+from django.contrib import admin, messages
+from django.db import transaction
+from django.utils import timezone
+from .views import internship_completion
 from django.utils.html import format_html
 from .models import (
     Course,
@@ -10,6 +13,8 @@ from .models import (
     InternshipEnrollment,
     CapstoneSubmission,
     Certificate,
+    InternshipDay,
+    WeeklySubmission,
 )
 
 
@@ -40,7 +45,7 @@ class CourseSectionInline(admin.TabularInline):
 
 @admin.register(Course)
 class CourseAdmin(admin.ModelAdmin):
-    list_display = ("title", "domain", "estimated_hours", "is_published")
+    list_display = ("title", "domain", "estimated_hours", "is_published", "is_test")
     list_filter = ("is_published", "domain")
     prepopulated_fields = {"slug": ("title",)}
     inlines = [CourseSectionInline]
@@ -53,7 +58,7 @@ class WeeklyMilestoneInline(admin.StackedInline):
 
 @admin.register(InternshipTrack)
 class InternshipTrackAdmin(admin.ModelAdmin):
-    list_display = ("title", "domain", "duration_weeks", "recommended_course", "is_active")
+    list_display = ("title", "domain", "duration_weeks", "certificate_price_inr", "recommended_course", "is_active", "is_test")
     list_filter = ("duration_weeks", "is_active", "domain")
     prepopulated_fields = {"slug": ("title",)}
     inlines = [WeeklyMilestoneInline]
@@ -61,25 +66,33 @@ class InternshipTrackAdmin(admin.ModelAdmin):
 
 # --- One-Click Capstone Review & Certificate Issuance ---
 
-@admin.action(description="Approve selected submissions & issue Internship Certificates")
+@admin.action(description="Approve eligible capstones and issue certificates")
 def approve_and_certify_internships(modeladmin, request, queryset):
     approved_count = 0
-    for submission in queryset.select_related("enrollment", "enrollment__student"):
+    skipped_count = 0
+    for submission in queryset.select_related("enrollment__track"):
         enrollment = submission.enrollment
-        enrollment.status = "COMPLETED"
-        enrollment.save(update_fields=["status"])
-
-        Certificate.objects.get_or_create(
-            student=enrollment.student,
-            cert_type="INTERNSHIP",
-            internship_enrollment=enrollment,
-        )
+        if enrollment.status != "SUBMITTED":
+            skipped_count += 1
+            continue
+        has_daily = InternshipDay.objects.filter(milestone__track=enrollment.track).exists()
+        if (has_daily and not internship_completion(enrollment)) or (not enrollment.track.is_test and timezone.localdate() < enrollment.end_date):
+            skipped_count += 1
+            continue
+        with transaction.atomic():
+            Certificate.objects.get_or_create(student=enrollment.student, cert_type="INTERNSHIP", internship_enrollment=enrollment)
+            enrollment.status = "COMPLETED"
+            enrollment.save(update_fields=["status"])
         approved_count += 1
+    modeladmin.message_user(request, f"{approved_count} approved; {skipped_count} skipped (not eligible).")
 
-    modeladmin.message_user(
-        request,
-        f"{approved_count} internship submission(s) approved and QR-verified certificates issued.",
-    )
+
+@admin.action(description="Request changes to capstone")
+def request_capstone_changes(modeladmin, request, queryset):
+    for submission in queryset.select_related("enrollment"):
+        if submission.enrollment.status == "SUBMITTED" and submission.reviewer_notes.strip():
+            submission.enrollment.status = "CHANGES_REQUESTED"
+            submission.enrollment.save(update_fields=["status"])
 
 
 @admin.register(CapstoneSubmission)
@@ -94,7 +107,7 @@ class CapstoneSubmissionAdmin(admin.ModelAdmin):
     )
     list_filter = ("enrollment__status", "submitted_at")
     search_fields = ("enrollment__intern_id", "enrollment__student__username", "enrollment__student__profile__full_name")
-    actions = [approve_and_certify_internships]
+    actions = [approve_and_certify_internships, request_capstone_changes]
 
     @admin.display(description="Enrollment Status")
     def enrollment_status(self, obj):
@@ -125,3 +138,42 @@ class CertificateAdmin(admin.ModelAdmin):
     list_display = ("certificate_id", "student", "cert_type", "issued_at")
     list_filter = ("cert_type",)
     search_fields = ("certificate_id", "student__username", "student__profile__full_name")
+
+class InternshipDayInline(admin.StackedInline):
+    model = InternshipDay
+    extra = 0
+
+
+@admin.register(WeeklyMilestone)
+class WeeklyMilestoneAdmin(admin.ModelAdmin):
+    list_display = ("track", "week_number", "title")
+    list_filter = ("track",)
+    inlines = [InternshipDayInline]
+
+
+@admin.action(description="Approve selected weekly submissions")
+def approve_weekly(modeladmin, request, queryset):
+    count = queryset.filter(status="SUBMITTED").update(status="APPROVED")
+    modeladmin.message_user(request, f"{count} weekly submissions approved.")
+
+
+@admin.action(description="Request changes (reviewer notes required)")
+def request_weekly_changes(modeladmin, request, queryset):
+    count = 0
+    for item in queryset.filter(status="SUBMITTED"):
+        if item.reviewer_notes.strip():
+            item.status = "CHANGES_REQUESTED"
+            item.save(update_fields=["status"])
+            count += 1
+    modeladmin.message_user(request, f"{count} submissions returned for changes.")
+
+
+@admin.register(WeeklySubmission)
+class WeeklySubmissionAdmin(admin.ModelAdmin):
+    list_display = ("enrollment", "milestone", "status", "submitted_at")
+    list_filter = ("status", "milestone__track")
+    search_fields = ("enrollment__intern_id", "github_repo_url")
+    readonly_fields = ("enrollment", "milestone", "github_repo_url", "work_summary", "status", "submitted_at")
+    actions = [approve_weekly, request_weekly_changes]
+    def has_add_permission(self, request):
+        return False

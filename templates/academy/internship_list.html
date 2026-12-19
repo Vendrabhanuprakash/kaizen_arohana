@@ -5,7 +5,7 @@
 <div class="container py-5">
   <span class="pill-tag mb-2">EduSkills-Style Weekly Tracks</span>
   <h1 class="fw-bold mb-2">Project-Based Engineering Internships</h1>
-  <p class="text-secondary mb-4">Choose a 4, 8, or 14-week track, receive an instant Offer Letter, follow the weekly roadmap, and submit your GitHub repo, live site, and video walkthrough.</p>
+  <p class="text-secondary mb-4">Choose a 8, 12, or 16-week track, receive an instant Offer Letter, follow the weekly roadmap, and submit your GitHub repo, live site, and video walkthrough.</p>
   <!-- Domain & Duration Filters -->
   <div class="oasis-card mb-4 p-3 d-flex flex-wrap justify-content-between align-items-center gap-2">
     <div class="d-flex flex-wrap gap-2">
@@ -21,12 +21,12 @@
       {% endfor %}
     </div>
     <div class="d-flex gap-2">
-      <a href="?duration=4{% if selected_domain %}&domain={{ selected_domain|urlencode }}{% endif %}"
-         class="btn btn-sm {% if selected_duration == '4' %}btn-malachite{% else %}btn-outline-oasis{% endif %}">4 Weeks</a>
+      <a href="?duration=12{% if selected_domain %}&domain={{ selected_domain|urlencode }}{% endif %}"
+         class="btn btn-sm {% if selected_duration == '12' %}btn-malachite{% else %}btn-outline-oasis{% endif %}">12 Weeks</a>
       <a href="?duration=8{% if selected_domain %}&domain={{ selected_domain|urlencode }}{% endif %}"
          class="btn btn-sm {% if selected_duration == '8' %}btn-malachite{% else %}btn-outline-oasis{% endif %}">8 Weeks</a>
-      <a href="?duration=14{% if selected_domain %}&domain={{ selected_domain|urlencode }}{% endif %}"
-         class="btn btn-sm {% if selected_duration == '14' %}btn-malachite{% else %}btn-outline-oasis{% endif %}">14 Weeks</a>
+      <a href="?duration=16{% if selected_domain %}&domain={{ selected_domain|urlencode }}{% endif %}"
+         class="btn btn-sm {% if selected_duration == '16' %}btn-malachite{% else %}btn-outline-oasis{% endif %}">16 Weeks</a>
     </div>
   </div>
   <div class="row g-4">
@@ -37,7 +37,7 @@
             <span class="badge bg-success bg-opacity-25 text-success border border-success">{{ track.duration_weeks }} Weeks</span>
             <span class="text-secondary small">{{ track.domain }}</span>
           </div>
-          <h3 class="fw-bold">{{ track.title }}</h3>
+          <h3 class="fw-bold">{{ track.title }}{% if track.is_test %} · Staff test{% endif %}</h3>
           <p class="text-secondary small">{{ track.overview }}</p>
 
           {% if track.recommended_course %}
@@ -61,7 +61,7 @@
             {% if track.id in user_enrolled_ids %}
               <a href="{% url 'academy:internship_workspace' track.slug %}" class="btn btn-outline-oasis w-100">Open Active Workspace</a>
             {% else %}
-              <a href="{% url 'academy:internship_enroll' track.slug %}" class="btn btn-malachite w-100">Register & Get Offer Letter</a>
+              {% if user.is_authenticated %}<form method="post" action="{% url 'academy:internship_enroll' track.slug %}">{% csrf_token %}<button type="submit" class="btn btn-malachite w-100">Register &amp; Get Offer Letter</button></form>{% else %}<a class="btn btn-malachite w-100" href="{% url 'accounts:login' %}?next={% url 'academy:internship_list' %}">Log in to enroll</a>{% endif %}
             {% endif %}
           </div>
         </div>
@@ -70,7 +70,7 @@
       <div class="col-12">
         <div class="oasis-card text-center py-5">
           <h5 class="fw-bold">No Active Internship Tracks Yet</h5>
-          <p class="text-secondary mb-0">Log into <code>/admin/</code> to create your 4, 8, or 14-week internship tracks.</p>
+          <p class="text-secondary mb-0">Log into <code>/admin/</code> to create your 8, 12, or 16-week internship tracks.</p>
         </div>
       </div>
     {% endfor %}

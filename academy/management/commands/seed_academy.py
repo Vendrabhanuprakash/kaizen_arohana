@@ -2,114 +2,91 @@ import json
 from pathlib import Path
 from django.conf import settings
 from django.core.management.base import BaseCommand
-from academy.models import (
-    Course,
-    CourseSection,
-    InternshipTrack,
-    Lesson,
-    QuizQuestion,
-    WeeklyMilestone,
-)
+from django.db import transaction
+from academy.models import Course, CourseSection, Lesson, QuizQuestion, InternshipTrack, WeeklyMilestone, InternshipDay
+from academy.internship_curriculum import TRACKS, WEEKS
+
+PYTHON_SLUG = "complete-python-programming-course"
+TEST_COURSE = "test-course"
+TEST_TRACK = "test-internship-1w"
+
+def create_course(data, *, test=False):
+    course, _ = Course.objects.update_or_create(slug=data["slug"], defaults={
+        "title": data["title"], "domain": data.get("domain", "General"),
+        "short_description": data["short_description"], "estimated_hours": data.get("estimated_hours", 1),
+        "is_published": True, "is_test": test,
+    })
+    for section_data in data["sections"]:
+        section, _ = CourseSection.objects.update_or_create(course=course, order=section_data["order"], defaults={"title": section_data["title"]})
+        for lesson in section_data["lessons"]:
+            Lesson.objects.update_or_create(section=section, slug=lesson["slug"], defaults={
+                "title": lesson["title"], "order": lesson["order"], "content_markdown": lesson["content_markdown"], "official_docs_url": lesson.get("official_docs_url", ""),
+            })
+        for question in section_data["questions"]:
+            QuizQuestion.objects.update_or_create(section=section, question_text=question["question_text"], defaults={
+                "option_a": question["option_a"], "option_b": question["option_b"], "option_c": question["option_c"], "option_d": question["option_d"], "correct_option": question["correct_option"],
+            })
+    # Do not delete lessons or questions in a build: student progress is linked to them.
+    return course
 
 
 class Command(BaseCommand):
-    help = "Syncs JSON courses from curriculum/courses/*.json and seeds internship tracks."
+    help = "Safely synchronize the initial Python course, project internships and staff-only test content."
 
-    def sync_json_courses(self) -> int:
-        courses_dir = Path(settings.BASE_DIR) / "curriculum" / "courses"
-        if not courses_dir.exists():
-            self.stdout.write(self.style.WARNING(f"Directory not found: {courses_dir}"))
-            return 0
-
-        synced_count = 0
-        for json_file in sorted(courses_dir.glob("*.json")):
-            data = json.loads(json_file.read_text(encoding="utf-8"))
-            course, _ = Course.objects.update_or_create(
-                slug=data["slug"],
-                defaults={
-                    "title": data["title"],
-                    "domain": data.get("domain", "General"),
-                    "short_description": data.get("short_description", ""),
-                    "estimated_hours": data.get("estimated_hours", 10),
-                    "is_published": data.get("is_published", True),
-                },
-            )
-
-            valid_section_orders = []
-            for sec_data in data.get("sections", []):
-                sec_order = sec_data["order"]
-                valid_section_orders.append(sec_order)
-                section, _ = CourseSection.objects.update_or_create(
-                    course=course,
-                    order=sec_order,
-                    defaults={"title": sec_data["title"]},
-                )
-
-                valid_lesson_slugs = []
-                for les_data in sec_data.get("lessons", []):
-                    les_slug = les_data["slug"]
-                    valid_lesson_slugs.append(les_slug)
-                    Lesson.objects.update_or_create(
-                        section=section,
-                        slug=les_slug,
-                        defaults={
-                            "title": les_data["title"],
-                            "order": les_data["order"],
-                            "content_markdown": les_data["content_markdown"],
-                            "official_docs_url": les_data.get("official_docs_url", ""),
-                        },
-                    )
-                section.lessons.exclude(slug__in=valid_lesson_slugs).delete()
-
-                valid_q_texts = []
-                for q_data in sec_data.get("questions", []):
-                    q_text = q_data["question_text"]
-                    valid_q_texts.append(q_text)
-                    QuizQuestion.objects.update_or_create(
-                        section=section,
-                        question_text=q_text,
-                        defaults={
-                            "option_a": q_data["option_a"],
-                            "option_b": q_data["option_b"],
-                            "option_c": q_data["option_c"],
-                            "option_d": q_data["option_d"],
-                            "correct_option": q_data["correct_option"].upper(),
-                        },
-                    )
-                section.questions.exclude(question_text__in=valid_q_texts).delete()
-
-            course.sections.exclude(order__in=valid_section_orders).delete()
-            synced_count += 1
-            self.stdout.write(f"  Synced course: {course.title} ({json_file.name})")
-
-        return synced_count
-
+    @transaction.atomic
     def handle(self, *args, **options):
-        json_courses_count = self.sync_json_courses()
-
-        # Keep existing built-in courses & internship tracks
-        django_course, _ = Course.objects.update_or_create(
-            slug="python-django-backend-engineering",
-            defaults={
-                "title": "Python & Django Backend Engineering",
-                "domain": "Backend Engineering",
-                "short_description": "Master relational ORM modeling, secure authentication, and Django 6.",
-                "estimated_hours": 14,
-                "is_published": True,
-            },
-        )
-        ml_course, _ = Course.objects.update_or_create(
-            slug="applied-machine-learning-nlp",
-            defaults={
-                "title": "Applied Machine Learning & NLP Systems",
-                "domain": "AI & ML",
-                "short_description": "Build lightweight semantic search, TF-IDF cosine similarity pipelines, and hybrid recommenders on CPU.",
-                "estimated_hours": 16,
-                "is_published": True,
-            },
-        )
-
-        # (Keep your existing section/lesson/track seeding below or move Django & ML into JSON files too)
-        self.stdout.write(
-            self.style.SUCCESS(f"Synced {json_courses_count} JSON course(s) successfully!")
-        )
+        source = Path(settings.BASE_DIR) / "curriculum" / "courses" / "complete python course.json"
+        data = json.loads(source.read_text(encoding="utf-8"))
+        if data["slug"] != PYTHON_SLUG:
+            raise ValueError("Unexpected Python course slug")
+        data["title"] = "Python Course"
+        python = create_course(data)
+        create_course({"slug": TEST_COURSE, "title": "Test Course", "domain": "Staff testing",
+            "short_description": "Two tiny lessons and a quiz to test the LMS. Not a public course.",
+            "sections": [{"order": 1, "title": "Test section", "lessons": [
+                {"slug": "test-first", "order": 1, "title": "Hello Python", "content_markdown": "Run `print('Hello')` locally. Confirm that the output is Hello."},
+                {"slug": "test-second", "order": 2, "title": "Simple addition", "content_markdown": "Run `print(2 + 3)` locally. Confirm the output is 5."},
+            ], "questions": [{"question_text": "What is 2 + 3?", "option_a": "3", "option_b": "5", "option_c": "7", "option_d": "9", "correct_option": "B"}]}],
+        }, test=True)
+        Course.objects.exclude(slug__in=[PYTHON_SLUG, TEST_COURSE]).update(is_published=False)
+        keep = []
+        for duration, week_keys in TRACKS.items():
+            slug = f"python-full-stack-{duration}w"
+            keep.append(slug)
+            track, _ = InternshipTrack.objects.get_or_create(slug=slug, defaults={
+                "title": "Python Full Stack", "duration_weeks": duration, "domain": "Full Stack Development",
+                "overview": "Build a student opportunity tracker with Python, a responsive frontend, Django, databases, secure authentication, testing and deployment. Extend a single project each week.",
+                "recommended_course": python, "is_active": True, "certificate_price_inr": {8: 50, 12: 100, 16: 150}[duration],
+            })
+            track.is_active = True
+            track.save(update_fields=["is_active"])
+            for number, key in enumerate(week_keys, 1):
+                title, goal, tasks, evidence = WEEKS[key]
+                week, _ = WeeklyMilestone.objects.update_or_create(track=track, week_number=number, defaults={
+                    "title": title, "objectives_markdown": goal, "deliverable_summary": evidence[:255],
+                })
+                for day, (name, instructions) in enumerate(tasks, 1):
+                    InternshipDay.objects.update_or_create(milestone=week, day_number=day, defaults={"title": name, "instructions": instructions, "is_submission": False})
+                InternshipDay.objects.update_or_create(milestone=week, day_number=7, defaults={
+                    "title": "Submit weekly project", "instructions": f"Commit this week's work to your GitHub repository. Include a short README explaining what changed, commands to reproduce it, and test evidence. Required deliverables: {evidence} Submit the repository URL and your work summary below.",
+                    "is_submission": True,
+                })
+        track, _ = InternshipTrack.objects.get_or_create(slug=TEST_TRACK, defaults={
+            "title": "Test Internship", "domain": "Staff testing", "duration_weeks": 1,
+            "overview": "Three small tasks for testing the daily workspace and weekly review.", "is_active": True, "is_test": True,
+        })
+        track.is_active, track.is_test = True, True
+        track.save(update_fields=["is_active", "is_test"])
+        week, _ = WeeklyMilestone.objects.update_or_create(track=track, week_number=1, defaults={
+            "title": "Workspace smoke test", "objectives_markdown": "Try daily completion, GitHub submission and admin review.",
+            "deliverable_summary": "A small test repository and summary.",
+        })
+        for n, title, instructions, submit in [
+            (1, "Start test", "Create a disposable test GitHub repository and README.", False),
+            (2, "Make a test commit", "Add a tiny Python script and commit it.", False),
+            (7, "Submit test", "Submit your test GitHub repository and a short summary.", True),
+        ]:
+            InternshipDay.objects.update_or_create(milestone=week, day_number=n, defaults={"title": title, "instructions": instructions, "is_submission": submit})
+        keep.append(TEST_TRACK)
+        InternshipTrack.objects.exclude(slug__in=keep).update(is_active=False)
+        self.stdout.write(self.style.SUCCESS("Synced Python Course, staff test course, 8/12/16-week project tracks and staff test internship. Legacy records kept."))

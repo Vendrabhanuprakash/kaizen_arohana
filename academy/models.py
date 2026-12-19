@@ -18,6 +18,7 @@ class Course(models.Model):
     short_description = models.TextField(max_length=400)
     estimated_hours = models.PositiveIntegerField(default=10)
     is_published = models.BooleanField(default=False)
+    is_test = models.BooleanField(default=False, help_text="Staff-only test course")
     created_at = models.DateTimeField(auto_now_add=True)
 
     def save(self, *args, **kwargs):
@@ -105,9 +106,12 @@ class SectionQuizAttempt(models.Model):
 
 class InternshipTrack(models.Model):
     DURATION_CHOICES = [
-        (4, "4 Weeks (Foundational Sprint)"),
-        (8, "8 Weeks (Standard Industry Track)"),
-        (14, "14 Weeks (Comprehensive Capstone Track)"),
+        (1, "1 Week (Staff Test)"),
+        (4, "4 Weeks (Legacy)"),
+        (8, "8 Weeks (Core Full Stack)"),
+        (12, "12 Weeks (Intermediate Full Stack)"),
+        (14, "14 Weeks (Legacy)"),
+        (16, "16 Weeks (Advanced Full Stack)"),
     ]
 
     title = models.CharField(max_length=200)
@@ -123,6 +127,8 @@ class InternshipTrack(models.Model):
         help_text="Optional self-paced course students can study before building.",
     )
     is_active = models.BooleanField(default=True)
+    is_test = models.BooleanField(default=False, help_text="Staff-only test internship")
+    certificate_price_inr = models.PositiveIntegerField(default=0, help_text="Optional certificate price. Payment is not enabled by this field.")
 
     def save(self, *args, **kwargs):
         if not self.slug:
@@ -234,3 +240,50 @@ class Certificate(models.Model):
 
     def __str__(self):
         return f"{self.certificate_id} ({self.student.username})"
+
+class InternshipDay(models.Model):
+    milestone = models.ForeignKey(WeeklyMilestone, on_delete=models.CASCADE, related_name="days")
+    day_number = models.PositiveSmallIntegerField()
+    title = models.CharField(max_length=200)
+    instructions = models.TextField()
+    is_submission = models.BooleanField(default=False)
+
+    class Meta:
+        ordering = ["day_number"]
+        constraints = [
+            models.UniqueConstraint(fields=["milestone", "day_number"], name="unique_internship_day"),
+            models.CheckConstraint(condition=models.Q(day_number__gte=1, day_number__lte=7), name="internship_day_range"),
+        ]
+
+    def __str__(self):
+        return f"{self.milestone} / Day {self.day_number}"
+
+
+class InternshipDayProgress(models.Model):
+    enrollment = models.ForeignKey(InternshipEnrollment, on_delete=models.CASCADE, related_name="day_progress")
+    day = models.ForeignKey(InternshipDay, on_delete=models.CASCADE)
+    completed_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=["enrollment", "day"], name="unique_internship_day_progress")]
+
+
+class WeeklySubmission(models.Model):
+    STATUS_CHOICES = [
+        ("SUBMITTED", "Submitted for review"),
+        ("APPROVED", "Approved"),
+        ("CHANGES_REQUESTED", "Changes requested"),
+    ]
+    enrollment = models.ForeignKey(InternshipEnrollment, on_delete=models.CASCADE, related_name="weekly_submissions")
+    milestone = models.ForeignKey(WeeklyMilestone, on_delete=models.CASCADE)
+    github_repo_url = models.URLField(validators=[github_url_validator])
+    work_summary = models.TextField(max_length=2000)
+    status = models.CharField(max_length=20, choices=STATUS_CHOICES, default="SUBMITTED")
+    reviewer_notes = models.TextField(blank=True)
+    submitted_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=["enrollment", "milestone"], name="unique_weekly_submission")]
+
+    def __str__(self):
+        return f"{self.enrollment.intern_id} — Week {self.milestone.week_number}"

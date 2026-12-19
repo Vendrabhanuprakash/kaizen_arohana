@@ -1,61 +1,56 @@
 {% extends "base.html" %}
 {% block title %}Certificate — {{ cert.certificate_id }} | {{ SITE_BRAND_NAME }}{% endblock %}
-
 {% block extra_head %}
 <style>
+  .credential-shell { max-width:1100px; margin:auto; padding:1rem; }
+  .credential { position:relative; background:#fffdf5; border:5px solid #10213d; outline:2px solid #b48a42; outline-offset:-12px; color:#10213d; padding:clamp(1.5rem,5vw,3.7rem); text-align:center; }
+  .credential-brand { letter-spacing:.19em; color:#946b2d; text-transform:uppercase; font-weight:700; font-size:.85rem; }
+  .credential h1 { color:#10213d; font-family:Georgia,serif; font-size:clamp(1.7rem,4vw,3.5rem); margin:.6em 0 .4em; }
+  .credential-name { font-family:Georgia,serif; color:#10213d; font-size:clamp(1.5rem,3vw,2.8rem); font-weight:700; overflow-wrap:anywhere; margin:.3em 0; }
+  .credential-main { max-width:90%; margin:1.4rem auto; }
+  .credential-footer { display:flex; justify-content:space-between; gap:1rem; align-items:center; border-top:1px solid #b48a42; padding-top:1.3rem; text-align:left; }
+  .credential-footer img { width:95px; height:95px; flex-shrink:0; image-rendering:pixelated; }
+  .credential-meta { overflow-wrap:anywhere; font-size:.85rem; }
+  @page { size:A4 landscape; margin:8mm; }
   @media print {
-    nav, footer, .no-print { display: none !important; }
-    body { background: #ffffff !important; }
+    html,body { margin:0!important; padding:0!important; background:#fff!important; }
+    body * { visibility:hidden; }
+    .credential,.credential * { visibility:visible; }
+    .credential { position:absolute; left:0; top:0; width:281mm!important; height:194mm!important; max-width:none!important; box-sizing:border-box!important; margin:0!important; padding:14mm 18mm!important; display:flex; flex-direction:column; justify-content:center; break-inside:avoid; page-break-inside:avoid; print-color-adjust:exact; -webkit-print-color-adjust:exact; }
+    .credential h1 { font-size:25pt; margin:5mm 0 3mm; }
+    .credential-name { font-size:22pt; margin:2mm 0; }
+    .credential-main { margin:4mm auto; font-size:12pt; line-height:1.4; }
+    .credential-footer { margin-top:6mm; padding-top:4mm; }
+    .credential-footer img { width:24mm; height:24mm; }
+    .credential-shell { margin:0!important; padding:0!important; }
+    nav,footer,.no-print { display:none!important; }
   }
 </style>
 {% endblock %}
-
 {% block content %}
-<div class="container py-5">
-  <div class="d-flex justify-content-between align-items-center mb-3 no-print">
-    <a href="{% url 'academy:dashboard' %}" class="btn btn-outline-oasis btn-sm">← Back to Dashboard</a>
-    <button onclick="window.print()" class="btn btn-malachite btn-sm">Print / Download Certificate PDF</button>
+<div class="container credential-shell py-4">
+  <div class="no-print d-flex justify-content-between align-items-center mb-3">
+    <a href="{% url 'academy:dashboard' %}" class="btn btn-outline-oasis btn-sm">Back to Dashboard</a>
+    <button onclick="window.print()" class="btn btn-malachite btn-sm">Print / Save PDF</button>
   </div>
-
-  <div class="p-5 rounded-4 mx-auto text-center" style="max-width: 900px; background: #ffffff; color: #0f172a; border: 6px double #04471C;">
-    <div class="mono small fw-bold text-uppercase mb-2" style="color: #058C42; letter-spacing: 0.12em;">
-      {{ SITE_BRAND_NAME }} · Verified Credential
+  <article class="credential">
+    {% if cert.course.is_test or cert.internship_enrollment.track.is_test %}<div class="fw-bold text-danger">TEST ONLY — NOT A VALID CREDENTIAL</div>{% endif %}
+    <div class="credential-brand">{{ SITE_BRAND_NAME }} · Verified Credential</div>
+    <h1>Certificate of {% if cert.cert_type == "COURSE" %}Course Completion{% else %}Internship Completion{% endif %}</h1>
+    <div>This is to certify that</div>
+    <div class="credential-name">{{ cert.student.profile.full_name }}</div>
+    <div class="small">{{ cert.student.profile.branch }}{% if cert.student.profile.college_name %} · {{ cert.student.profile.college_name }}{% endif %}</div>
+    <div class="credential-main">
+      {% if cert.cert_type == "COURSE" %}
+        has completed <strong>{{ cert.course.title }}</strong> and passed its required assessments.
+      {% else %}
+        has successfully completed the <strong>{{ cert.internship_enrollment.track.duration_weeks }}-week {{ cert.internship_enrollment.track.title }}</strong> project internship from <strong>{{ cert.internship_enrollment.start_date|date:"d M Y" }}</strong> to <strong>{{ cert.internship_enrollment.end_date|date:"d M Y" }}</strong>.
+      {% endif %}
     </div>
-    <h1 class="display-5 fw-bold mb-3" style="color: #0D2818;">
-      Certificate of {% if cert.cert_type == "COURSE" %}Course Completion{% else %}Internship Completion{% endif %}
-    </h1>
-
-    <p class="text-muted mb-2">This is to certify that</p>
-    <h2 class="fw-bold mb-1" style="color: #04471C;">{{ cert.student.profile.full_name }}</h2>
-    <p class="small text-muted mb-4">
-      {% if cert.student.profile.roll_number %}Roll No: <span class="mono">{{ cert.student.profile.roll_number }}</span> · {% endif %}
-      {{ cert.student.profile.branch }} · {{ cert.student.profile.college_name }}
-    </p>
-
-    {% if cert.cert_type == "COURSE" %}
-      <p class="mb-4 px-md-5">
-        has successfully completed the course and passed all section assessments for the self-paced course
-        <strong>{{ cert.course.title }}</strong> ({{ cert.course.domain }}).
-      </p>
-    {% else %}
-      <p class="mb-4 px-md-5">
-        has successfully completed a <strong>{{ cert.internship_enrollment.track.duration_weeks }}-Week Virtual Project Internship</strong> in
-        <strong>{{ cert.internship_enrollment.track.title }}</strong> from
-        <strong>{{ cert.internship_enrollment.start_date|date:"d M Y" }}</strong> to
-        <strong>{{ cert.internship_enrollment.end_date|date:"d M Y" }}</strong>, including verified GitHub source code, live deployment, and technical walkthrough.
-      </p>
-    {% endif %}
-
-    <div class="row align-items-center mt-5 pt-4 border-top text-start" style="border-color: #cbd5e1 !important;">
-      <div class="col-8">
-        <div class="mono small fw-bold">CERTIFICATE ID: {{ cert.certificate_id }}</div>
-        <div class="small text-muted mb-2">Issued on: {{ cert.issued_at|date:"d M Y" }}</div>
-        <div class="small text-muted">Scan QR or visit <span class="mono">{{ verify_url }}</span> to inspect verified project proof.</div>
-      </div>
-      <div class="col-4 text-end">
-        <img src="data:image/png;base64,{{ qr_code }}" alt="Certificate QR Code" style="width: 115px; height: 115px; border: 1px solid #cbd5e1; padding: 4px;" />
-      </div>
+    <div class="credential-footer">
+      <div class="credential-meta"><strong>ID: {{ cert.certificate_id }}</strong><br>Issue date: {{ cert.issued_at|date:"d M Y" }}<br>Verify: {{ verify_url }}</div>
+      <img src="data:image/png;base64,{{ qr_code }}" alt="Verification QR code">
     </div>
-  </div>
+  </article>
 </div>
 {% endblock %}
