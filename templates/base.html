@@ -138,7 +138,7 @@
             <strong class="text-white fs-5">{{ SITE_BRAND_NAME }}</strong>
           </div>
           <p class="small mb-0" style="color: rgba(255, 255, 255, 0.72); max-width: 360px;">
-            Self-paced engineering courses and 4-, 8-, and 14-week project internships with QR-verifiable Offer Letters and Certificates.
+            Self-paced engineering courses and 8-, 12-, and 16-week project internships with QR-verifiable Offer Letters and Certificates.
           </p>
         </div>
 
@@ -146,9 +146,9 @@
           <h6 class="footer-heading">Curriculum</h6>
           <ul class="list-unstyled d-flex flex-column gap-2 mb-0 small">
             <li><a href="{% url 'academy:course_list' %}">All Courses</a></li>
-            <li><a href="{% url 'academy:internship_list' %}">4-Week Sprint</a></li>
-            <li><a href="{% url 'academy:internship_list' %}">8-Week Track</a></li>
-            <li><a href="{% url 'academy:internship_list' %}">14-Week Capstone</a></li>
+            <li><a href="{% url 'academy:internship_list' %}?duration=8">8-Week Track</a></li>
+            <li><a href="{% url 'academy:internship_list' %}?duration=12">12-Week Track</a></li>
+            <li><a href="{% url 'academy:internship_list' %}?duration=16">16-Week Track</a></li>
           </ul>
         </div>
 
