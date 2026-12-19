@@ -128,7 +128,8 @@ class InternshipTrack(models.Model):
     )
     is_active = models.BooleanField(default=True)
     is_test = models.BooleanField(default=False, help_text="Staff-only test internship")
-    certificate_price_inr = models.PositiveIntegerField(default=0, help_text="Optional certificate price. Payment is not enabled by this field.")
+    certificate_price_inr = models.PositiveIntegerField(default=0, help_text="Optional certificate price")
+    paid_certificate_enabled = models.BooleanField(default=False, help_text="Enable only for future enrollments in independently offered eligible optional paid credentials; never for promised-free certificates.")
 
     def save(self, *args, **kwargs):
         if not self.slug:
@@ -169,6 +170,7 @@ class InternshipEnrollment(models.Model):
     end_date = models.DateField(blank=True)
     status = models.CharField(max_length=20, choices=STATUS_CHOICES, default="ACTIVE")
     enrolled_at = models.DateTimeField(auto_now_add=True)
+    certificate_price_inr = models.PositiveIntegerField(default=0, help_text="Price disclosed and recorded at enrollment; existing free commitments remain free.")
 
     class Meta:
         unique_together = ("student", "track")
@@ -229,6 +231,7 @@ class Certificate(models.Model):
         InternshipEnrollment, on_delete=models.SET_NULL, null=True, blank=True
     )
     issued_at = models.DateTimeField(auto_now_add=True)
+    price_inr = models.PositiveIntegerField(default=0, help_text="Price snapshot at issuance. Zero means free.")
 
     def save(self, *args, **kwargs):
         if not self.certificate_id:
@@ -287,3 +290,51 @@ class WeeklySubmission(models.Model):
 
     def __str__(self):
         return f"{self.enrollment.intern_id} — Week {self.milestone.week_number}"
+
+
+class RedeemCode(models.Model):
+    code = models.CharField(max_length=40, unique=True)
+    active = models.BooleanField(default=True)
+    discount_type = models.CharField(max_length=10, choices=[("PERCENT", "Percentage"), ("FIXED", "Fixed INR")])
+    discount_value = models.PositiveIntegerField()
+    expires_at = models.DateTimeField(null=True, blank=True)
+    usage_limit = models.PositiveIntegerField(null=True, blank=True)
+    test_only = models.BooleanField(default=True)
+
+    def clean(self):
+        from django.core.exceptions import ValidationError
+        if not self.code.strip():
+            raise ValidationError({"code": "Enter a redeem code."})
+        if not self.discount_value or (self.discount_type == "PERCENT" and self.discount_value > 100):
+            raise ValidationError({"discount_value": "Enter a positive discount; percentage cannot exceed 100."})
+        if self.usage_limit == 0:
+            raise ValidationError({"usage_limit": "Use a positive limit or leave blank."})
+
+    def save(self, *args, **kwargs):
+        self.code = self.code.strip().upper()
+        super().save(*args, **kwargs)
+
+    def __str__(self):
+        return self.code
+
+
+class CertificatePayment(models.Model):
+    certificate = models.OneToOneField(Certificate, on_delete=models.PROTECT, related_name="checkout")
+    coupon = models.ForeignKey(RedeemCode, null=True, blank=True, on_delete=models.PROTECT, related_name="checkouts")
+    list_price_paise = models.PositiveIntegerField()
+    amount_paise = models.PositiveIntegerField()
+    status = models.CharField(max_length=15, choices=[("PENDING", "Pending"), ("PAID", "Paid"), ("REDEEMED", "Redeemed"), ("REFUNDED", "Refunded")], default="PENDING")
+    is_test = models.BooleanField(default=True)
+    order_id = models.CharField(max_length=80, unique=True, null=True, blank=True)
+    payment_id = models.CharField(max_length=80, unique=True, null=True, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    paid_at = models.DateTimeField(null=True, blank=True)
+
+    @property
+    def unlocked(self):
+        return self.status in {"PAID", "REDEEMED"}
+
+    @property
+    def total_inr(self):
+        from decimal import Decimal
+        return Decimal(self.amount_paise) / 100

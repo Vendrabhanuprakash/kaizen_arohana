@@ -17,8 +17,13 @@ from dotenv import load_dotenv
 BASE_DIR = Path(__file__).resolve().parent.parent
 load_dotenv(BASE_DIR / ".env")
 
-SECRET_KEY = os.getenv("SECRET_KEY", "fallback-dev-key")
 DEBUG = os.getenv("DEBUG", "False").lower() == "true"
+SECRET_KEY = os.getenv("SECRET_KEY", "")
+if not SECRET_KEY:
+    if not DEBUG:
+        from django.core.exceptions import ImproperlyConfigured
+        raise ImproperlyConfigured("Set SECRET_KEY in the environment before deploying.")
+    SECRET_KEY = "local-debug-only-key-not-for-deployment"
 ALLOWED_HOSTS = [
     h.strip()
     for h in os.getenv("ALLOWED_HOSTS", "127.0.0.1,localhost,.onrender.com").split(",")
@@ -195,3 +200,9 @@ if not DEBUG:
         for origin in os.getenv("CSRF_TRUSTED_ORIGINS", "").split(",")
         if origin.strip()
     ]
+# Default OFF for real money. Enable only after confirming eligibility, pricing disclosure,
+# merchant activation and test-mode acceptance. Secrets are environment variables only.
+KAIZEN_PAID_CERTIFICATES = os.getenv("KAIZEN_PAID_CERTIFICATES", "false").lower() == "true"
+RAZORPAY_KEY_ID = os.getenv("RAZORPAY_KEY_ID", "")
+RAZORPAY_KEY_SECRET = os.getenv("RAZORPAY_KEY_SECRET", "")
+RAZORPAY_WEBHOOK_SECRET = os.getenv("RAZORPAY_WEBHOOK_SECRET", "")

@@ -58,6 +58,7 @@
           {% endif %}
 
           <div class="mt-auto pt-3">
+            {% if track.is_test %}<p class="small text-secondary">Staff test certificate: ₹50 (test mode only)</p>{% elif paid_certificates and track.paid_certificate_enabled %}<p class="small text-secondary">Learning is free. Optional certificate: ₹{{ track.certificate_price_inr }}. Redeem codes accepted.</p>{% else %}<p class="small text-secondary">Free credential for this enrollment.</p>{% endif %}
             {% if track.id in user_enrolled_ids %}
               <a href="{% url 'academy:internship_workspace' track.slug %}" class="btn btn-outline-oasis w-100">Open Active Workspace</a>
             {% else %}

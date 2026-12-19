@@ -3,7 +3,7 @@ from pathlib import Path
 from django.conf import settings
 from django.core.management.base import BaseCommand
 from django.db import transaction
-from academy.models import Course, CourseSection, Lesson, QuizQuestion, InternshipTrack, WeeklyMilestone, InternshipDay
+from academy.models import Course, CourseSection, Lesson, QuizQuestion, InternshipTrack, WeeklyMilestone, InternshipDay, RedeemCode
 from academy.internship_curriculum import TRACKS, WEEKS
 
 PYTHON_SLUG = "complete-python-programming-course"
@@ -35,6 +35,7 @@ class Command(BaseCommand):
 
     @transaction.atomic
     def handle(self, *args, **options):
+        initial_rollout = not InternshipTrack.objects.filter(slug="python-full-stack-8w").exists()
         source = Path(settings.BASE_DIR) / "curriculum" / "courses" / "complete python course.json"
         data = json.loads(source.read_text(encoding="utf-8"))
         if data["slug"] != PYTHON_SLUG:
@@ -48,7 +49,8 @@ class Command(BaseCommand):
                 {"slug": "test-second", "order": 2, "title": "Simple addition", "content_markdown": "Run `print(2 + 3)` locally. Confirm the output is 5."},
             ], "questions": [{"question_text": "What is 2 + 3?", "option_a": "3", "option_b": "5", "option_c": "7", "option_d": "9", "correct_option": "B"}]}],
         }, test=True)
-        Course.objects.exclude(slug__in=[PYTHON_SLUG, TEST_COURSE]).update(is_published=False)
+        if initial_rollout:
+            Course.objects.exclude(slug__in=[PYTHON_SLUG, TEST_COURSE]).update(is_published=False)
         keep = []
         for duration, week_keys in TRACKS.items():
             slug = f"python-full-stack-{duration}w"
@@ -58,8 +60,6 @@ class Command(BaseCommand):
                 "overview": "Build a student opportunity tracker with Python, a responsive frontend, Django, databases, secure authentication, testing and deployment. Extend a single project each week.",
                 "recommended_course": python, "is_active": True, "certificate_price_inr": {8: 50, 12: 100, 16: 150}[duration],
             })
-            track.is_active = True
-            track.save(update_fields=["is_active"])
             for number, key in enumerate(week_keys, 1):
                 title, goal, tasks, evidence = WEEKS[key]
                 week, _ = WeeklyMilestone.objects.update_or_create(track=track, week_number=number, defaults={
@@ -75,8 +75,9 @@ class Command(BaseCommand):
             "title": "Test Internship", "domain": "Staff testing", "duration_weeks": 1,
             "overview": "Three small tasks for testing the daily workspace and weekly review.", "is_active": True, "is_test": True,
         })
-        track.is_active, track.is_test = True, True
-        track.save(update_fields=["is_active", "is_test"])
+        if not track.is_test:
+            track.is_test = True
+            track.save(update_fields=["is_test"])
         week, _ = WeeklyMilestone.objects.update_or_create(track=track, week_number=1, defaults={
             "title": "Workspace smoke test", "objectives_markdown": "Try daily completion, GitHub submission and admin review.",
             "deliverable_summary": "A small test repository and summary.",
@@ -87,6 +88,9 @@ class Command(BaseCommand):
             (7, "Submit test", "Submit your test GitHub repository and a short summary.", True),
         ]:
             InternshipDay.objects.update_or_create(milestone=week, day_number=n, defaults={"title": title, "instructions": instructions, "is_submission": submit})
+        RedeemCode.objects.get_or_create(code="TEST100", defaults={"discount_type": "PERCENT", "discount_value": 100, "test_only": True})
+        RedeemCode.objects.get_or_create(code="TEST50", defaults={"discount_type": "PERCENT", "discount_value": 50, "test_only": True})
         keep.append(TEST_TRACK)
-        InternshipTrack.objects.exclude(slug__in=keep).update(is_active=False)
+        if initial_rollout:
+            InternshipTrack.objects.exclude(slug__in=keep).update(is_active=False)
         self.stdout.write(self.style.SUCCESS("Synced Python Course, staff test course, 8/12/16-week project tracks and staff test internship. Legacy records kept."))

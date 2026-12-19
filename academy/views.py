@@ -9,6 +9,7 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.db import transaction
 from django.http import Http404
 from django.utils import timezone
+from django.conf import settings
 from django.urls import reverse
 from accounts.models import StudentProfile
 from .forms import CapstoneSubmissionForm, WeeklySubmissionForm
@@ -71,6 +72,7 @@ def _try_issue_course_certificate(student, course):
         student=student,
         cert_type="COURSE",
         course=course,
+        defaults={"price_inr": 50 if course.is_test else 0},
     )
     return cert
 
@@ -381,6 +383,7 @@ def internship_list_view(request):
             "selected_domain": domain,
             "selected_duration": duration,
             "user_enrolled_ids": user_enrolled_ids,
+            "paid_certificates": settings.KAIZEN_PAID_CERTIFICATES,
         },
     )
 
@@ -403,6 +406,7 @@ def internship_enroll_view(request, slug):
     enrollment, created = InternshipEnrollment.objects.get_or_create(
         student=request.user,
         track=track,
+        defaults={"certificate_price_inr": (50 if track.is_test else track.certificate_price_inr if track.paid_certificate_enabled and settings.KAIZEN_PAID_CERTIFICATES else 0)},
     )
     if created:
         messages.success(request, f"Enrolled in {track.title}! Offer Letter ID: {enrollment.intern_id}")
@@ -524,6 +528,9 @@ def certificate_view(request, cert_id):
     cert = get_object_or_404(Certificate, certificate_id=cert_id, student=request.user)
     if ((cert.course and cert.course.is_test) or (cert.internship_enrollment and cert.internship_enrollment.track.is_test)) and not request.user.is_staff:
         raise Http404
+    from .payments import certificate_unlocked
+    if not certificate_unlocked(cert):
+        return redirect("academy:certificate_checkout", cert_id=cert.certificate_id)
     verify_url = request.build_absolute_uri(f"{reverse('academy:verify_certificate')}?id={cert.certificate_id}")
     qr_code = _generate_qr_base64(verify_url)
     return render(
@@ -542,6 +549,9 @@ def verify_certificate_view(request):
         cert = Certificate.objects.filter(certificate_id=query_id).select_related(
             "student__profile", "course", "internship_enrollment__track", "internship_enrollment__submission"
         ).first()
+        from .payments import certificate_unlocked
+        if cert and not certificate_unlocked(cert):
+            cert = None
         if cert and ((cert.course and cert.course.is_test) or (cert.internship_enrollment and cert.internship_enrollment.track.is_test)) and not request.user.is_staff:
             cert = None
         if not cert:

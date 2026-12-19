@@ -15,6 +15,8 @@ from .models import (
     Certificate,
     InternshipDay,
     WeeklySubmission,
+    RedeemCode,
+    CertificatePayment,
 )
 
 
@@ -80,7 +82,7 @@ def approve_and_certify_internships(modeladmin, request, queryset):
             skipped_count += 1
             continue
         with transaction.atomic():
-            Certificate.objects.get_or_create(student=enrollment.student, cert_type="INTERNSHIP", internship_enrollment=enrollment)
+            Certificate.objects.get_or_create(student=enrollment.student, cert_type="INTERNSHIP", internship_enrollment=enrollment, defaults={"price_inr": enrollment.certificate_price_inr})
             enrollment.status = "COMPLETED"
             enrollment.save(update_fields=["status"])
         approved_count += 1
@@ -176,4 +178,23 @@ class WeeklySubmissionAdmin(admin.ModelAdmin):
     readonly_fields = ("enrollment", "milestone", "github_repo_url", "work_summary", "status", "submitted_at")
     actions = [approve_weekly, request_weekly_changes]
     def has_add_permission(self, request):
+        return False
+
+
+@admin.register(RedeemCode)
+class RedeemCodeAdmin(admin.ModelAdmin):
+    list_display = ("code", "discount_type", "discount_value", "active", "test_only", "expires_at", "usage_limit")
+    list_filter = ("active", "test_only", "discount_type")
+    search_fields = ("code",)
+
+
+@admin.register(CertificatePayment)
+class CertificatePaymentAdmin(admin.ModelAdmin):
+    list_display = ("certificate", "status", "amount_paise", "is_test", "order_id", "created_at")
+    list_filter = ("status", "is_test")
+    search_fields = ("certificate__certificate_id", "order_id", "payment_id")
+    readonly_fields = [field.name for field in CertificatePayment._meta.fields]
+    def has_add_permission(self, request):
+        return False
+    def has_delete_permission(self, request, obj=None):
         return False

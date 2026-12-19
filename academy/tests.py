@@ -6,7 +6,7 @@ from .models import Course, InternshipTrack, InternshipDay, InternshipDayProgres
 from .views import internship_completion
 from accounts.models import StudentProfile
 
-@override_settings(SECURE_SSL_REDIRECT=False, ALLOWED_HOSTS=["testserver"])
+@override_settings(SECURE_SSL_REDIRECT=False, ALLOWED_HOSTS=["testserver"], STORAGES={"default":{"BACKEND":"django.core.files.storage.FileSystemStorage"},"staticfiles":{"BACKEND":"django.contrib.staticfiles.storage.StaticFilesStorage"}})
 class LMSUpgradeTests(TestCase):
     @classmethod
     def setUpTestData(cls):
@@ -71,3 +71,60 @@ class LMSUpgradeTests(TestCase):
         self.client.post(url,{"action":"capstone","github_repo_url":"https://github.com/test/demo","live_demo_url":"https://example.com","video_explanation_url":"https://example.com","project_summary":"Should not submit"})
         self.assertEqual(InternshipEnrollment.objects.get(student=self.student,track=track).status,"ACTIVE")
         self.assertEqual(self.client.post(reverse("academy:run_code"),data='{"code":"print(1)"}',content_type="application/json").status_code,503)
+
+from unittest.mock import patch
+import hashlib
+import hmac
+import json
+from .models import Certificate, CertificatePayment, RedeemCode
+
+@override_settings(SECURE_SSL_REDIRECT=False, ALLOWED_HOSTS=["testserver"], STORAGES={"default":{"BACKEND":"django.core.files.storage.FileSystemStorage"},"staticfiles":{"BACKEND":"django.contrib.staticfiles.storage.StaticFilesStorage"}},
+    RAZORPAY_KEY_ID="rzp_test_demo", RAZORPAY_KEY_SECRET="unit-test-secret",
+    RAZORPAY_WEBHOOK_SECRET="unit-test-webhook", KAIZEN_PAID_CERTIFICATES=False)
+class CertificateCheckoutTests(TestCase):
+    @classmethod
+    def setUpTestData(cls):
+        call_command("seed_academy",verbosity=0)
+        cls.staff=get_user_model().objects.create_user(username="staff-pay",is_staff=True,password="test")
+        cls.other=get_user_model().objects.create_user(username="other",password="test")
+        cls.cert=Certificate.objects.create(student=cls.staff,course=Course.objects.get(slug="test-course"),cert_type="COURSE",price_inr=50)
+        cls.free=Certificate.objects.create(student=cls.other,course=Course.objects.get(slug="complete-python-programming-course"),cert_type="COURSE")
+    def setUp(self):
+        self.client.force_login(self.staff)
+        self.checkout=reverse("academy:certificate_checkout",args=[self.cert.certificate_id])
+        self.cert_url=reverse("academy:certificate_detail",args=[self.cert.certificate_id])
+        self.confirm=reverse("academy:certificate_payment_confirm",args=[self.cert.certificate_id])
+    def test_coupon_100_percent_and_ownership(self):
+        self.assertRedirects(self.client.get(self.cert_url),self.checkout)
+        self.assertContains(self.client.post(self.checkout,{"action":"preview","code":"TEST100"}),"₹0.00")
+        self.assertEqual(self.client.post(self.checkout,{"action":"create","code":"TEST100"}).status_code,302)
+        self.assertEqual(CertificatePayment.objects.get(certificate=self.cert).status,"REDEEMED")
+        self.assertContains(self.client.get(self.cert_url),"TEST ONLY")
+        self.client.force_login(self.other)
+        self.assertEqual(self.client.get(self.cert_url).status_code,404)
+        self.assertEqual(self.client.get(reverse("academy:certificate_detail",args=[self.free.certificate_id])).status_code,200)
+    @patch("academy.payments.api_request")
+    def test_server_price_and_signature(self,api):
+        api.return_value={"id":"order_test","amount":2500,"currency":"INR"}
+        response=self.client.post(self.checkout,{"action":"create","code":"TEST50","amount":"1"})
+        self.assertEqual(response.status_code,302)
+        payment=CertificatePayment.objects.get(certificate=self.cert)
+        self.assertEqual(payment.amount_paise,2500)
+        self.assertEqual(payment.status,"PENDING")
+        self.assertContains(self.client.get(self.checkout),"Pay ₹25.00")
+        self.assertEqual(self.client.post(self.confirm,{"razorpay_order_id":"order_test","razorpay_payment_id":"pay_test","razorpay_signature":"wrong"}).status_code,400)
+        valid=hmac.new(b"unit-test-secret",b"order_test|pay_test",hashlib.sha256).hexdigest()
+        api.return_value={"id":"pay_test","order_id":"order_test","amount":2500,"currency":"INR","status":"captured","amount_refunded":0}
+        self.assertEqual(self.client.post(self.confirm,{"razorpay_order_id":"order_test","razorpay_payment_id":"pay_test","razorpay_signature":valid}).status_code,200)
+        payment.refresh_from_db()
+        self.assertEqual(payment.status,"PAID")
+        webhook=reverse("academy:razorpay_webhook")
+        payload=json.dumps({"event":"payment.captured","payload":{"payment":{"entity":api.return_value}}})
+        sig=hmac.new(b"unit-test-webhook",payload.encode(),hashlib.sha256).hexdigest()
+        self.assertEqual(self.client.post(webhook,payload,content_type="application/json",HTTP_X_RAZORPAY_SIGNATURE=sig).status_code,200)
+        self.assertEqual(CertificatePayment.objects.count(),1)
+        self.assertEqual(self.client.post(webhook,payload,content_type="application/json",HTTP_X_RAZORPAY_SIGNATURE="bad").status_code,400)
+    def test_invalid_or_expired_code(self):
+        r=self.client.post(self.checkout,{"action":"create","code":"BOGUS"})
+        self.assertContains(r,"invalid or expired")
+        self.assertFalse(CertificatePayment.objects.filter(certificate=self.cert).exists())
