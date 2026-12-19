@@ -3,6 +3,7 @@ from decimal import Decimal
 import hashlib
 import hmac
 import json
+import logging
 import re
 import requests
 
@@ -19,6 +20,7 @@ from django.views.decorators.http import require_POST
 
 from .models import Certificate, CertificatePayment, RedeemCode
 
+logger = logging.getLogger(__name__)
 API = "https://api.razorpay.com/v1"
 ID_PATTERN = re.compile(r"^[a-zA-Z0-9_]{1,80}$")
 
@@ -47,7 +49,14 @@ def configured(is_test):
 
 
 def api_request(method, endpoint, **kwargs):
-    response = requests.request(method, API + endpoint, auth=(settings.RAZORPAY_KEY_ID, settings.RAZORPAY_KEY_SECRET), timeout=10, **kwargs)
+    try:
+        response = requests.request(method, API + endpoint, auth=(settings.RAZORPAY_KEY_ID, settings.RAZORPAY_KEY_SECRET), timeout=10, **kwargs)
+    except requests.RequestException as exc:
+        logger.warning("Razorpay API transport failure: %s", type(exc).__name__)
+        raise
+    if not response.ok:
+        # Log only non-sensitive diagnostics, never credentials or response bodies.
+        logger.warning("Razorpay API rejected %s request: HTTP %s", method, response.status_code)
     response.raise_for_status()
     return response.json()
 
