@@ -1,5 +1,5 @@
 from django.urls import path
-from . import views, payments, credential_pdfs
+from . import views, payments, credential_pdfs, internship_payments
 
 app_name = "academy"
 
@@ -16,6 +16,8 @@ urlpatterns = [
     path("internships/", views.internship_list_view, name="internship_list"),
     path("internships/python-full-stack/apply/", views.internship_apply_view, name="internship_apply"),
     path("internships/<slug:slug>/enroll/", views.internship_enroll_view, name="internship_enroll"),
+    path("internships/<slug:slug>/checkout/", internship_payments.checkout, name="internship_checkout"),
+    path("internships/<slug:slug>/confirm-payment/", internship_payments.confirm, name="internship_payment_confirm"),
     path("internships/<slug:slug>/workspace/", views.internship_workspace_view, name="internship_workspace"),
     path("internships/<slug:slug>/offer-letter/pdf/", credential_pdfs.offer_document, name="offer_document"),
     path("internships/<slug:slug>/offer-letter/", views.offer_letter_view, name="offer_letter"),

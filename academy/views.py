@@ -374,7 +374,7 @@ def internship_apply_view(request):
     tracks = InternshipTrack.objects.filter(is_active=True, is_test=False, slug__in=PYTHON_FULL_STACK_SLUGS).order_by("duration_weeks")
     enrolled_ids = set(InternshipEnrollment.objects.filter(student=request.user, track__in=tracks).values_list("track_id", flat=True))
     return render(request, "academy/internship_apply.html", {
-        "tracks": tracks, "user_enrolled_ids": enrolled_ids, "paid_certificates": settings.KAIZEN_PAID_CERTIFICATES,
+        "tracks": tracks, "user_enrolled_ids": enrolled_ids,
     })
 
 
@@ -391,12 +391,18 @@ def internship_enroll_view(request, slug):
             request,
             "Complete your Full Name, College Name, Roll Number, and Branch first so they appear on your Offer Letter.",
         )
-        return redirect(f"{reverse('accounts:profile')}?next={reverse('academy:internship_apply') if not track.is_test else reverse('academy:internship_list')}")
+        return redirect(f"{reverse('accounts:profile')}?next={reverse('academy:internship_checkout', args=[track.slug]) if not track.is_test else reverse('academy:internship_list')}")
 
+    if InternshipEnrollment.objects.filter(student=request.user, track=track).exists():
+        return redirect("academy:internship_workspace", slug=track.slug)
+    if not track.is_test:
+        return redirect("academy:internship_checkout", slug=track.slug)
+
+    # Staff can still exercise the tiny sample without a gateway.
     enrollment, created = InternshipEnrollment.objects.get_or_create(
         student=request.user,
         track=track,
-        defaults={"certificate_price_inr": (50 if track.is_test else track.certificate_price_inr if track.paid_certificate_enabled and settings.KAIZEN_PAID_CERTIFICATES else 0)},
+        defaults={"certificate_price_inr": 0},
     )
     if created:
         messages.success(request, f"Enrolled in {track.title}! Offer Letter ID: {enrollment.intern_id}")

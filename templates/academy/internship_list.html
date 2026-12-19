@@ -18,7 +18,7 @@
         <ul class="text-secondary small">
           <li>Build one working full-stack project through daily practical tasks.</li>
           <li>Submit GitHub evidence each week and receive mentor review.</li>
-          <li>Earn a verified offer letter and completion certificate after meeting the requirements.</li>
+          <li>One-time duration-based fee includes the offer letter and completion certificate.</li>
         </ul>
         <a href="{% url 'academy:internship_apply' %}" class="btn btn-malachite w-100 mt-auto">Apply for Python Full Stack</a>
       </div>
@@ -33,6 +33,7 @@
           <a class="btn btn-outline-oasis w-100" href="{% url 'academy:internship_workspace' track.slug %}">Open test workspace</a>
           {% else %}
           <form method="post" action="{% url 'academy:internship_enroll' track.slug %}">{% csrf_token %}<button class="btn btn-malachite w-100" type="submit">Apply for test internship</button></form>
+          <a class="btn btn-outline-oasis w-100 mt-2" href="{% url 'academy:internship_checkout' track.slug %}">Test checkout</a>
           {% endif %}
         </div>
       </div>

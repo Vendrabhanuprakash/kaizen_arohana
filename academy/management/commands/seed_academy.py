@@ -59,6 +59,7 @@ class Command(BaseCommand):
                 "title": "Python Full Stack", "duration_weeks": duration, "domain": "Full Stack Development",
                 "overview": "Build a student opportunity tracker with Python, a responsive frontend, Django, databases, secure authentication, testing and deployment. Extend a single project each week.",
                 "recommended_course": python, "is_active": True, "certificate_price_inr": {8: 50, 12: 100, 16: 150}[duration],
+                "enrollment_price_inr": {8: 50, 12: 100, 16: 150}[duration],
             })
             for number, key in enumerate(week_keys, 1):
                 title, goal, tasks, evidence = WEEKS[key]
@@ -73,7 +74,7 @@ class Command(BaseCommand):
                 })
         track, _ = InternshipTrack.objects.get_or_create(slug=TEST_TRACK, defaults={
             "title": "Test Internship", "domain": "Staff testing", "duration_weeks": 1,
-            "overview": "Three small tasks for testing the daily workspace and weekly review.", "is_active": True, "is_test": True,
+            "overview": "Three small tasks for testing the daily workspace and weekly review.", "is_active": True, "is_test": True, "enrollment_price_inr": 50,
         })
         if not track.is_test:
             track.is_test = True

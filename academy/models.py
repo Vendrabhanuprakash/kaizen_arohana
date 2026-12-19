@@ -129,6 +129,7 @@ class InternshipTrack(models.Model):
     is_active = models.BooleanField(default=True)
     is_test = models.BooleanField(default=False, help_text="Staff-only test internship")
     certificate_price_inr = models.PositiveIntegerField(default=0, help_text="Optional certificate price")
+    enrollment_price_inr = models.PositiveIntegerField(default=0, help_text="One-time internship admission price; completion certificate included.")
     paid_certificate_enabled = models.BooleanField(default=False, help_text="Enable only for future enrollments in independently offered eligible optional paid credentials; never for promised-free certificates.")
 
     def save(self, *args, **kwargs):
@@ -338,3 +339,22 @@ class CertificatePayment(models.Model):
     def total_inr(self):
         from decimal import Decimal
         return Decimal(self.amount_paise) / 100
+
+
+class InternshipPayment(models.Model):
+    """A pending checkout is deliberately not an internship enrollment."""
+    student = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT)
+    track = models.ForeignKey(InternshipTrack, on_delete=models.PROTECT)
+    enrollment = models.OneToOneField(InternshipEnrollment, null=True, blank=True, on_delete=models.PROTECT, related_name="admission_payment")
+    coupon = models.ForeignKey(RedeemCode, null=True, blank=True, on_delete=models.PROTECT, related_name="internship_checkouts")
+    list_price_paise = models.PositiveIntegerField()
+    amount_paise = models.PositiveIntegerField()
+    status = models.CharField(max_length=15, choices=[("PENDING", "Pending"), ("PAID", "Paid"), ("REDEEMED", "Redeemed"), ("REFUNDED", "Refunded — review")], default="PENDING")
+    is_test = models.BooleanField(default=False)
+    order_id = models.CharField(max_length=80, unique=True, null=True, blank=True)
+    payment_id = models.CharField(max_length=80, unique=True, null=True, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    paid_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=["student", "track"], name="unique_student_internship_payment")]

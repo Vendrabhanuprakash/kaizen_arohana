@@ -12,11 +12,7 @@
           <h2 class="fw-bold">{{ track.duration_weeks }} Weeks</h2>
           <p class="text-secondary">{% if track.duration_weeks == 8 %}Core full-stack project{% elif track.duration_weeks == 12 %}Deeper features and automated testing{% else %}Advanced reporting, accessibility and operations{% endif %}</p>
           <div class="small mb-3"><strong>{{ track.milestones.count }}</strong> weekly project milestones · daily tasks and weekly submissions</div>
-          {% if paid_certificates and track.paid_certificate_enabled %}
-            <p class="small">Free enrollment. Optional certificate: ₹{{ track.certificate_price_inr }}. Redeem codes accepted.</p>
-          {% else %}
-            <p class="small text-success">Free enrollment and credential</p>
-          {% endif %}
+          <p class="small"><strong>₹{{ track.enrollment_price_inr }}</strong> one-time fee · certificate included</p>
           <div class="mt-auto">
           {% if track.id in user_enrolled_ids %}
             <a class="btn btn-outline-oasis w-100" href="{% url 'academy:internship_workspace' track.slug %}">Open {{ track.duration_weeks }}-week Workspace</a>

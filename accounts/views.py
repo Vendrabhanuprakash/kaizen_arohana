@@ -55,7 +55,7 @@ def profile_edit_view(request):
         if form.is_valid():
             form.save()
             messages.success(request, "Academic profile saved. You can now enroll in any internship track.")
-            return redirect("academy:dashboard")
+            return redirect(next_url or "academy:dashboard")
     else:
         form = StudentProfileForm(instance=profile)
 

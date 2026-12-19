@@ -17,6 +17,7 @@ from .models import (
     WeeklySubmission,
     RedeemCode,
     CertificatePayment,
+    InternshipPayment,
 )
 
 
@@ -60,7 +61,7 @@ class WeeklyMilestoneInline(admin.StackedInline):
 
 @admin.register(InternshipTrack)
 class InternshipTrackAdmin(admin.ModelAdmin):
-    list_display = ("title", "domain", "duration_weeks", "certificate_price_inr", "recommended_course", "is_active", "is_test")
+    list_display = ("title", "domain", "duration_weeks", "enrollment_price_inr", "certificate_price_inr", "recommended_course", "is_active", "is_test")
     list_filter = ("duration_weeks", "is_active", "domain")
     prepopulated_fields = {"slug": ("title",)}
     inlines = [WeeklyMilestoneInline]
@@ -183,9 +184,13 @@ class WeeklySubmissionAdmin(admin.ModelAdmin):
 
 @admin.register(RedeemCode)
 class RedeemCodeAdmin(admin.ModelAdmin):
-    list_display = ("code", "discount_type", "discount_value", "active", "test_only", "expires_at", "usage_limit")
+    list_display = ("code", "discount_type", "discount_value", "active", "test_only", "expires_at", "usage_limit", "used_count")
     list_filter = ("active", "test_only", "discount_type")
     search_fields = ("code",)
+
+    @admin.display(description="Reserved / used")
+    def used_count(self, obj):
+        return obj.checkouts.count() + obj.internship_checkouts.count()
 
 
 @admin.register(CertificatePayment)
@@ -194,6 +199,18 @@ class CertificatePaymentAdmin(admin.ModelAdmin):
     list_filter = ("status", "is_test")
     search_fields = ("certificate__certificate_id", "order_id", "payment_id")
     readonly_fields = [field.name for field in CertificatePayment._meta.fields]
+    def has_add_permission(self, request):
+        return False
+    def has_delete_permission(self, request, obj=None):
+        return False
+
+
+@admin.register(InternshipPayment)
+class InternshipPaymentAdmin(admin.ModelAdmin):
+    list_display = ("student", "track", "status", "amount_paise", "is_test", "created_at")
+    list_filter = ("status", "is_test", "track")
+    search_fields = ("student__username", "order_id", "payment_id")
+    readonly_fields = [field.name for field in InternshipPayment._meta.fields]
     def has_add_permission(self, request):
         return False
     def has_delete_permission(self, request, obj=None):

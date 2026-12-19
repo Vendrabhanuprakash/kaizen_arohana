@@ -18,21 +18,26 @@ python manage.py test academy
 python manage.py runserver
 ```
 
-## Staff test checkout
-Use a staff account and complete the Test Course or Test Internship. The test certificate price is ₹50 (test mode only). Test coupons TEST50 and TEST100 apply a 50% or 100% discount. A 100% code can test unlocking without external checkout.
+## Internship checkout
+- The public catalogue lists a single Python Full Stack internship. Apply → choose 8/12/16 weeks → dedicated checkout.
+- New independent internship applicants see a one-time admission fee of ₹50/₹100/₹150 respectively; the completion certificate is included. Existing enrollments and previously promised free credentials are not retroactively charged.
+- New enrollment/offer letter is created only upon verified captured payment or a valid 100% redeem code. The separate self-paced Python Course stays free.
+- The staff-only Test Internship offers a direct workspace test or a checkout test. Use TEST50/TEST100 for test-only discounts, or a staff-only test-phase gateway.
+- Admin → Redeem codes → Add. Set code, fixed INR or percentage, positive discount, active status, optional expiry and use limit. Leave "test only" checked for internal tests; uncheck it for public offers. A pending order reserves limited usage; administration reviews abandoned orders and refunds.
+- Admin → Internship payments shows the checkout status, amount, order and payment identifiers.
 
-For actual Razorpay test checkout, configure these environment variables in Render (do not commit or share values):
-- RAZORPAY_KEY_ID: Razorpay test key ID
-- RAZORPAY_KEY_SECRET: matching test key secret
-- RAZORPAY_WEBHOOK_SECRET: secret for the test webhook endpoint
-- Webhook endpoint: https://kaizen-arohana.onrender.com/payments/webhook/
-- Subscribe to payment.captured and refund.processed; configure automatic capture in Razorpay.
+## Razorpay setup
+Online payments are disabled by default until the merchant is ready. A valid admin-created 100% code can still be redeemed with no charge.
+Configure Render environment variables (do not commit secrets):
+- RAZORPAY_KEY_ID, RAZORPAY_KEY_SECRET and RAZORPAY_WEBHOOK_SECRET (matching environment).
+- Webhook URL: https://kaizen-arohana.onrender.com/payments/webhook/
+- Events: payment.captured and refund.processed. Configure automatic capture.
+- Use test credentials first with the staff-only test internship. Verify test payment, cancel, reject, webhook retries and refund handling.
+- Once merchant setup and fee eligibility/disclosures are verified, use live keys and KAIZEN_PAID_INTERNSHIPS=true. Do not enable paid admissions for institutional internships promised or required to be free.
+- Keep KAIZEN_PAID_CERTIFICATES=false: admission includes the certificate. Historical disclosed credential prices are preserved.
+- Unit tests mock provider responses; they are not a live merchant transaction.
 
-Verify test success, cancellation, failure, webhook retries, refund status, and payment amount reconciliation in Razorpay before live use. Unit tests mock provider responses; they do not imply actual merchant activation or a real transaction.
-
-Real-money mode is OFF by default. Price suggestions are ₹50/₹100/₹150 by duration. Only enable paid_certificate_enabled for future enrollments in a separately disclosed, eligible optional paid credential. Never charge for promised-free certificates, internships or credentials that must remain free. Check eligibility/merchant requirements and disclose price before registration. After approval and real test verification, configure live credentials and KAIZEN_PAID_CERTIFICATES=true; do not reuse test webhooks or credentials. Existing enrollments and certificates retain their recorded free or disclosed price.
-
-Admin → Redeem codes supports percentage/fixed discounts, expiry, usage limit, test-only flag. A pending checkout reserves its redeem code usage to prevent concurrent over-redemption. Contact admin for refund/abandoned order reconciliation.
+Offer letters and certificates have fixed A4 PDF previews and direct downloads. The same generated PDF is displayed and saved.
 
 ## Deployment checklist
 - Use a persistent database configured through DATABASE_URL and a strong secret SECRET_KEY, with DEBUG=False.

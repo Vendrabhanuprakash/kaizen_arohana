@@ -202,6 +202,7 @@ if not DEBUG:
     ]
 # Default OFF for real money. Enable only after confirming eligibility, pricing disclosure,
 # merchant activation and test-mode acceptance. Secrets are environment variables only.
+KAIZEN_PAID_INTERNSHIPS = os.getenv("KAIZEN_PAID_INTERNSHIPS", "false").lower() == "true"
 KAIZEN_PAID_CERTIFICATES = os.getenv("KAIZEN_PAID_CERTIFICATES", "false").lower() == "true"
 RAZORPAY_KEY_ID = os.getenv("RAZORPAY_KEY_ID", "")
 RAZORPAY_KEY_SECRET = os.getenv("RAZORPAY_KEY_SECRET", "")

@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+{% block title %}Internship checkout | {{ SITE_BRAND_NAME }}{% endblock %}
+{% block content %}
+<div class="container py-5" style="max-width:1020px">
+  <a href="{% url 'academy:internship_apply' %}" class="btn btn-outline-oasis btn-sm mb-4">Back to internships</a>
+  <h1 class="fw-bold mb-4">Internship checkout</h1>
+  {% if track.is_test %}<div class="alert alert-warning">Staff test internship — no real payment.</div>{% endif %}
+  <div class="row g-4 align-items-start">
+    <div class="col-lg-6">
+      <div class="oasis-card">
+        <span class="pill-tag mb-3">{{ track.duration_weeks }} weeks</span>
+        <h2 class="fw-bold">{{ track.title }}</h2>
+        <p class="text-secondary">Project-based internship with weekly practical work and mentor review.</p>
+        <ul class="list-unstyled mt-4 mb-0">
+          <li class="mb-3">✓ Access to the {{ track.duration_weeks }}-week workspace</li>
+          <li class="mb-3">✓ Daily tasks and weekly GitHub submissions</li>
+          <li class="mb-3">✓ QR-verifiable offer letter after enrollment</li>
+          <li>✓ Completion certificate included after meeting the requirements</li>
+        </ul>
+      </div>
+    </div>
+    <div class="col-lg-6">
+      <div class="oasis-card">
+        <h2 class="fw-bold mb-4 fs-4">Payment summary</h2>
+        {% if error %}<div class="alert alert-warning" role="alert">{{ error }}</div>{% endif %}
+        <div class="d-flex justify-content-between mb-2"><span>One-time internship fee</span><strong>₹{{ list_price|floatformat:2 }}</strong></div>
+        <div class="d-flex justify-content-between mb-2"><span>Redeem code discount</span><strong class="text-success">−₹{{ discount|floatformat:2 }}</strong></div>
+        <hr>
+        <div class="d-flex justify-content-between fs-4 mb-3"><strong>Total</strong><strong>₹{{ total|floatformat:2 }}</strong></div>
+        {% if not available %}
+          <div class="alert alert-info small">Online payments are not enabled yet. A valid 100% redeem code can still complete enrollment.</div>
+        {% endif %}
+        {% if not payment %}
+        <form method="post">{% csrf_token %}
+          <label for="redeem-code" class="form-label">Redeem code</label>
+          <div class="input-group mb-3"><input id="redeem-code" class="form-control" name="code" maxlength="40" value="{{ code }}" placeholder="Enter code"><button class="btn btn-outline-oasis" name="action" value="preview">Apply</button></div>
+          <button class="btn btn-malachite w-100 py-3" name="action" value="create" {% if not available and total != 0 %}disabled{% endif %}>{% if total == 0 %}Redeem &amp; enroll{% else %}Continue to payment — ₹{{ total|floatformat:2 }}{% endif %}</button>
+        </form>
+        {% elif payment.status == "REFUNDED" %}
+          <p>Payment refunded. Contact support for assistance.</p>
+        {% elif checkout_options %}
+          <form id="confirm-csrf" hidden>{% csrf_token %}</form>
+          <button class="btn btn-malachite w-100 py-3" id="pay">Pay ₹{{ total|floatformat:2 }}</button>
+          <p class="text-secondary small mt-2" id="pay-status" role="status"></p>
+          {{ checkout_options|json_script:"checkout-options" }}
+          <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+          <script>
+            const button = document.getElementById("pay");
+            const status = document.getElementById("pay-status");
+            button.addEventListener("click", () => {
+              if (!window.Razorpay) { status.textContent="Checkout could not load. Refresh to retry."; return; }
+              const options = JSON.parse(document.getElementById("checkout-options").textContent);
+              options.handler = async function(response) {
+                button.disabled=true; status.textContent="Verifying payment…";
+                try {
+                  const data=new URLSearchParams(response);
+                  data.set("csrfmiddlewaretoken",document.querySelector("#confirm-csrf input").value);
+                  const result=await fetch("{% url 'academy:internship_payment_confirm' track.slug %}", {method:"POST",body:data,credentials:"same-origin"});
+                  const resultData=await result.json();
+                  if (resultData.success) location.href=resultData.redirect;
+                  else status.textContent=resultData.error || "Payment awaiting confirmation. Refresh later.";
+                } catch(e) { status.textContent="Could not verify payment. Refresh later; do not pay again if charged."; }
+                finally { button.disabled=false; }
+              };
+              options.modal={ondismiss:function(){status.textContent="Checkout closed. You can retry the same order."; }};
+              const gateway=new Razorpay(options);
+              gateway.on("payment.failed",function(){status.textContent="Payment failed. Check the payment status before retrying.";});
+              gateway.open();
+            });
+          </script>
+        {% else %}
+          <form method="post">{% csrf_token %}<button class="btn btn-malachite w-100" name="action" value="create" {% if not available %}disabled{% endif %}>Resume payment</button></form>
+        {% endif %}
+        <p class="text-secondary small mt-3 mb-0">One-time payment, not a subscription. Secure payment via Razorpay. No extra fee for the completion certificate.</p>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

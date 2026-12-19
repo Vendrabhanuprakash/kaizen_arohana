@@ -61,7 +61,7 @@ def coupon_amount(cert, code, *, lock=False):
     coupon = coupons.filter(code=code.strip().upper(), active=True, test_only=test_certificate(cert)).first()
     if not coupon or (coupon.expires_at and coupon.expires_at <= timezone.now()):
         raise ValueError("That redeem code is invalid or expired.")
-    if coupon.usage_limit is not None and coupon.checkouts.count() >= coupon.usage_limit:
+    if coupon.usage_limit is not None and coupon.checkouts.count() + coupon.internship_checkouts.count() >= coupon.usage_limit:
         raise ValueError("That redeem code has reached its usage limit.")
     if coupon.discount_value <= 0 or (coupon.discount_type == "PERCENT" and coupon.discount_value > 100):
         raise ValueError("That redeem code is not configured correctly.")
@@ -187,7 +187,9 @@ def razorpay_webhook(request):
         event = data.get("event")
     except (ValueError, AttributeError):
         return JsonResponse({"error": "Invalid payload."}, status=400)
+    from .internship_payments import process_webhook
     with transaction.atomic():
+        process_webhook(event, data)
         if event == "payment.captured":
             payment = CertificatePayment.objects.select_for_update().filter(order_id=entity.get("order_id") or "", status__in=["PENDING", "PAID"]).first()
             if payment and configured(payment.is_test):

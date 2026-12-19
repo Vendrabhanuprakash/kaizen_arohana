@@ -66,7 +66,7 @@ class LMSUpgradeTests(TestCase):
     def test_student_cannot_skip_and_runner_disabled(self):
         self.client.force_login(self.student)
         track=InternshipTrack.objects.get(slug="python-full-stack-8w")
-        self.client.post(reverse("academy:internship_enroll",args=[track.slug]))
+        InternshipEnrollment.objects.create(student=self.student,track=track)
         url=reverse("academy:internship_workspace",args=[track.slug])
         self.client.post(url,{"action":"capstone","github_repo_url":"https://github.com/test/demo","live_demo_url":"https://example.com","video_explanation_url":"https://example.com","project_summary":"Should not submit"})
         self.assertEqual(InternshipEnrollment.objects.get(student=self.student,track=track).status,"ACTIVE")
@@ -149,8 +149,8 @@ class InternshipLoginRedirectTests(TestCase):
         for weeks in [8,12,16]:
             self.assertContains(catalog, f"Apply for {weeks} Weeks")
         track=InternshipTrack.objects.get(slug="python-full-stack-12w")
-        self.assertRedirects(self.client.post(reverse("academy:internship_enroll",args=[track.slug])),reverse("academy:internship_workspace",args=[track.slug]))
-        self.assertEqual(InternshipEnrollment.objects.filter(student=user,track=track).count(),1)
+        self.assertRedirects(self.client.post(reverse("academy:internship_enroll",args=[track.slug])),reverse("academy:internship_checkout",args=[track.slug]))
+        self.assertEqual(InternshipEnrollment.objects.filter(student=user,track=track).count(),0)
         # Never allow a client-supplied external redirect.
         self.client.logout()
         response=self.client.post(login_url,{"username":"duration-student","password":"testpass","next":"https://example.com/"})
@@ -192,3 +192,128 @@ class CredentialPDFTests(TestCase):
         response=self.client.get(reverse("academy:certificate_document",args=[self.cert.certificate_id]))
         self.assertEqual(response.status_code,302)
         self.assertEqual(response.url,reverse("academy:certificate_checkout",args=[self.cert.certificate_id]))
+
+from .models import InternshipPayment
+
+@override_settings(SECURE_SSL_REDIRECT=False, ALLOWED_HOSTS=["testserver"],
+    RAZORPAY_KEY_ID="rzp_live_unit_test", RAZORPAY_KEY_SECRET="admission-unit-test",
+    RAZORPAY_WEBHOOK_SECRET="admission-webhook-test", KAIZEN_PAID_INTERNSHIPS=True)
+class InternshipAdmissionCheckoutTests(TestCase):
+    @classmethod
+    def setUpTestData(cls):
+        call_command("seed_academy", verbosity=0)
+        cls.student=get_user_model().objects.create_user(username="new-student",password="test")
+        cls.other=get_user_model().objects.create_user(username="second-student",password="test")
+        for user in [cls.student,cls.other]:
+            profile, _=StudentProfile.objects.get_or_create(user=user,defaults={"full_name":user.username})
+            profile.college_name, profile.roll_number, profile.branch="Sample College",user.username,"CSE"
+            profile.save()
+        cls.track=InternshipTrack.objects.get(slug="python-full-stack-16w")
+        cls.staff=get_user_model().objects.create_user(username="staff-test-admission",password="test",is_staff=True)
+        profile,_=StudentProfile.objects.get_or_create(user=cls.staff,defaults={"full_name":"Staff Test"})
+        profile.college_name,profile.roll_number,profile.branch="Sample College","TEST","CSE"
+        profile.save()
+        cls.coupon=RedeemCode.objects.create(code="SAVE20",discount_type="PERCENT",discount_value=20,test_only=False,usage_limit=1)
+        cls.fixed=RedeemCode.objects.create(code="SAVE50",discount_type="FIXED",discount_value=50,test_only=False)
+    def setUp(self):
+        self.client.force_login(self.student)
+        self.checkout=reverse("academy:internship_checkout",args=[self.track.slug])
+        self.workspace=reverse("academy:internship_workspace",args=[self.track.slug])
+        self.confirm=reverse("academy:internship_payment_confirm",args=[self.track.slug])
+
+    def test_apply_requires_checkout_for_each_duration(self):
+        for weeks, price in [(8,50),(12,100),(16,150)]:
+            track=InternshipTrack.objects.get(slug=f"python-full-stack-{weeks}w")
+            checkout=reverse("academy:internship_checkout",args=[track.slug])
+            self.assertRedirects(self.client.post(reverse("academy:internship_enroll",args=[track.slug])),checkout)
+            self.assertContains(self.client.get(checkout),f"₹{price}.00")
+            self.assertEqual(self.client.get(reverse("academy:internship_workspace",args=[track.slug])).status_code,404)
+            self.assertEqual(self.client.get(reverse("academy:offer_document",args=[track.slug])).status_code,404)
+        self.assertEqual(InternshipEnrollment.objects.filter(student=self.student).count(),0)
+
+    def test_profile_returns_to_selected_checkout(self):
+        profile=self.student.profile
+        profile.roll_number=""
+        profile.save()
+        response=self.client.get(self.checkout)
+        profile_url=reverse("accounts:profile")+"?next="+self.checkout
+        self.assertRedirects(response,profile_url)
+        response=self.client.post(reverse("accounts:profile"), {"username":self.student.username,"email":"new-student@example.test","full_name":"Example Student","college_name":"Test College","roll_number":"123","branch":"CSE","year_of_study":"3","github_username":"","next":self.checkout})
+        self.assertRedirects(response,self.checkout)
+
+    def test_codes_and_payment_disabled(self):
+        self.assertContains(self.client.post(self.checkout,{"action":"preview","code":"SAVE20"}),"₹120.00")
+        self.assertContains(self.client.post(self.checkout,{"action":"preview","code":"SAVE50"}),"₹100.00")
+        self.assertContains(self.client.post(self.checkout,{"action":"preview","code":"NOPE"}),"Invalid or expired")
+        self.assertContains(self.client.post(self.checkout,{"action":"preview","code":"TEST100"}),"Invalid or expired")
+        with self.settings(KAIZEN_PAID_INTERNSHIPS=False):
+            self.assertContains(self.client.post(self.checkout,{"action":"create","code":"SAVE20"}),"not available yet")
+        self.assertFalse(InternshipPayment.objects.exists())
+        self.assertFalse(InternshipEnrollment.objects.filter(student=self.student).exists())
+
+    @patch("academy.internship_payments.api_request")
+    def test_verified_capture_unlocks_exact_track_and_includes_certificate(self, api):
+        api.return_value={"id":"order_admission","amount":12000,"currency":"INR"}
+        self.assertEqual(self.client.post(self.checkout,{"action":"create","code":"SAVE20","amount":"1"}).status_code,302)
+        payment=InternshipPayment.objects.get(student=self.student,track=self.track)
+        self.assertEqual(payment.amount_paise,12000)
+        self.assertEqual(payment.status,"PENDING")
+        self.assertFalse(InternshipEnrollment.objects.filter(student=self.student).exists())
+        self.assertContains(self.client.get(self.checkout),"Pay ₹120.00")
+        params={"razorpay_order_id":"order_admission","razorpay_payment_id":"pay_admission","razorpay_signature":"wrong"}
+        self.assertEqual(self.client.post(self.confirm,params).status_code,400)
+        params["razorpay_signature"]=hmac.new(b"admission-unit-test",b"order_admission|pay_admission",hashlib.sha256).hexdigest()
+        api.return_value={"id":"pay_admission","order_id":"order_admission","amount":12000,"currency":"INR","status":"authorized"}
+        self.assertEqual(self.client.post(self.confirm,params).status_code,409)
+        self.assertFalse(InternshipEnrollment.objects.filter(student=self.student).exists())
+        api.return_value={"id":"pay_admission","order_id":"order_admission","amount":12000,"currency":"INR","status":"captured","amount_refunded":0}
+        self.assertEqual(self.client.post(self.confirm,params).json()["redirect"],self.workspace)
+        self.assertEqual(self.client.post(self.confirm,params).status_code,200)
+        payment.refresh_from_db()
+        self.assertEqual(payment.status,"PAID")
+        self.assertEqual(payment.enrollment.certificate_price_inr,0)
+        self.assertEqual(payment.enrollment.track,self.track)
+        self.assertEqual(InternshipEnrollment.objects.filter(student=self.student).count(),1)
+        self.assertRedirects(self.client.get(self.checkout),self.workspace)
+        self.client.force_login(self.other)
+        self.assertEqual(self.client.get(self.workspace).status_code,404)
+        self.assertContains(self.client.post(self.checkout,{"action":"preview","code":"SAVE20"}),"usage limit")
+
+    @patch("academy.internship_payments.api_request")
+    def test_webhook_recovery_and_duplicate(self,api):
+        api.return_value={"id":"order_webhook","amount":15000,"currency":"INR"}
+        self.client.post(self.checkout,{"action":"create"})
+        payload=json.dumps({"event":"payment.captured","payload":{"payment":{"entity":{"id":"pay_webhook","order_id":"order_webhook","amount":15000,"currency":"INR","status":"captured"}}}}).encode()
+        signature=hmac.new(b"admission-webhook-test",payload,hashlib.sha256).hexdigest()
+        for _ in range(2):
+            self.assertEqual(self.client.post(reverse("academy:razorpay_webhook"),payload,content_type="application/json",HTTP_X_RAZORPAY_SIGNATURE=signature).status_code,200)
+        self.assertEqual(InternshipEnrollment.objects.filter(student=self.student,track=self.track).count(),1)
+        self.assertEqual(InternshipPayment.objects.get(student=self.student).status,"PAID")
+
+    def test_admin_full_discount_without_gateway(self):
+        admin = get_user_model().objects.create_superuser(username="coupon-admin",email="coupon@example.test",password="local-test")
+        self.client.force_login(admin)
+        response=self.client.post(reverse("admin:academy_redeemcode_add"), {"code":"ONEFREE","discount_type":"PERCENT","discount_value":"100","active":"on","usage_limit":"1","_save":"Save"})
+        self.assertEqual(response.status_code,302)
+        self.assertTrue(RedeemCode.objects.filter(code="ONEFREE",test_only=False).exists())
+        self.client.force_login(self.student)
+        with self.settings(KAIZEN_PAID_INTERNSHIPS=False):
+            self.assertContains(self.client.post(self.checkout,{"action":"preview","code":"ONEFREE"}),"₹0.00")
+            self.assertRedirects(self.client.post(self.checkout,{"action":"create","code":"ONEFREE"}),self.workspace)
+        self.assertEqual(InternshipPayment.objects.get(student=self.student).status,"REDEEMED")
+        self.assertEqual(InternshipEnrollment.objects.get(student=self.student).certificate_price_inr,0)
+        self.client.force_login(self.other)
+        self.assertContains(self.client.post(self.checkout,{"action":"preview","code":"ONEFREE"}),"usage limit")
+
+    def test_staff_full_redeem_and_existing_students(self):
+        self.client.force_login(self.staff)
+        track=InternshipTrack.objects.get(slug="test-internship-1w")
+        checkout=reverse("academy:internship_checkout",args=[track.slug])
+        self.assertRedirects(self.client.post(checkout,{"action":"create","code":"TEST100"}),reverse("academy:internship_workspace",args=[track.slug]))
+        self.assertEqual(InternshipPayment.objects.get(student=self.staff).status,"REDEEMED")
+        self.assertEqual(InternshipEnrollment.objects.get(student=self.staff).certificate_price_inr,0)
+        self.client.force_login(self.student)
+        existing=InternshipEnrollment.objects.create(student=self.student,track=self.track)
+        self.assertRedirects(self.client.get(self.checkout),self.workspace)
+        self.assertFalse(InternshipPayment.objects.filter(student=self.student).exists())
+        self.assertEqual(existing.certificate_price_inr,0)
