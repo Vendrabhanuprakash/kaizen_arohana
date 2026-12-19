@@ -100,7 +100,7 @@ def accessible_course(user, slug):
 
 def home_view(request):
     featured_courses = Course.objects.filter(is_published=True, is_test=False)[:3]
-    featured_tracks = InternshipTrack.objects.filter(is_active=True, is_test=False)[:3]
+    featured_tracks = InternshipTrack.objects.filter(is_active=True, is_test=False, slug="python-full-stack-8w")[:1]
     return render(
         request,
         "academy/home.html",
@@ -353,39 +353,29 @@ def run_code_view(request):
 # INTERNSHIPS (EduSkills-Style Weekly Roadmap)
 # ==========================================
 
+PYTHON_FULL_STACK_SLUGS = ("python-full-stack-8w", "python-full-stack-12w", "python-full-stack-16w")
+
+
 def internship_list_view(request):
-    domain = request.GET.get("domain", "").strip()
-    duration = request.GET.get("duration", "").strip()
+    public_options = InternshipTrack.objects.filter(is_active=True, is_test=False, slug__in=PYTHON_FULL_STACK_SLUGS).order_by("duration_weeks")
+    summary = public_options.first()
+    test_tracks = visible_tracks(request.user).filter(is_test=True) if request.user.is_staff else InternshipTrack.objects.none()
+    enrolled_ids = set(InternshipEnrollment.objects.filter(student=request.user).values_list("track_id", flat=True)) if request.user.is_authenticated else set()
+    return render(request, "academy/internship_list.html", {
+        "program": summary,
+        "available_durations": list(public_options.values_list("duration_weeks", flat=True)),
+        "test_tracks": test_tracks,
+        "user_enrolled_ids": enrolled_ids,
+    })
 
-    tracks = visible_tracks(request.user).prefetch_related("milestones")
-    domains = (
-        visible_tracks(request.user)
-        .values_list("domain", flat=True)
-        .distinct()
-    )
-    if domain:
-        tracks = tracks.filter(domain__iexact=domain)
-    if duration.isdigit():
-        tracks = tracks.filter(duration_weeks=int(duration))
 
-    user_enrolled_ids = set()
-    if request.user.is_authenticated:
-        user_enrolled_ids = set(
-            InternshipEnrollment.objects.filter(student=request.user).values_list("track_id", flat=True)
-        )
-
-    return render(
-        request,
-        "academy/internship_list.html",
-        {
-            "tracks": tracks,
-            "domains": domains,
-            "selected_domain": domain,
-            "selected_duration": duration,
-            "user_enrolled_ids": user_enrolled_ids,
-            "paid_certificates": settings.KAIZEN_PAID_CERTIFICATES,
-        },
-    )
+@login_required
+def internship_apply_view(request):
+    tracks = InternshipTrack.objects.filter(is_active=True, is_test=False, slug__in=PYTHON_FULL_STACK_SLUGS).order_by("duration_weeks")
+    enrolled_ids = set(InternshipEnrollment.objects.filter(student=request.user, track__in=tracks).values_list("track_id", flat=True))
+    return render(request, "academy/internship_apply.html", {
+        "tracks": tracks, "user_enrolled_ids": enrolled_ids, "paid_certificates": settings.KAIZEN_PAID_CERTIFICATES,
+    })
 
 
 @login_required
@@ -401,7 +391,7 @@ def internship_enroll_view(request, slug):
             request,
             "Complete your Full Name, College Name, Roll Number, and Branch first so they appear on your Offer Letter.",
         )
-        return redirect("accounts:profile")
+        return redirect(f"{reverse('accounts:profile')}?next={reverse('academy:internship_apply') if not track.is_test else reverse('academy:internship_list')}")
 
     enrollment, created = InternshipEnrollment.objects.get_or_create(
         student=request.user,
@@ -509,6 +499,8 @@ def internship_workspace_view(request, slug):
 @login_required
 def offer_letter_view(request, slug):
     track = get_object_or_404(InternshipTrack, slug=slug)
+    if track.is_test and not request.user.is_staff:
+        raise Http404
     enrollment = get_object_or_404(InternshipEnrollment, student=request.user, track=track)
     verify_url = request.build_absolute_uri(f"{reverse('academy:verify_certificate')}?id={enrollment.intern_id}")
     qr_code = _generate_qr_base64(verify_url)

@@ -495,21 +495,16 @@
       {% for track in featured_tracks %}
         <div class="strap-item-intern">
           <span class="mono small fw-bold px-2 py-1 rounded mb-3 align-self-start" style="background: rgba(224,186,78,0.16); color: var(--gold-400);">
-            {{ track.duration_weeks }} WEEKS &middot; {{ track.domain|upper }}
+            8 / 12 / 16 WEEKS &middot; {{ track.domain|upper }}
           </span>
           <h4 class="serif text-white mb-2">{{ track.title }}</h4>
           <p class="small flex-grow-1 mb-3" style="color: rgba(255,255,255,0.75);">{{ track.overview|truncatewords:24 }}</p>
           <ul class="list-unstyled small mb-4" style="color: rgba(255,255,255,0.88);">
             <li class="mb-1"><span style="color: var(--gold-400);">&#10003;</span> Instant Offer Letter with Intern ID</li>
-            <li class="mb-1"><span style="color: var(--gold-400);">&#10003;</span> {{ track.duration_weeks }} Weekly Engineering Milestones</li>
+            <li class="mb-1"><span style="color: var(--gold-400);">&#10003;</span> Weekly Engineering Milestones</li>
             <li><span style="color: var(--gold-400);">&#10003;</span> QR-Verified Completion Certificate</li>
           </ul>
-          {% if user.is_authenticated %}
-            {% if user.is_authenticated %}<form method="post" action="{% url 'academy:internship_enroll' track.slug %}">{% csrf_token %}<button type="submit" class="btn btn-gold w-100">Enroll in {{ track.duration_weeks }}-Week Track</button></form>{% else %}<a class="btn btn-malachite w-100" href="{% url 'accounts:login' %}?next={% url 'academy:internship_list' %}">Log in to enroll</a>{% endif %}
-          {% else %}
-            <a href="{% url 'accounts:register' %}" class="btn btn-gold w-100">Register for {{ track.duration_weeks }}-Week Track</a>
-          {% endif %}
-        </div>
+          <a href="{% url 'academy:internship_apply' %}" class="btn btn-gold w-100">Apply for Python Full Stack</a>        </div>
       {% empty %}
         <div class="p-4 rounded-4 border border-warning text-center w-100">
           <p class="mb-2">Internship cohorts are opening soon. Create your free student profile now.</p>

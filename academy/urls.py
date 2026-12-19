@@ -1,5 +1,5 @@
 from django.urls import path
-from . import views, payments
+from . import views, payments, credential_pdfs
 
 app_name = "academy"
 
@@ -14,13 +14,16 @@ urlpatterns = [
     path("courses/<slug:course_slug>/section/<int:section_id>/quiz/", views.section_quiz_view, name="section_quiz"),
     # Internships (EduSkills-style Weekly Timeline + Final Capstone Submission)
     path("internships/", views.internship_list_view, name="internship_list"),
+    path("internships/python-full-stack/apply/", views.internship_apply_view, name="internship_apply"),
     path("internships/<slug:slug>/enroll/", views.internship_enroll_view, name="internship_enroll"),
     path("internships/<slug:slug>/workspace/", views.internship_workspace_view, name="internship_workspace"),
+    path("internships/<slug:slug>/offer-letter/pdf/", credential_pdfs.offer_document, name="offer_document"),
     path("internships/<slug:slug>/offer-letter/", views.offer_letter_view, name="offer_letter"),
     # Credentials & Verification
     path("payments/webhook/", payments.razorpay_webhook, name="razorpay_webhook"),
     path("certificate/<str:cert_id>/checkout/", payments.checkout_view, name="certificate_checkout"),
     path("certificate/<str:cert_id>/confirm/", payments.confirm_view, name="certificate_payment_confirm"),
+    path("certificate/<str:cert_id>/pdf/", credential_pdfs.certificate_document, name="certificate_document"),
     path("certificate/<str:cert_id>/", views.certificate_view, name="certificate_detail"),
     path("verify/", views.verify_certificate_view, name="verify_certificate"),
 ]

@@ -2,13 +2,22 @@ from django.contrib import messages
 from django.contrib.auth import login
 from django.contrib.auth.decorators import login_required
 from django.shortcuts import redirect, render
+from django.utils.http import url_has_allowed_host_and_scheme
 from .forms import StudentProfileForm, StudentRegistrationForm
 from .models import StudentProfile
 
 
+def _safe_next(request):
+    destination = request.POST.get("next") or request.GET.get("next") or ""
+    if destination.startswith("/") and not destination.startswith("//") and url_has_allowed_host_and_scheme(destination, allowed_hosts={request.get_host()}, require_https=request.is_secure()):
+        return destination
+    return ""
+
+
 def register_view(request):
+    next_url = _safe_next(request)
     if request.user.is_authenticated:
-        return redirect("academy:dashboard")
+        return redirect(next_url or "academy:dashboard")
 
     if request.method == "POST":
         form = StudentRegistrationForm(request.POST)
@@ -27,15 +36,16 @@ def register_view(request):
 
             login(request, user)
             messages.success(request, f"Welcome to Kaizen Arohana, {profile.full_name}!")
-            return redirect("academy:dashboard")
+            return redirect(next_url or "academy:dashboard")
     else:
         form = StudentRegistrationForm()
 
-    return render(request, "accounts/register.html", {"form": form})
+    return render(request, "accounts/register.html", {"form": form, "next": next_url})
 
 
 @login_required
 def profile_edit_view(request):
+    next_url = _safe_next(request)
     profile, _ = StudentProfile.objects.get_or_create(
         user=request.user,
         defaults={"full_name": request.user.get_full_name() or request.user.username},
@@ -49,4 +59,4 @@ def profile_edit_view(request):
     else:
         form = StudentProfileForm(instance=profile)
 
-    return render(request, "accounts/profile_edit.html", {"form": form, "profile": profile})
+    return render(request, "accounts/profile_edit.html", {"form": form, "profile": profile, "next": next_url})

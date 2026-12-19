@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block title %}Apply — Python Full Stack | {{ SITE_BRAND_NAME }}{% endblock %}
+{% block content %}
+<div class="container py-5">
+  <a href="{% url 'academy:internship_list' %}" class="btn btn-outline-oasis btn-sm mb-4">Back to internships</a>
+  <h1 class="fw-bold">Python Full Stack</h1>
+  <p class="text-secondary mb-4">Select your preferred duration to apply. You'll be registered for the exact track you choose.</p>
+  <div class="row g-4">
+    {% for track in tracks %}
+      <div class="col-lg-4 col-md-6">
+        <div class="oasis-card h-100 d-flex flex-column">
+          <h2 class="fw-bold">{{ track.duration_weeks }} Weeks</h2>
+          <p class="text-secondary">{% if track.duration_weeks == 8 %}Core full-stack project{% elif track.duration_weeks == 12 %}Deeper features and automated testing{% else %}Advanced reporting, accessibility and operations{% endif %}</p>
+          <div class="small mb-3"><strong>{{ track.milestones.count }}</strong> weekly project milestones · daily tasks and weekly submissions</div>
+          {% if paid_certificates and track.paid_certificate_enabled %}
+            <p class="small">Free enrollment. Optional certificate: ₹{{ track.certificate_price_inr }}. Redeem codes accepted.</p>
+          {% else %}
+            <p class="small text-success">Free enrollment and credential</p>
+          {% endif %}
+          <div class="mt-auto">
+          {% if track.id in user_enrolled_ids %}
+            <a class="btn btn-outline-oasis w-100" href="{% url 'academy:internship_workspace' track.slug %}">Open {{ track.duration_weeks }}-week Workspace</a>
+          {% else %}
+            <form method="post" action="{% url 'academy:internship_enroll' track.slug %}">{% csrf_token %}<button class="btn btn-malachite w-100" type="submit">Apply for {{ track.duration_weeks }} Weeks</button></form>
+          {% endif %}
+          </div>
+        </div>
+      </div>
+    {% empty %}
+      <p class="text-secondary">No durations are open at the moment.</p>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

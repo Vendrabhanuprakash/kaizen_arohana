@@ -128,3 +128,67 @@ class CertificateCheckoutTests(TestCase):
         r=self.client.post(self.checkout,{"action":"create","code":"BOGUS"})
         self.assertContains(r,"invalid or expired")
         self.assertFalse(CertificatePayment.objects.filter(certificate=self.cert).exists())
+
+
+@override_settings(SECURE_SSL_REDIRECT=False, ALLOWED_HOSTS=["testserver"], STORAGES={"default":{"BACKEND":"django.core.files.storage.FileSystemStorage"},"staticfiles":{"BACKEND":"django.contrib.staticfiles.storage.StaticFilesStorage"}})
+class InternshipLoginRedirectTests(TestCase):
+    def test_login_returns_to_duration_selection_and_application(self):
+        call_command("seed_academy", verbosity=0)
+        user = get_user_model().objects.create_user(username="duration-student", password="testpass")
+        profile, _ = StudentProfile.objects.get_or_create(user=user, defaults={"full_name":"Test Student"})
+        profile.full_name, profile.college_name, profile.roll_number, profile.branch = "Test Student", "Test College", "T1", "CSE"
+        profile.save()
+        next_url=reverse("academy:internship_apply")
+        login_url=reverse("accounts:login")
+        response=self.client.post(login_url,{"username":"duration-student","password":"testpass","next":next_url})
+        self.assertRedirects(response,next_url)
+        catalog=self.client.get(next_url)
+        public_catalog=self.client.get(reverse("academy:internship_list"))
+        self.assertContains(public_catalog,"Apply for Python Full Stack",count=1)
+        self.assertNotContains(public_catalog,"Apply for 8 Weeks")
+        for weeks in [8,12,16]:
+            self.assertContains(catalog, f"Apply for {weeks} Weeks")
+        track=InternshipTrack.objects.get(slug="python-full-stack-12w")
+        self.assertRedirects(self.client.post(reverse("academy:internship_enroll",args=[track.slug])),reverse("academy:internship_workspace",args=[track.slug]))
+        self.assertEqual(InternshipEnrollment.objects.filter(student=user,track=track).count(),1)
+        # Never allow a client-supplied external redirect.
+        self.client.logout()
+        response=self.client.post(login_url,{"username":"duration-student","password":"testpass","next":"https://example.com/"})
+        self.assertRedirects(response,reverse("academy:dashboard"))
+
+@override_settings(SECURE_SSL_REDIRECT=False, ALLOWED_HOSTS=["testserver"])
+class CredentialPDFTests(TestCase):
+    @classmethod
+    def setUpTestData(cls):
+        call_command("seed_academy", verbosity=0)
+        cls.user = get_user_model().objects.create_user(username="pdf-student",password="testpass")
+        cls.other = get_user_model().objects.create_user(username="pdf-other",password="testpass")
+        profile, _ = StudentProfile.objects.get_or_create(user=cls.user, defaults={"full_name":"Example Student"})
+        profile.full_name, profile.college_name, profile.roll_number, profile.branch = "Example Student", "Example College", "T123", "Computer Science"
+        profile.save()
+        cls.track = InternshipTrack.objects.get(slug="python-full-stack-8w")
+        cls.enrollment = InternshipEnrollment.objects.create(student=cls.user,track=cls.track)
+        cls.cert=Certificate.objects.create(student=cls.user, course=Course.objects.get(slug="complete-python-programming-course"),cert_type="COURSE")
+    def test_preview_and_download_identical_and_private(self):
+        self.client.force_login(self.user)
+        for url in [reverse("academy:certificate_document", args=[self.cert.certificate_id]),reverse("academy:offer_document", args=[self.track.slug])]:
+            preview=self.client.get(url)
+            a=b"".join(preview.streaming_content)
+            download=self.client.get(url+"?download=1")
+            b=b"".join(download.streaming_content)
+            self.assertEqual(preview.status_code,200)
+            self.assertTrue(a.startswith(b"%PDF"))
+            self.assertEqual(a,b)
+            self.assertIn("inline",preview["Content-Disposition"])
+            self.assertIn("attachment",download["Content-Disposition"])
+            self.assertEqual(preview["X-Frame-Options"],"SAMEORIGIN")
+        self.client.force_login(self.other)
+        self.assertEqual(self.client.get(reverse("academy:certificate_document", args=[self.cert.certificate_id])).status_code,404)
+        self.assertEqual(self.client.get(reverse("academy:offer_document", args=[self.track.slug])).status_code,404)
+    def test_direct_pdf_cannot_bypass_checkout(self):
+        self.client.force_login(self.user)
+        self.cert.price_inr=50
+        self.cert.save()
+        response=self.client.get(reverse("academy:certificate_document",args=[self.cert.certificate_id]))
+        self.assertEqual(response.status_code,302)
+        self.assertEqual(response.url,reverse("academy:certificate_checkout",args=[self.cert.certificate_id]))

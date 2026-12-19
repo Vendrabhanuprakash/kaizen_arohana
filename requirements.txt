@@ -24,3 +24,5 @@ sqlparse==0.6.1
 tzdata==2026.6
 urllib3==2.8.0
 whitenoise==6.12.0
+
+reportlab==4.5.1
