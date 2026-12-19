@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block title %}Certificate checkout | {{ SITE_BRAND_NAME }}{% endblock %}
+{% block content %}
+<div class="container py-5" style="max-width:640px">
+  <div class="oasis-card">
+    {% if is_test %}<span class="badge text-bg-warning mb-2">Test credential — no real payment</span>{% endif %}
+    <h2 class="fw-bold">Unlock certificate</h2>
+    <p class="text-secondary">{% if cert.course %}{{ cert.course.title }}{% else %}{{ cert.internship_enrollment.track.title }} · {{ cert.internship_enrollment.track.duration_weeks }} weeks{% endif %}</p>
+    {% if error %}<div class="alert alert-warning">{{ error }}</div>{% endif %}
+    <div class="d-flex justify-content-between mb-2"><span>Certificate price</span><strong>₹{{ cert.price_inr }}</strong></div>
+    <div class="d-flex justify-content-between mb-2"><span>Discount</span><strong>−₹{{ discount|floatformat:2 }}</strong></div>
+    <hr><div class="d-flex justify-content-between fs-4 mb-4"><span>Total</span><strong>₹{{ total|floatformat:2 }}</strong></div>
+    {% if not payment %}
+    <form method="post">{% csrf_token %}
+      <div class="input-group mb-3"><input class="form-control" name="code" maxlength="40" value="{{ code }}" placeholder="Redeem code" aria-label="Redeem code"><button class="btn btn-outline-oasis" name="action" value="preview">Apply</button></div>
+      <button class="btn btn-malachite w-100" name="action" value="create">{% if total == 0 %}Redeem certificate{% else %}Continue to payment{% endif %}</button>
+    </form>
+    {% elif payment.status == "REFUNDED" %}
+      <p class="text-secondary">Payment refunded. Contact support for assistance.</p>
+    {% elif checkout_options %}
+      <form id="confirm-csrf" hidden>{% csrf_token %}</form>
+      <button class="btn btn-malachite w-100" id="pay">Pay ₹{{ total|floatformat:2 }}</button>
+      <p class="text-secondary small mt-2" id="pay-status"></p>
+      {{ checkout_options|json_script:"checkout-options" }}
+      <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+      <script>
+        const button = document.getElementById("pay");
+        const status = document.getElementById("pay-status");
+        button.addEventListener("click", () => {
+          if (!window.Razorpay) { status.textContent="Checkout could not load. Refresh to retry."; return; }
+          const options = JSON.parse(document.getElementById("checkout-options").textContent);
+          options.handler = async function(response) {
+            button.disabled=true; status.textContent="Confirming payment…";
+            try {
+              const data=new URLSearchParams(response);
+              data.set("csrfmiddlewaretoken",document.querySelector("#confirm-csrf input").value);
+              const result=await fetch("{% url 'academy:certificate_payment_confirm' cert.certificate_id %}", {method:"POST",body:data,credentials:"same-origin"});
+              const resultData=await result.json();
+              if (resultData.success) location.href=resultData.redirect;
+              else status.textContent=resultData.error || "Payment awaiting confirmation. Refresh later.";
+            } catch(e) { status.textContent="Could not verify payment. Refresh later; do not pay again if charged."; }
+            finally { button.disabled=false; }
+          };
+          options.modal={ondismiss:function(){status.textContent="Checkout closed. You can retry the same order."; }};
+          const checkout=new Razorpay(options);
+          checkout.on("payment.failed",function(){status.textContent="Payment failed. Check the payment status before retrying.";});
+          checkout.open();
+        });
+      </script>
+    {% else %}
+      <form method="post">{% csrf_token %}<button class="btn btn-malachite w-100" name="action" value="create">Resume payment setup</button></form>
+    {% endif %}
+    {% if not available %}<p class="text-secondary small mt-3">Razorpay is not configured for this credential. Valid 100% test codes can still be redeemed.</p>{% endif %}
+    <a class="btn btn-outline-oasis w-100 mt-3" href="{% url 'academy:dashboard' %}">Back to dashboard</a>
+  </div>
+</div>
+{% endblock %}

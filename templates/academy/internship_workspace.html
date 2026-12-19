@@ -1,86 +1,103 @@
 {% extends "base.html" %}
 {% block title %}{{ track.title }} Workspace | {{ SITE_BRAND_NAME }}{% endblock %}
-
+{% block extra_head %}
+<style>
+  .intern-sidebar { max-height: 70vh; overflow-y: auto; }
+  .intern-week { border-bottom: 1px solid var(--border-forest); padding: .85rem 0; }
+  .intern-week summary { display:flex; gap:.7rem; align-items:center; cursor:pointer; font-weight:650; list-style:none; }
+  .intern-week summary::before { content:"›"; font-size:1.25rem; color:var(--gold-600); }
+  .intern-week[open] summary::before { transform:rotate(90deg); }
+  .intern-day { display:flex; gap:.65rem; align-items:center; color:var(--navy-900); padding:.7rem .6rem; text-decoration:none; border-radius:.5rem; margin:.2rem 0; }
+  .intern-day:hover,.intern-day.active { background:var(--ivory-200,#f2ede1); }
+  .intern-day.active { border-left:3px solid var(--gold-600); }
+  .intern-day .tick { color:#178045; font-size:1.05rem; font-weight:700; }
+  .intern-day .pending { color:#818b91; font-size:1.05rem; }
+  @media(max-width:991px){ .intern-sidebar { max-height:45vh; } }
+</style>
+{% endblock %}
 {% block content %}
-<div class="container py-5">
-  <!-- Header Banner -->
-  <div class="oasis-card mb-4 d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
-    <div>
-      <div class="d-flex align-items-center gap-2 mb-1">
-        <span class="mono small" style="color: var(--accent-malachite);">{{ enrollment.intern_id }}</span>
-        <span class="badge bg-success bg-opacity-25 text-success border border-success">{{ enrollment.get_status_display }}</span>
-      </div>
+<div class="container py-4">
+  <div class="oasis-card mb-4 d-flex flex-column flex-md-row justify-content-between gap-3">
+    <div class="flex-grow-1">
+      {% if track.is_test %}<span class="badge text-bg-warning">Staff-only test</span>{% endif %}
+      <span class="mono small text-secondary">{{ enrollment.intern_id }} · {{ enrollment.get_status_display }}</span>
       <h2 class="fw-bold mb-1">{{ track.title }} ({{ track.duration_weeks }} Weeks)</h2>
-      <p class="text-secondary small mb-0">
-        Period: {{ enrollment.start_date|date:"d M Y" }} to {{ enrollment.end_date|date:"d M Y" }}
-      </p>
-    </div>
-    <div class="d-flex gap-2">
-      <a href="{% url 'academy:offer_letter' track.slug %}" class="btn btn-outline-oasis btn-sm">View Offer Letter</a>
-      {% if issued_certificate %}
-        <a href="{% url 'academy:certificate_detail' issued_certificate.certificate_id %}" class="btn btn-malachite btn-sm">Download Certificate</a>
+      <p class="text-secondary small">{{ enrollment.start_date|date:"d M Y" }} – {{ enrollment.end_date|date:"d M Y" }}</p>
+      {% if total_count %}
+      <div class="d-flex justify-content-between small mb-1"><span>Internship progress</span><strong>{{ completed_count }}/{{ total_count }} tasks · {{ progress }}%</strong></div>
+      <div class="progress" role="progressbar" aria-label="Internship progress" aria-valuenow="{{ progress }}" aria-valuemin="0" aria-valuemax="100"><div class="progress-bar bg-success" style="width:{{ progress }}%"></div></div>
       {% endif %}
     </div>
+    <div class="d-flex flex-column gap-2 align-self-md-start">
+      <a href="{% url 'academy:offer_letter' track.slug %}" class="btn btn-outline-oasis btn-sm">View Offer Letter</a>
+      {% if issued_certificate %}<a href="{% url 'academy:certificate_detail' issued_certificate.certificate_id %}" class="btn btn-malachite btn-sm">View Certificate</a>{% endif %}
+    </div>
   </div>
-
   <div class="row g-4">
-    <!-- Left: EduSkills-Style Weekly Roadmap -->
-    <div class="col-lg-7">
-      <div class="oasis-card">
-        <h4 class="fw-bold mb-4">Week-by-Week Execution Timeline</h4>
-        <div class="timeline-wrapper">
-          {% for m in milestones %}
-            <div class="timeline-node">
-              <span class="timeline-dot"></span>
-              <div class="mono small fw-bold" style="color: var(--accent-malachite);">WEEK {{ m.week_number }}</div>
-              <h5 class="fw-bold mb-1">{{ m.title }}</h5>
-              <p class="text-secondary small mb-2">{{ m.objectives_markdown }}</p>
-              <div class="small p-2 rounded" style="background: #050E09; border: 1px solid var(--border-forest);">
-                <strong class="text-light">Deliverable:</strong> <span class="text-secondary">{{ m.deliverable_summary }}</span>
-              </div>
-            </div>
-          {% empty %}
-            <p class="text-secondary">Weekly milestones will appear here once configured in Admin.</p>
-          {% endfor %}
-        </div>
+    <aside class="col-lg-4">
+      <div class="oasis-card intern-sidebar">
+        <h5 class="fw-bold mb-2">Weekly project roadmap</h5>
+        {% for week in weeks %}
+        <details class="intern-week" {% if selected_day.milestone_id == week.milestone.id %}open{% endif %}>
+          <summary><div class="flex-grow-1">Week {{ week.milestone.week_number }}<div class="small text-secondary fw-normal">{{ week.milestone.title }}</div></div><span class="small {% if week.count and week.completed == week.count %}text-success{% else %}text-secondary{% endif %}">{{ week.completed }}/{{ week.count }}</span></summary>
+          {% for day in week.days %}
+          <a class="intern-day {% if day.id == selected_day.id %}active{% endif %}" href="?day={{ day.id }}" {% if day.id == selected_day.id %}aria-current="page"{% endif %}>
+            {% if day.id in done_ids %}<span class="tick" aria-label="Completed">✓</span>{% else %}<span class="pending" aria-label="Pending">○</span>{% endif %}
+            <span>Day {{ day.day_number }} · {{ day.title }}</span>
+          </a>
+          {% empty %}<p class="small text-secondary mt-2">{{ week.milestone.deliverable_summary }}</p>{% endfor %}
+        </details>
+        {% empty %}<p class="text-secondary">No weekly roadmap configured.</p>{% endfor %}
       </div>
-    </div>
-
-    <!-- Right: Final Project Proof-of-Work Submission -->
-    <div class="col-lg-5">
-      <div class="oasis-card sticky-top" style="top: 85px;">
-        <span class="pill-tag mb-2">Final Stage Submission</span>
-        <h4 class="fw-bold mb-2">Submit Capstone Proof of Work</h4>
-        <p class="text-secondary small mb-3">
-          Provide your public GitHub repository, active live deployed URL, and a walkthrough video explaining your implementation.
-        </p>
-
-        {% if existing_submission and existing_submission.reviewer_notes %}
-          <div class="alert alert-warning small">
-            <strong>Reviewer Feedback:</strong> {{ existing_submission.reviewer_notes }}
-          </div>
+    </aside>
+    <main class="col-lg-8">
+      {% if selected_day %}
+      <div class="oasis-card mb-4">
+        <span class="pill-tag">Week {{ selected_day.milestone.week_number }} · Day {{ selected_day.day_number }}</span>
+        <h3 class="fw-bold mt-3">{{ selected_day.title }}</h3>
+        <p class="text-secondary">{{ selected_day.milestone.objectives_markdown }}</p>
+        <div class="p-3 rounded border mb-3" style="white-space:pre-line">{{ selected_day.instructions }}</div>
+        {% if selected_day.is_submission %}
+          {% if selected_submission %}
+          <p class="small fw-bold">Review status: {{ selected_submission.get_status_display }}</p>
+          {% if selected_submission.reviewer_notes %}<div class="alert alert-info">{{ selected_submission.reviewer_notes }}</div>{% endif %}
+          {% endif %}
+          {% if selected_submission.status == 'SUBMITTED' or selected_submission.status == 'APPROVED' %}
+            <a class="btn btn-outline-oasis" href="{{ selected_submission.github_repo_url }}" target="_blank" rel="noopener noreferrer">View Submitted Repository</a>
+          {% elif not locked %}
+            <form method="post">
+              {% csrf_token %}<input type="hidden" name="action" value="submit_week"><input type="hidden" name="day" value="{{ selected_day.id }}">
+              {{ weekly_form.as_p }}
+              <button class="btn btn-malachite" type="submit">Submit weekly project</button>
+            </form>
+          {% endif %}
+        {% elif selected_day.id in done_ids %}
+          <span class="text-success fw-bold">✓ Completed</span>
+        {% elif not locked %}
+          <form method="post">{% csrf_token %}<input type="hidden" name="action" value="complete_day"><input type="hidden" name="day" value="{{ selected_day.id }}"><button type="submit" class="btn btn-malachite">Mark task complete</button></form>
         {% endif %}
-
-        <form method="post">
-          {% csrf_token %}
-          {% for field in form %}
-            <div class="mb-3">
-              <label class="form-label small fw-semibold">{{ field.label }}</label>
-              {{ field }}
-              {% if field.help_text %}
-                <div class="form-text text-secondary small">{{ field.help_text }}</div>
-              {% endif %}
-              {% for error in field.errors %}
-                <div class="text-danger small mt-1">{{ error }}</div>
-              {% endfor %}
-            </div>
-          {% endfor %}
-          <button type="submit" class="btn btn-malachite w-100 py-2">
-            {% if existing_submission %}Update Capstone Links{% else %}Submit Final Project for Review{% endif %}
-          </button>
-        </form>
       </div>
-    </div>
+      {% else %}
+      <div class="oasis-card mb-4">
+        <h4 class="fw-bold">Weekly roadmap</h4>
+        {% for week in milestones %}<h5>Week {{ week.week_number }} — {{ week.title }}</h5><p>{{ week.objectives_markdown }}</p><p>{{ week.deliverable_summary }}</p>{% endfor %}
+      </div>
+      {% endif %}
+      <div class="oasis-card">
+        <h4 class="fw-bold">Final capstone project</h4>
+        {% if existing_submission.reviewer_notes %}<div class="alert alert-warning">{{ existing_submission.reviewer_notes }}</div>{% endif %}
+        {% if enrollment.status == 'COMPLETED' %}
+          <p class="text-success fw-bold">✓ Internship completed and approved.</p>
+        {% elif enrollment.status == 'SUBMITTED' %}
+          <p class="text-secondary">Your final project is awaiting review.</p>
+        {% elif eligible %}
+          <p class="text-secondary">Submit your final GitHub repository, deployed project, video walkthrough and summary.</p>
+          <form method="post">{% csrf_token %}<input type="hidden" name="action" value="capstone">{{ form.as_p }}<button class="btn btn-malachite" type="submit">Submit final capstone</button></form>
+        {% else %}
+          <p class="text-secondary mb-0">Complete each daily task and get each weekly submission approved to unlock the final capstone.</p>
+        {% endif %}
+      </div>
+    </main>
   </div>
 </div>
 {% endblock %}

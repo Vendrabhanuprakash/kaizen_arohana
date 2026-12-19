@@ -280,7 +280,7 @@
       </h1>
 
       <p class="mx-auto mb-4" style="font-size: 1.1rem; color: rgba(255,255,255,0.8); max-width: 660px;">
-        An engineering-first learning and virtual internship academy for B.Tech &amp; Diploma students. Master core stacks, complete 4-, 8-, or 14-week capstone builds, and graduate with QR-verifiable credentials.
+        An engineering-first learning and virtual internship academy for B.Tech &amp; Diploma students. Master core stacks, complete 8-, 12-, or 16-week capstone builds, and graduate with QR-verifiable credentials.
       </p>
 
       <div class="d-flex justify-content-center flex-wrap gap-3 mb-5">
@@ -324,7 +324,7 @@
             <div class="row g-3">
               <div class="col-6">
                 <div class="metric-tile">
-                  <strong class="fs-4 d-block" style="color: var(--gold-400);">14 Weeks</strong>
+                  <strong class="fs-4 d-block" style="color: var(--gold-400);">16 Weeks</strong>
                   <span class="small" style="color: rgba(255,255,255,0.72);">Max Capstone Track</span>
                 </div>
               </div>
@@ -383,7 +383,7 @@
         <div class="reason-card h-100">
           <div class="reason-icon">&#128220;</div>
           <h5 class="fw-bold" style="color: var(--navy-900);">Instant Roll-Number Offer Letters</h5>
-          <p class="text-secondary small mb-0">Enroll in any 4-, 8-, or 14-week track and generate an official Offer Letter carrying your college name, branch, roll number, and unique Intern ID.</p>
+          <p class="text-secondary small mb-0">Enroll in any 8-, 12-, or 16-week track and generate an official Offer Letter carrying your college name, branch, roll number, and unique Intern ID.</p>
         </div>
       </div>
       <div class="col-md-6 col-lg-4 reveal">
@@ -410,7 +410,7 @@
       <div class="col-md-6 col-lg-4 reveal">
         <div class="reason-card h-100">
           <div class="reason-icon">&#127891;</div>
-          <h5 class="fw-bold" style="color: var(--navy-900);">4, 8 &amp; 14-Week Semester Tracks</h5>
+          <h5 class="fw-bold" style="color: var(--navy-900);">8, 12 &amp; 16-Week Semester Tracks</h5>
           <p class="text-secondary small mb-0">Flexible durations mapped directly to B.Tech and Diploma academic calendars, mini-project windows, and semester internship mandates.</p>
         </div>
       </div>
@@ -482,7 +482,7 @@
       <div>
         <span class="mono small fw-bold text-uppercase" style="color: var(--gold-400); letter-spacing: 0.12em;">Project-Based Internships</span>
         <h2 class="serif display-6 fw-bold text-white mt-1 mb-1">Virtual Internship Tracks</h2>
-        <p class="mb-0" style="color: rgba(255,255,255,0.75);">Select a 4-, 8-, or 14-week track, download your Offer Letter immediately, and submit your capstone for certification.</p>
+        <p class="mb-0" style="color: rgba(255,255,255,0.75);">Select a 8-, 12-, or 16-week track, download your Offer Letter immediately, and submit your capstone for certification.</p>
       </div>
       <div class="d-flex align-items-center gap-2">
         <button type="button" class="arrow-circle-btn" data-scroll-target="internTrack" data-dir="-1" aria-label="Scroll left">&larr;</button>
@@ -505,7 +505,7 @@
             <li><span style="color: var(--gold-400);">&#10003;</span> QR-Verified Completion Certificate</li>
           </ul>
           {% if user.is_authenticated %}
-            <a href="{% url 'academy:internship_enroll' track.slug %}" class="btn btn-gold w-100">Enroll in {{ track.duration_weeks }}-Week Track</a>
+            {% if user.is_authenticated %}<form method="post" action="{% url 'academy:internship_enroll' track.slug %}">{% csrf_token %}<button type="submit" class="btn btn-gold w-100">Enroll in {{ track.duration_weeks }}-Week Track</button></form>{% else %}<a class="btn btn-malachite w-100" href="{% url 'accounts:login' %}?next={% url 'academy:internship_list' %}">Log in to enroll</a>{% endif %}
           {% else %}
             <a href="{% url 'accounts:register' %}" class="btn btn-gold w-100">Register for {{ track.duration_weeks }}-Week Track</a>
           {% endif %}
@@ -651,7 +651,7 @@
             </div>
             <div class="small fw-bold text-uppercase" style="color: var(--gold-600);" id="vType">Internship Completion Certificate</div>
             <div class="serif fw-bold fs-5" id="vName">Verified Engineering Graduate</div>
-            <div class="small text-secondary" id="vTrack">Applied AI &amp; Recommender Systems (8 Weeks)</div>
+            <div class="small text-secondary" id="vTrack">Python Full Stack (8 Weeks)</div>
           </div>
         </div>
       </div>
@@ -678,7 +678,7 @@
               <span style="color: var(--gold-600);">+</span>
             </button>
             <div class="faq-body">
-              Immediately after completing your student academic profile (Full Name, College, Roll Number, and Branch) and enrolling in a 4-, 8-, or 14-week track.
+              Immediately after completing your student academic profile (Full Name, College, Roll Number, and Branch) and enrolling in a 8-, 12-, or 16-week track.
             </div>
           </div>
 

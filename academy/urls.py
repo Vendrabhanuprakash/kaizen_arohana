@@ -1,5 +1,5 @@
 from django.urls import path
-from . import views
+from . import views, payments
 
 app_name = "academy"
 
@@ -18,6 +18,9 @@ urlpatterns = [
     path("internships/<slug:slug>/workspace/", views.internship_workspace_view, name="internship_workspace"),
     path("internships/<slug:slug>/offer-letter/", views.offer_letter_view, name="offer_letter"),
     # Credentials & Verification
+    path("payments/webhook/", payments.razorpay_webhook, name="razorpay_webhook"),
+    path("certificate/<str:cert_id>/checkout/", payments.checkout_view, name="certificate_checkout"),
+    path("certificate/<str:cert_id>/confirm/", payments.confirm_view, name="certificate_payment_confirm"),
     path("certificate/<str:cert_id>/", views.certificate_view, name="certificate_detail"),
     path("verify/", views.verify_certificate_view, name="verify_certificate"),
 ]

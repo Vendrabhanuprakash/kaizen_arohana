@@ -6,9 +6,13 @@ from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.db.models import Q
 from django.shortcuts import get_object_or_404, redirect, render
+from django.db import transaction
+from django.http import Http404
+from django.utils import timezone
+from django.conf import settings
 from django.urls import reverse
 from accounts.models import StudentProfile
-from .forms import CapstoneSubmissionForm
+from .forms import CapstoneSubmissionForm, WeeklySubmissionForm
 from .models import (
     CapstoneSubmission,
     Certificate,
@@ -16,13 +20,14 @@ from .models import (
     CourseSection,
     InternshipEnrollment,
     InternshipTrack,
+    InternshipDay,
+    InternshipDayProgress,
+    WeeklySubmission,
     Lesson,
     LessonProgress,
     SectionQuizAttempt,
 )
 import json
-import subprocess
-import sys
 from django.http import JsonResponse
 from django.views.decorators.http import require_POST
 
@@ -67,6 +72,7 @@ def _try_issue_course_certificate(student, course):
         student=student,
         cert_type="COURSE",
         course=course,
+        defaults={"price_inr": 50 if course.is_test else 0},
     )
     return cert
 
@@ -75,9 +81,26 @@ def _try_issue_course_certificate(student, course):
 # PUBLIC LANDING & DASHBOARD
 # ==========================================
 
+def visible_courses(user):
+    courses = Course.objects.filter(is_published=True)
+    return courses if user.is_staff else courses.filter(is_test=False)
+
+
+def visible_tracks(user):
+    tracks = InternshipTrack.objects.filter(is_active=True)
+    return tracks if user.is_staff else tracks.filter(is_test=False)
+
+
+def accessible_course(user, slug):
+    courses = Course.objects.filter(Q(is_published=True) | Q(sections__lessons__lessonprogress__student=user)).distinct()
+    if not user.is_staff:
+        courses = courses.filter(is_test=False)
+    return get_object_or_404(courses, slug=slug)
+
+
 def home_view(request):
-    featured_courses = Course.objects.filter(is_published=True)[:3]
-    featured_tracks = InternshipTrack.objects.filter(is_active=True)[:3]
+    featured_courses = Course.objects.filter(is_published=True, is_test=False)[:3]
+    featured_tracks = InternshipTrack.objects.filter(is_active=True, is_test=False)[:3]
     return render(
         request,
         "academy/home.html",
@@ -96,7 +119,9 @@ def dashboard_view(request):
         LessonProgress.objects.filter(student=request.user).values_list("lesson_id", flat=True)
     )
     active_courses = []
-    for course in Course.objects.filter(is_published=True).prefetch_related("sections__lessons"):
+    for course in Course.objects.filter(Q(is_published=True) | Q(sections__lessons__lessonprogress__student=request.user)).distinct().prefetch_related("sections__lessons"):
+        if course.is_test and not request.user.is_staff:
+            continue
         total_lessons = sum(sec.lessons.count() for sec in course.sections.all())
         if total_lessons > 0:
             done = sum(
@@ -129,9 +154,9 @@ def course_list_view(request):
     domain = request.GET.get("domain", "").strip()
     query = request.GET.get("q", "").strip()
 
-    courses = Course.objects.filter(is_published=True).prefetch_related("sections__lessons")
+    courses = visible_courses(request.user).prefetch_related("sections__lessons")
     domains = (
-        Course.objects.filter(is_published=True)
+        visible_courses(request.user)
         .values_list("domain", flat=True)
         .distinct()
     )
@@ -155,7 +180,7 @@ def course_list_view(request):
 
 @login_required
 def course_detail_view(request, course_slug):
-    course = get_object_or_404(Course, slug=course_slug, is_published=True)
+    course = accessible_course(request.user, course_slug)
     first_section = course.sections.first()
     if first_section and first_section.lessons.exists():
         return redirect(
@@ -167,7 +192,7 @@ def course_detail_view(request, course_slug):
 
 @login_required
 def lesson_detail_view(request, course_slug, lesson_slug):
-    course = get_object_or_404(Course, slug=course_slug, is_published=True)
+    course = accessible_course(request.user, course_slug)
     sections = course.sections.prefetch_related("lessons", "questions").all()
     lesson = get_object_or_404(Lesson, section__course=course, slug=lesson_slug)
 
@@ -248,7 +273,7 @@ def lesson_detail_view(request, course_slug, lesson_slug):
 
 @login_required
 def section_quiz_view(request, course_slug, section_id):
-    course = get_object_or_404(Course, slug=course_slug, is_published=True)
+    course = accessible_course(request.user, course_slug)
     section = get_object_or_404(CourseSection, id=section_id, course=course)
     questions = section.questions.all()
 
@@ -314,65 +339,15 @@ def section_quiz_view(request, course_slug, section_id):
         },
     )
 
-BLOCKED_TOKENS = (
-    "import os",
-    "from os",
-    "import sys",
-    "from sys",
-    "import subprocess",
-    "from subprocess",
-    "import shutil",
-    "import socket",
-    "import pathlib",
-    "from pathlib",
-    "open(",
-    "__import__",
-    "eval(",
-    "exec(",
-)
-
 @login_required
 @require_POST
 def run_code_view(request):
-    """Executes short Python snippets in an isolated subprocess with a strict timeout."""
-    try:
-        payload = json.loads(request.body.decode("utf-8"))
-    except (json.JSONDecodeError, UnicodeDecodeError):
-        return JsonResponse({"status": "error", "output": "", "error": "Invalid JSON payload."}, status=400)
+    # Never execute untrusted Python inside the web service.
+    return JsonResponse({
+        "status": "error", "output": "",
+        "error": "Server-side Python execution is disabled for safety. Run the example locally in Python."
+    }, status=503)
 
-    code = (payload.get("code") or "").strip()
-    if not code:
-        return JsonResponse({"status": "error", "output": "", "error": "No code provided."})
-    if len(code) > 4000:
-        return JsonResponse({"status": "error", "output": "", "error": "Code exceeds 4,000-character limit."})
-
-    lowered = code.lower()
-    for token in BLOCKED_TOKENS:
-        if token in lowered:
-            return JsonResponse({
-                "status": "error",
-                "output": "",
-                "error": f"Blocked operation in sandbox: '{token}' is not allowed.",
-            })
-
-    try:
-        result = subprocess.run(
-            [sys.executable, "-I", "-S", "-c", code],
-            capture_output=True,
-            text=True,
-            timeout=3,
-            env={},
-        )
-        stdout = result.stdout[:4000]
-        stderr = result.stderr[:4000]
-        status = "ok" if result.returncode == 0 else "error"
-        return JsonResponse({"status": status, "output": stdout, "error": stderr})
-    except subprocess.TimeoutExpired:
-        return JsonResponse({
-            "status": "timeout",
-            "output": "",
-            "error": "Execution timed out (3-second limit). Check for infinite loops or input() calls.",
-        })
 
 # ==========================================
 # INTERNSHIPS (EduSkills-Style Weekly Roadmap)
@@ -382,9 +357,9 @@ def internship_list_view(request):
     domain = request.GET.get("domain", "").strip()
     duration = request.GET.get("duration", "").strip()
 
-    tracks = InternshipTrack.objects.filter(is_active=True).prefetch_related("milestones")
+    tracks = visible_tracks(request.user).prefetch_related("milestones")
     domains = (
-        InternshipTrack.objects.filter(is_active=True)
+        visible_tracks(request.user)
         .values_list("domain", flat=True)
         .distinct()
     )
@@ -408,13 +383,15 @@ def internship_list_view(request):
             "selected_domain": domain,
             "selected_duration": duration,
             "user_enrolled_ids": user_enrolled_ids,
+            "paid_certificates": settings.KAIZEN_PAID_CERTIFICATES,
         },
     )
 
 
 @login_required
+@require_POST
 def internship_enroll_view(request, slug):
-    track = get_object_or_404(InternshipTrack, slug=slug, is_active=True)
+    track = get_object_or_404(visible_tracks(request.user), slug=slug)
     profile, _ = StudentProfile.objects.get_or_create(
         user=request.user,
         defaults={"full_name": request.user.get_full_name() or request.user.username},
@@ -429,47 +406,104 @@ def internship_enroll_view(request, slug):
     enrollment, created = InternshipEnrollment.objects.get_or_create(
         student=request.user,
         track=track,
+        defaults={"certificate_price_inr": (50 if track.is_test else track.certificate_price_inr if track.paid_certificate_enabled and settings.KAIZEN_PAID_CERTIFICATES else 0)},
     )
     if created:
         messages.success(request, f"Enrolled in {track.title}! Offer Letter ID: {enrollment.intern_id}")
     return redirect("academy:internship_workspace", slug=track.slug)
 
 
+def internship_completion(enrollment):
+    days = InternshipDay.objects.filter(milestone__track=enrollment.track)
+    study_ids = set(days.filter(is_submission=False).values_list("pk", flat=True))
+    completed = set(enrollment.day_progress.values_list("day_id", flat=True))
+    required_weeks = set(days.filter(is_submission=True).values_list("milestone_id", flat=True))
+    approved = set(enrollment.weekly_submissions.filter(status="APPROVED").values_list("milestone_id", flat=True))
+    return bool(study_ids and required_weeks and study_ids <= completed and required_weeks <= approved)
+
+
 @login_required
 def internship_workspace_view(request, slug):
     track = get_object_or_404(InternshipTrack, slug=slug)
+    if track.is_test and not request.user.is_staff:
+        raise Http404
     enrollment = get_object_or_404(InternshipEnrollment, student=request.user, track=track)
-    milestones = track.milestones.all()
+    milestones = list(track.milestones.prefetch_related("days"))
+    days = [day for week in milestones for day in week.days.all()]
+    completed_ids = set(enrollment.day_progress.values_list("day_id", flat=True))
+    submissions = {item.milestone_id: item for item in enrollment.weekly_submissions.all()}
+    approved_ids = {day.id for day in days if day.is_submission and day.milestone_id in submissions and submissions[day.milestone_id].status == "APPROVED"}
+    done_ids = completed_ids | approved_ids
     existing_submission = CapstoneSubmission.objects.filter(enrollment=enrollment).first()
     issued_certificate = Certificate.objects.filter(internship_enrollment=enrollment).first()
-
+    eligible = internship_completion(enrollment) if days else True  # Legacy tracks keep their original workflow.
+    locked = enrollment.status in {"COMPLETED", "SUBMITTED"}
+    selected = next((day for day in days if str(day.id) == request.GET.get("day")), None)
+    if selected is None:
+        selected = next((day for day in days if day.id not in done_ids), days[0] if days else None)
+    weekly_form = None
+    form = CapstoneSubmissionForm(instance=existing_submission)
     if request.method == "POST":
-        form = CapstoneSubmissionForm(request.POST, instance=existing_submission)
-        if form.is_valid():
-            submission = form.save(commit=False)
-            submission.enrollment = enrollment
-            submission.save()
-            enrollment.status = "SUBMITTED"
-            enrollment.save(update_fields=["status"])
-            messages.success(request, "Capstone links submitted! Your project is now queued for review.")
-            return redirect("academy:internship_workspace", slug=track.slug)
-        else:
-            messages.error(request, "Please check your URLs—GitHub link must be https://github.com/username/repo.")
-    else:
-        form = CapstoneSubmissionForm(instance=existing_submission)
-
-    return render(
-        request,
-        "academy/internship_workspace.html",
-        {
-            "track": track,
-            "enrollment": enrollment,
-            "milestones": milestones,
-            "form": form,
-            "existing_submission": existing_submission,
-            "issued_certificate": issued_certificate,
-        },
-    )
+        if locked:
+            messages.warning(request, "Your capstone is under review or completed.")
+            return redirect("academy:internship_workspace", slug=slug)
+        action = request.POST.get("action")
+        if action in {"complete_day", "submit_week"}:
+            day_id = request.POST.get("day", "")
+            if not day_id.isdigit():
+                raise Http404
+            day = get_object_or_404(InternshipDay, pk=day_id, milestone__track=track)
+            selected = day
+            previous = set(day.milestone.days.filter(is_submission=False, day_number__lt=day.day_number).values_list("pk", flat=True))
+            if not previous <= completed_ids:
+                messages.warning(request, "Complete the earlier tasks in this week first.")
+            elif action == "complete_day" and not day.is_submission:
+                InternshipDayProgress.objects.get_or_create(enrollment=enrollment, day=day)
+                messages.success(request, "Daily task completed.")
+                return redirect(f"{reverse('academy:internship_workspace', args=[slug])}?day={day.id}")
+            elif action == "submit_week" and day.is_submission:
+                existing = submissions.get(day.milestone_id)
+                if existing and existing.status in {"APPROVED", "SUBMITTED"}:
+                    messages.warning(request, "This submission has already been sent for review.")
+                else:
+                    weekly_form = WeeklySubmissionForm(request.POST, instance=existing)
+                    if weekly_form.is_valid():
+                        item = weekly_form.save(commit=False)
+                        item.enrollment = enrollment
+                        item.milestone = day.milestone
+                        item.status = "SUBMITTED"
+                        item.save()
+                        messages.success(request, "Weekly project submitted for review.")
+                        return redirect(f"{reverse('academy:internship_workspace', args=[slug])}?day={day.id}")
+        elif action == "capstone":
+            if not eligible:
+                messages.warning(request, "Complete all days and get weekly submissions approved before submitting your capstone.")
+            else:
+                form = CapstoneSubmissionForm(request.POST, instance=existing_submission)
+                if form.is_valid():
+                    with transaction.atomic():
+                        submission = form.save(commit=False)
+                        submission.enrollment = enrollment
+                        submission.save()
+                        enrollment.status = "SUBMITTED"
+                        enrollment.save(update_fields=["status"])
+                    messages.success(request, "Capstone submitted for review.")
+                    return redirect("academy:internship_workspace", slug=slug)
+    selected_submission = submissions.get(selected.milestone_id) if selected else None
+    if selected and selected.is_submission and weekly_form is None:
+        weekly_form = WeeklySubmissionForm(instance=selected_submission)
+    weeks = [{"milestone": week, "days": list(week.days.all()),
+              "completed": sum(day.id in done_ids for day in week.days.all()),
+              "count": len(week.days.all())} for week in milestones]
+    return render(request, "academy/internship_workspace.html", {
+        "track": track, "enrollment": enrollment, "milestones": milestones,
+        "weeks": weeks, "selected_day": selected, "done_ids": done_ids,
+        "weekly_form": weekly_form, "selected_submission": selected_submission,
+        "form": form, "existing_submission": existing_submission,
+        "issued_certificate": issued_certificate, "eligible": eligible, "locked": locked,
+        "completed_count": len(done_ids), "total_count": len(days),
+        "progress": round(100 * len(done_ids) / len(days)) if days else 0,
+    })
 
 
 @login_required
@@ -489,8 +523,14 @@ def offer_letter_view(request, slug):
 # CERTIFICATES & PUBLIC VERIFICATION
 # ==========================================
 
+@login_required
 def certificate_view(request, cert_id):
-    cert = get_object_or_404(Certificate, certificate_id=cert_id)
+    cert = get_object_or_404(Certificate, certificate_id=cert_id, student=request.user)
+    if ((cert.course and cert.course.is_test) or (cert.internship_enrollment and cert.internship_enrollment.track.is_test)) and not request.user.is_staff:
+        raise Http404
+    from .payments import certificate_unlocked
+    if not certificate_unlocked(cert):
+        return redirect("academy:certificate_checkout", cert_id=cert.certificate_id)
     verify_url = request.build_absolute_uri(f"{reverse('academy:verify_certificate')}?id={cert.certificate_id}")
     qr_code = _generate_qr_base64(verify_url)
     return render(
@@ -509,8 +549,13 @@ def verify_certificate_view(request):
         cert = Certificate.objects.filter(certificate_id=query_id).select_related(
             "student__profile", "course", "internship_enrollment__track", "internship_enrollment__submission"
         ).first()
+        from .payments import certificate_unlocked
+        if cert and not certificate_unlocked(cert):
+            cert = None
+        if cert and ((cert.course and cert.course.is_test) or (cert.internship_enrollment and cert.internship_enrollment.track.is_test)) and not request.user.is_staff:
+            cert = None
         if not cert:
-            enrollment = InternshipEnrollment.objects.filter(intern_id=query_id).select_related(
+            enrollment = InternshipEnrollment.objects.filter(intern_id=query_id, track__is_test=False).select_related(
                 "student__profile", "track"
             ).first()
 
