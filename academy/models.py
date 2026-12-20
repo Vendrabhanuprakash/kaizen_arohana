@@ -349,7 +349,7 @@ class InternshipPayment(models.Model):
     coupon = models.ForeignKey(RedeemCode, null=True, blank=True, on_delete=models.PROTECT, related_name="internship_checkouts")
     list_price_paise = models.PositiveIntegerField()
     amount_paise = models.PositiveIntegerField()
-    status = models.CharField(max_length=15, choices=[("PENDING", "Pending"), ("PAID", "Paid"), ("REDEEMED", "Redeemed"), ("REFUNDED", "Refunded — review")], default="PENDING")
+    status = models.CharField(max_length=15, choices=[("PENDING", "Pending"), ("PAID", "Paid"), ("REDEEMED", "Redeemed"), ("REFUNDED", "Refunded — review"), ("SUPERSEDED", "Replaced checkout"), ("DUPLICATE", "Duplicate capture — review")], default="PENDING")
     is_test = models.BooleanField(default=False)
     order_id = models.CharField(max_length=80, unique=True, null=True, blank=True)
     payment_id = models.CharField(max_length=80, unique=True, null=True, blank=True)
@@ -357,4 +357,4 @@ class InternshipPayment(models.Model):
     paid_at = models.DateTimeField(null=True, blank=True)
 
     class Meta:
-        constraints = [models.UniqueConstraint(fields=["student", "track"], name="unique_student_internship_payment")]
+        constraints = [models.UniqueConstraint(fields=["student", "track"], condition=models.Q(status="PENDING"), name="unique_pending_internship_payment")]
