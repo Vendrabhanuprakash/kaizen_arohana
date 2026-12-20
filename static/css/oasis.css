@@ -1400,3 +1400,34 @@ code {
     transition-duration: .01ms !important;
   }
 }
+
+
+/* Navigation refinement: text + underline only, no boxed highlight. */
+.site-nav-links a,
+.site-nav-links a:hover,
+.site-nav-links a:focus,
+.site-nav-links a:focus-visible,
+.site-nav-links a.active {
+  background: transparent !important;
+  border-radius: 0;
+  box-shadow: none !important;
+}
+
+.site-nav-links a {
+  padding: 0.58rem 0.15rem 0.7rem;
+}
+
+.site-nav-links a::after {
+  bottom: 0;
+  height: 2px;
+  border-radius: 999px;
+}
+
+.site-nav-links a:hover,
+.site-nav-links a:focus-visible {
+  color: var(--gold-300);
+}
+
+.site-nav-links a.active {
+  color: #ffffff;
+}
