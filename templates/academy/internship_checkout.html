@@ -30,6 +30,15 @@
         {% if not available %}
           <div class="alert alert-info small">Online payments are not enabled yet. A valid 100% redeem code can still complete enrollment.</div>
         {% endif %}
+        {% if payment.status == "PENDING" %}
+        <form method="post" class="mb-3">{% csrf_token %}
+          <label for="redeem-code" class="form-label">Redeem code</label>
+          <div class="input-group mb-2"><input id="redeem-code" class="form-control" name="code" maxlength="40" value="{{ code }}" placeholder="Enter code"><button class="btn btn-outline-oasis" name="action" value="change">Apply</button></div>
+          {% if payment.coupon %}<p class="small text-success mb-1">Applied: {{ payment.coupon.code }}</p>{% endif %}
+          {% if payment.order_id %}<p class="small text-secondary mb-2">Close any earlier payment window before changing the code. Do not pay using an old QR code. If already charged, contact support.</p>{% endif %}
+          <button class="btn btn-link btn-sm p-0" name="action" value="change" type="submit" onclick="document.getElementById('redeem-code').value=''">Remove code</button>
+        </form>
+        {% endif %}
         {% if not payment %}
         <form method="post">{% csrf_token %}
           <label for="redeem-code" class="form-label">Redeem code</label>
@@ -69,7 +78,7 @@
             });
           </script>
         {% else %}
-          <form method="post">{% csrf_token %}<button class="btn btn-malachite w-100" name="action" value="create" {% if not available %}disabled{% endif %}>Resume payment</button></form>
+          <form method="post">{% csrf_token %}<button class="btn btn-malachite w-100" name="action" value="create" {% if not available and total != 0 %}disabled{% endif %}>{% if total == 0 %}Redeem &amp; enroll{% else %}Continue to payment — ₹{{ total|floatformat:2 }}{% endif %}</button></form>
         {% endif %}
         <p class="text-secondary small mt-3 mb-0">One-time payment, not a subscription. Secure payment via Razorpay. No extra fee for the completion certificate.</p>
       </div>

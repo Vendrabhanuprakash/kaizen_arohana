@@ -70,7 +70,7 @@ def coupon_amount(cert, code, *, lock=False):
     coupon = coupons.filter(code=code.strip().upper(), active=True, test_only=test_certificate(cert)).first()
     if not coupon or (coupon.expires_at and coupon.expires_at <= timezone.now()):
         raise ValueError("That redeem code is invalid or expired.")
-    if coupon.usage_limit is not None and coupon.checkouts.count() + coupon.internship_checkouts.count() >= coupon.usage_limit:
+    if coupon.usage_limit is not None and coupon.checkouts.count() + coupon.internship_checkouts.exclude(status="SUPERSEDED").count() >= coupon.usage_limit:
         raise ValueError("That redeem code has reached its usage limit.")
     if coupon.discount_value <= 0 or (coupon.discount_type == "PERCENT" and coupon.discount_value > 100):
         raise ValueError("That redeem code is not configured correctly.")

@@ -317,3 +317,51 @@ class InternshipAdmissionCheckoutTests(TestCase):
         self.assertRedirects(self.client.get(self.checkout),self.workspace)
         self.assertFalse(InternshipPayment.objects.filter(student=self.student).exists())
         self.assertEqual(existing.certificate_price_inr,0)
+
+
+    @patch("academy.internship_payments.api_request")
+    def test_edit_code_after_order_created_and_preserve_late_capture(self, api):
+        api.return_value = {"id": "order_original", "amount": 15000, "currency": "INR"}
+        self.client.post(self.checkout, {"action": "create"})
+        self.assertContains(self.client.get(self.checkout), 'id="redeem-code"')
+        api.return_value = {"id": "order_original", "status": "created", "attempts": 0, "amount_paid": 0}
+        self.assertRedirects(self.client.post(self.checkout, {"action": "change", "code": "SAVE20"}), self.checkout)
+        previous = InternshipPayment.objects.get(order_id="order_original")
+        self.assertEqual(previous.status, "SUPERSEDED")
+        pending = InternshipPayment.objects.get(student=self.student, track=self.track, status="PENDING")
+        self.assertEqual(pending.amount_paise, 12000)
+        self.assertIsNone(pending.order_id)
+        self.assertContains(self.client.get(self.checkout), "₹120.00")
+        api.return_value = {"id": "order_discounted", "amount": 12000, "currency": "INR"}
+        self.client.post(self.checkout, {"action": "create"})
+        from .internship_payments import apply_capture
+        pending.refresh_from_db()
+        self.assertTrue(apply_capture(pending, {"id": "pay_discounted", "order_id": "order_discounted", "amount": 12000, "currency": "INR", "status": "captured"}))
+        self.assertTrue(apply_capture(previous, {"id": "pay_late", "order_id": "order_original", "amount": 15000, "currency": "INR", "status": "captured"}))
+        previous.refresh_from_db()
+        self.assertEqual(previous.status, "DUPLICATE")
+        self.assertEqual(previous.payment_id, "pay_late")
+        self.assertEqual(InternshipEnrollment.objects.filter(student=self.student, track=self.track).count(), 1)
+
+    @patch("academy.internship_payments.api_request")
+    def test_attempted_order_cannot_be_replaced(self, api):
+        api.return_value = {"id": "order_attempted", "amount": 15000, "currency": "INR"}
+        self.client.post(self.checkout, {"action": "create"})
+        self.assertContains(self.client.post(self.checkout, {"action": "change", "code": "INVALID"}), "Invalid or expired")
+        api.return_value = {"id": "order_attempted", "status": "attempted", "attempts": 1, "amount_paid": 0}
+        self.assertContains(self.client.post(self.checkout, {"action": "change", "code": "SAVE20"}), "previous order has a payment attempt")
+        payment = InternshipPayment.objects.get(student=self.student, track=self.track)
+        self.assertEqual(payment.status, "PENDING")
+        self.assertEqual(payment.amount_paise, 15000)
+
+    @patch("academy.internship_payments.api_request")
+    def test_full_discount_can_replace_unused_order(self, api):
+        RedeemCode.objects.create(code="FREEAFTER", discount_type="PERCENT", discount_value=100, test_only=False)
+        api.return_value = {"id": "order_free_retry", "amount": 15000, "currency": "INR"}
+        self.client.post(self.checkout, {"action": "create"})
+        api.return_value = {"id": "order_free_retry", "status": "created", "attempts": 0, "amount_paid": 0}
+        self.assertRedirects(self.client.post(self.checkout, {"action": "change", "code": "FREEAFTER"}), self.checkout)
+        self.assertContains(self.client.get(self.checkout), "Redeem &amp; enroll")
+        self.assertFalse(InternshipEnrollment.objects.filter(student=self.student, track=self.track).exists())
+        self.assertRedirects(self.client.post(self.checkout, {"action": "create"}), self.workspace)
+        self.assertEqual(InternshipPayment.objects.get(student=self.student, track=self.track, status="REDEEMED").amount_paise, 0)
