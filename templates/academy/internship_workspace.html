@@ -26,7 +26,25 @@
   .stage-node{text-align:center;padding:.55rem .35rem;border:1px solid var(--ivory-300);border-radius:9px;font-size:.76rem;background:#fff}
   .stage-node.current{background:var(--gold-100);border-color:var(--gold-500);font-weight:800}
   .rubric-table td,.rubric-table th{padding:.7rem;vertical-align:top}
-  @media(max-width:991px){.intern-sidebar{max-height:45vh;position:static}.stage-track{grid-template-columns:repeat(2,1fr)}}
+  .workspace-jumps{display:flex;gap:.5rem;overflow-x:auto;white-space:nowrap;padding-bottom:.35rem}
+  .workspace-jumps a{border:1px solid var(--ivory-300);border-radius:999px;padding:.45rem .8rem;text-decoration:none;color:var(--navy-900);background:#fff;font-size:.82rem;font-weight:700}
+  .lesson-nav{display:flex;justify-content:space-between;gap:.75rem;align-items:center}
+  .lesson-nav a{min-width:0}
+  .current-lesson{border-left:4px solid var(--gold-500)}
+  #lesson,#mentor-support,#week-zero{scroll-margin-top:110px}
+  .project-locked{border:1px solid #a8d5b8;background:#f1fbf5;border-radius:12px;padding:1rem}
+  .roadmap-shell>summary{list-style:none;cursor:pointer}
+  .roadmap-shell>summary::-webkit-details-marker{display:none}
+  @media(max-width:991px){
+    .intern-sidebar{max-height:none;position:static;padding:0}
+    .roadmap-shell>summary{padding:1rem;display:flex;justify-content:space-between;align-items:center;font-weight:800}
+    .roadmap-shell>summary::after{content:"Show / hide";font-size:.72rem;color:var(--gold-600)}
+    .roadmap-list{max-height:52vh;overflow:auto;padding:0 1rem 1rem}
+    .stage-track{grid-template-columns:repeat(2,1fr)}
+    #lesson{scroll-margin-top:82px}
+    .lesson-nav .btn{font-size:.78rem;padding:.45rem .6rem}
+    .guide-panel{padding:1rem;font-size:.92rem}
+  }
 </style>
 {% endblock %}
 {% block content %}
@@ -47,6 +65,10 @@
       {% if issued_certificate %}<a href="{% url 'academy:certificate_detail' issued_certificate.certificate_id %}" class="btn btn-malachite btn-sm">View Certificate</a>{% endif %}
     </div>
   </div>
+
+  <nav class="workspace-jumps mb-3" aria-label="Workspace sections">
+    <a href="#roadmap">Roadmap</a><a href="#lesson">Current day</a><a href="#mentor-support">Mentor help</a><a href="#rubric">Rubric</a><a href="#capstone">Capstone</a>
+  </nav>
 
   <section class="oasis-card orientation-panel mb-4" id="week-zero">
     <div class="d-flex flex-wrap justify-content-between align-items-start gap-3">
@@ -80,21 +102,27 @@
       </div>
       <div class="col-lg-6">
         <div class="learning-step">
-          <strong>2. Choose your project</strong>
-          <form method="post">{% csrf_token %}<input type="hidden" name="action" value="choose_project">
-            <div class="row g-2">
-            {% for key, project in project_choices.items %}
-              <div class="col-md-6"><label class="project-option d-block">
-                <input type="radio" name="project_choice" value="{{ key }}" {% if enrollment.project_choice == key %}checked{% endif %} required>
-                <b class="d-block mt-1">{{ project.title }}</b><span class="small text-secondary">{{ project.summary }}</span>
-              </label></div>
-            {% endfor %}
-            </div>
-            <button class="btn btn-navy mt-3" type="submit">{% if enrollment.project_choice %}Keep selected project{% else %}Select project{% endif %}</button>
-          </form>
+          <strong>2. Choose one project</strong>
           {% if selected_project %}
-            <hr><p class="small mb-2"><b>Your project:</b> {{ selected_project.title }}</p>
-            <a class="btn btn-gold btn-sm" href="{% url 'academy:internship_starter_kit' track.slug %}">Download starter kit</a>
+            <div class="project-locked mt-2">
+              <div class="d-flex justify-content-between gap-2"><b>{{ selected_project.title }}</b><span class="badge bg-success">Locked</span></div>
+              <p class="small text-secondary mt-2 mb-3">{{ selected_project.summary }}</p>
+              <a class="btn btn-gold btn-sm" href="{% url 'academy:internship_starter_kit' track.slug %}">Download starter kit</a>
+            </div>
+            <p class="small text-secondary mt-2 mb-0">Your project stays the same for the full internship, so your weekly work builds one strong final project.</p>
+          {% else %}
+            <p class="small text-secondary">Four focused choices are provided. Select carefully: the project will lock after confirmation.</p>
+            <form method="post" onsubmit="return confirm('Confirm this project? You cannot change it later.');">{% csrf_token %}<input type="hidden" name="action" value="choose_project">
+              <div class="row g-2">
+              {% for key, project in project_choices.items %}
+                <div class="col-md-6"><label class="project-option d-block">
+                  <input type="radio" name="project_choice" value="{{ key }}" required>
+                  <b class="d-block mt-1">{{ project.title }}</b><span class="small text-secondary">{{ project.summary }}</span>
+                </label></div>
+              {% endfor %}
+              </div>
+              <button class="btn btn-navy mt-3" type="submit">Confirm project</button>
+            </form>
           {% endif %}
         </div>
       </div>
@@ -118,25 +146,32 @@
 
   <div class="row g-4">
     <aside class="col-lg-4">
-      <div class="oasis-card intern-sidebar">
-        <h5 class="fw-bold mb-2">Weekly project roadmap</h5>
+      <details class="oasis-card intern-sidebar roadmap-shell" id="roadmap" open>
+        <summary>Weekly project roadmap <span class="small text-secondary">{{ completed_count }}/{{ total_count }}</span></summary>
+        <div class="roadmap-list">
         {% for week in weeks %}
         <details class="intern-week" {% if selected_day.milestone_id == week.milestone.id %}open{% endif %}>
           <summary><div class="flex-grow-1">Week {{ week.milestone.week_number }}<div class="small text-secondary fw-normal">{{ week.milestone.title }}</div></div><span class="small {% if week.count and week.completed == week.count %}text-success{% else %}text-secondary{% endif %}">{{ week.completed }}/{{ week.count }}</span></summary>
           {% for day in week.days %}
-          <a class="intern-day {% if day.id == selected_day.id %}active{% endif %}" href="?day={{ day.id }}" {% if day.id == selected_day.id %}aria-current="page"{% endif %}>
+          <a class="intern-day {% if day.id == selected_day.id %}active{% endif %}" href="?day={{ day.id }}#lesson" {% if day.id == selected_day.id %}aria-current="page"{% endif %}>
             {% if day.id in done_ids %}<span class="tick">✓</span>{% else %}<span class="pending">○</span>{% endif %}
             <span>Day {{ day.day_number }} · {{ day.title }}</span>
           </a>
           {% empty %}<p class="small text-secondary mt-2">{{ week.milestone.deliverable_summary }}</p>{% endfor %}
         </details>
         {% empty %}<p class="text-secondary">No weekly roadmap configured.</p>{% endfor %}
-      </div>
+        </div>
+      </details>
     </aside>
 
     <main class="col-lg-8">
       {% if selected_day %}
-      <article class="oasis-card mb-4">
+      <article class="oasis-card mb-4 current-lesson" id="lesson">
+        <div class="lesson-nav mb-3">
+          {% if previous_day %}<a class="btn btn-outline-oasis btn-sm" href="?day={{ previous_day.id }}#lesson">← Previous</a>{% else %}<span></span>{% endif %}
+          <a class="btn btn-outline-oasis btn-sm" href="#roadmap">Choose day</a>
+          {% if next_day %}<a class="btn btn-navy btn-sm" href="?day={{ next_day.id }}#lesson">Next →</a>{% else %}<span></span>{% endif %}
+        </div>
         <span class="pill-tag">Week {{ selected_day.milestone.week_number }} · Day {{ selected_day.day_number }}</span>
         <div class="lesson-label mt-3">{% if selected_day.is_submission %}Weekly review{% else %}Guided practical lesson{% endif %}</div>
         <h3 class="fw-bold mt-2">{{ selected_day.title }}</h3>
@@ -155,7 +190,10 @@
         </div>
         {% endif %}
 
-        <div class="guide-panel mb-3">{{ selected_day.instructions }}</div>
+        <details class="support-details mb-3" open>
+          <summary>Step-by-step guide</summary>
+          <div><div class="guide-panel">{{ selected_day.instructions }}</div></div>
+        </details>
 
         {% if not selected_day.is_submission and lesson_support %}
           <details class="support-details"><summary>Hints — open one only when stuck</summary><div>
@@ -211,6 +249,10 @@
           <form method="post">{% csrf_token %}<input type="hidden" name="action" value="complete_day"><input type="hidden" name="day" value="{{ selected_day.id }}"><button type="submit" class="btn btn-malachite">Complete task with evidence</button></form>
           {% else %}<p class="small text-secondary mb-0">Pass the knowledge check and move the stage to “Ready to submit” to complete this task.</p>{% endif %}
         {% endif %}
+        <div class="lesson-nav mt-4 pt-3 border-top">
+          {% if previous_day %}<a class="btn btn-outline-oasis btn-sm" href="?day={{ previous_day.id }}#lesson">← Previous day</a>{% else %}<span></span>{% endif %}
+          {% if next_day %}<a class="btn btn-navy btn-sm" href="?day={{ next_day.id }}#lesson">Next day →</a>{% else %}<span class="text-success fw-bold">Roadmap complete</span>{% endif %}
+        </div>
       </article>
       {% endif %}
 
@@ -230,7 +272,7 @@
         {% endif %}
       </section>
 
-      <section class="oasis-card mb-4">
+      <section class="oasis-card mb-4" id="rubric">
         <h4 class="fw-bold">Reviewer rubric</h4>
         <p class="small text-secondary">Passing score: 70/100. A serious security, copied-code or ownership issue must be fixed even when the numeric score is 70 or above.</p>
         <div class="table-responsive"><table class="table rubric-table"><thead><tr><th>Area</th><th>Marks</th><th>What the reviewer checks</th></tr></thead><tbody>
@@ -238,7 +280,7 @@
         </tbody></table></div>
       </section>
 
-      <section class="oasis-card">
+      <section class="oasis-card" id="capstone">
         <h4 class="fw-bold">Final capstone project</h4>
         {% if existing_submission.reviewer_notes %}<div class="alert alert-warning">{{ existing_submission.reviewer_notes }}</div>{% endif %}
         {% if enrollment.status == 'COMPLETED' %}<p class="text-success fw-bold">✓ Internship completed and approved.</p>
