@@ -574,11 +574,9 @@ def internship_workspace_view(request, slug):
             elif action == "complete_day" and not day.is_submission:
                 if not status.knowledge_checked:
                     messages.warning(request, "Pass the knowledge check before completing this task.")
-                elif status.stage != "READY":
-                    messages.warning(request, "Move the task through Building and Testing, then select Ready to submit.")
                 else:
                     InternshipDayProgress.objects.get_or_create(enrollment=enrollment, day=day)
-                    messages.success(request, "Daily task completed with learning evidence.")
+                    messages.success(request, "Daily task completed.")
                     return redirect(f"{reverse('academy:internship_workspace', args=[slug])}?day={day.id}#lesson")
             elif action == "submit_week" and day.is_submission:
                 existing = submissions.get(day.milestone_id)
