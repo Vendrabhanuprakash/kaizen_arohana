@@ -214,6 +214,22 @@
       </article>
       {% endif %}
 
+      <section class="oasis-card mb-4" id="mentor-support">
+        <div class="d-flex justify-content-between gap-3 flex-wrap">
+          <div><h4 class="fw-bold mb-1">Ask for mentor help</h4><p class="small text-secondary">Describe what you tried and include the exact error. This is an asynchronous review queue; response time depends on staff availability.</p></div>
+          <span class="pill-tag">Doubt support</span>
+        </div>
+        <form method="post">{% csrf_token %}<input type="hidden" name="action" value="mentor_question">{{ mentor_form.as_p }}<button class="btn btn-navy" type="submit">Send question</button></form>
+        {% if mentor_questions %}<hr><h5 class="fw-bold">Recent questions</h5>
+          {% for question in mentor_questions %}
+          <details class="support-details" {% if question.status == 'ANSWERED' %}open{% endif %}><summary>{{ question.get_status_display }} · {{ question.created_at|date:"d M, H:i" }}{% if question.day %} · {{ question.day.title }}{% endif %}</summary><div>
+            <p class="small"><b>Your question</b><br>{{ question.question }}</p>
+            {% if question.response %}<p class="small mb-0"><b>Mentor response</b><br>{{ question.response }}</p>{% else %}<p class="small text-secondary mb-0">Waiting for a staff response.</p>{% endif %}
+          </div></details>
+          {% endfor %}
+        {% endif %}
+      </section>
+
       <section class="oasis-card mb-4">
         <h4 class="fw-bold">Reviewer rubric</h4>
         <p class="small text-secondary">Passing score: 70/100. A serious security, copied-code or ownership issue must be fixed even when the numeric score is 70 or above.</p>
