@@ -116,12 +116,25 @@ def accessible_course(user, slug):
 
 
 def home_view(request):
-    featured_courses = Course.objects.filter(is_published=True, is_test=False)[:3]
-    featured_tracks = InternshipTrack.objects.filter(is_active=True, is_test=False, slug="python-full-stack-8w")[:1]
+    featured_courses = Course.objects.filter(is_published=True, is_test=False).order_by("title")[:3]
+    tracks = list(InternshipTrack.objects.filter(
+        is_active=True, is_test=False, slug__in=sum(PUBLIC_PROGRAMS.values(), ())
+    ).order_by("duration_weeks"))
+    programs = []
+    for program_slug, slugs in PUBLIC_PROGRAMS.items():
+        options = [track for track in tracks if track.slug in slugs]
+        if options:
+            programs.append({
+                "slug": program_slug,
+                "summary": options[0],
+                "durations": [track.duration_weeks for track in options],
+                "min_price": min(track.enrollment_price_inr for track in options),
+                "is_genai": program_slug == "generative-ai",
+            })
     return render(
         request,
         "academy/home.html",
-        {"featured_courses": featured_courses, "featured_tracks": featured_tracks},
+        {"featured_courses": featured_courses, "programs": programs},
     )
 
 
@@ -753,3 +766,4 @@ def verify_certificate_view(request):
         "academy/verify.html",
         {"query_id": query_id, "cert": cert, "enrollment": enrollment, "searched": searched},
     )
+

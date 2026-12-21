@@ -28,11 +28,11 @@
       </a>
 
       <nav class="site-nav-links" id="siteNavLinks">
-        <a href="{% url 'academy:home' %}#why-us">Why {{ SITE_BRAND_NAME }}</a>
+        <a href="{% url 'academy:home' %}#why-us">Learning</a>
         <a href="{% url 'academy:course_list' %}" class="{% if 'courses' in request.path %}active{% endif %}">Courses</a>
         <a href="{% url 'academy:internship_list' %}" class="{% if 'internships' in request.path %}active{% endif %}">Internships</a>
         <a href="{% url 'academy:home' %}#how-it-works">How It Works</a>
-        <a href="{% url 'academy:verify_certificate' %}" class="{% if request.resolver_match.url_name == 'verify_certificate' %}active{% endif %}">Verify ID</a>
+        <a href="{% url 'academy:verify_certificate' %}" class="{% if request.resolver_match.url_name == 'verify_certificate' %}active{% endif %}">Verify credential</a>
       </nav>
 
       <div class="site-nav-actions">
@@ -81,21 +81,21 @@
           </div>
         {% else %}
           <a href="{% url 'accounts:login' %}" class="btn btn-glass-light btn-sm">Log In</a>
-          <a href="{% url 'accounts:register' %}" class="btn btn-gold btn-sm magnetic">Register Free</a>
+          <a href="{% url 'accounts:register' %}" class="btn btn-gold btn-sm">Register Free</a>
         {% endif %}
       </div>
 
-      <button type="button" class="site-mobile-btn" id="siteMobileBtn" aria-label="Toggle Menu">&#9776;</button>
+      <button type="button" class="site-mobile-btn" id="siteMobileBtn" aria-label="Toggle Menu" aria-expanded="false" aria-controls="siteMobileDrawer">&#9776;</button>
     </div>
 
     <!-- Mobile Drawer -->
     <!-- Mobile Drawer -->
     <div class="site-mobile-drawer" id="siteMobileDrawer">
-      <a href="{% url 'academy:home' %}#why-us">Why {{ SITE_BRAND_NAME }}</a>
+      <a href="{% url 'academy:home' %}#why-us">Learning</a>
       <a href="{% url 'academy:course_list' %}">Courses</a>
       <a href="{% url 'academy:internship_list' %}">Internships</a>
       <a href="{% url 'academy:home' %}#how-it-works">How It Works</a>
-      <a href="{% url 'academy:verify_certificate' %}">Verify ID</a>
+      <a href="{% url 'academy:verify_certificate' %}">Verify credential</a>
       <hr style="border-color: rgba(255,255,255,0.12);" />
       {% if user.is_authenticated %}
         <a href="{% url 'academy:dashboard' %}">Dashboard</a>
@@ -146,7 +146,7 @@
           <h6 class="footer-heading">Curriculum</h6>
           <ul class="list-unstyled d-flex flex-column gap-2 mb-0 small">
             <li><a href="{% url 'academy:course_list' %}">All Courses</a></li>
-            <li><a href="{% url 'academy:internship_list' %}">Python Full Stack</a></li>
+            <li><a href="{% url 'academy:internship_list' %}">All Internships</a></li>
           </ul>
         </div>
 
@@ -196,8 +196,13 @@
 
       if (mobileBtn && mobileDrawer) {
         mobileBtn.addEventListener("click", () => {
-          mobileDrawer.classList.toggle("open");
+          const opened = mobileDrawer.classList.toggle("open");
+          mobileBtn.setAttribute("aria-expanded", String(opened));
         });
+        mobileDrawer.querySelectorAll("a").forEach(link => link.addEventListener("click", () => {
+          mobileDrawer.classList.remove("open");
+          mobileBtn.setAttribute("aria-expanded", "false");
+        }));
       }
 
       document.querySelectorAll(".magnetic").forEach((btn) => {
@@ -216,3 +221,4 @@
   {% block extra_js %}{% endblock %}
 </body>
 </html>
+
