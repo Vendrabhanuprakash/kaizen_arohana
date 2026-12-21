@@ -19,6 +19,7 @@ urlpatterns = [
     path("internships/<slug:slug>/checkout/", internship_payments.checkout, name="internship_checkout"),
     path("internships/<slug:slug>/confirm-payment/", internship_payments.confirm, name="internship_payment_confirm"),
     path("internships/<slug:slug>/workspace/", views.internship_workspace_view, name="internship_workspace"),
+    path("internships/<slug:slug>/starter-kit/", views.internship_starter_kit_view, name="internship_starter_kit"),
     path("internships/<slug:slug>/offer-letter/pdf/", credential_pdfs.offer_document, name="offer_document"),
     path("internships/<slug:slug>/offer-letter/", views.offer_letter_view, name="offer_letter"),
     # Credentials & Verification
