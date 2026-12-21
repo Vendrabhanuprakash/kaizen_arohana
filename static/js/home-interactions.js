@@ -3,18 +3,12 @@
   const home = document.querySelector("[data-motion-home]");
   if (!home) return;
   const media = window.matchMedia("(prefers-reduced-motion: reduce)");
-  const motionButton = document.getElementById("ka-motion-toggle");
   let paused = media.matches;
   function setPaused(value) {
     paused = Boolean(value);
     home.classList.toggle("ka-motion-paused", paused);
-    if (motionButton) {
-      motionButton.setAttribute("aria-pressed", String(paused));
-      motionButton.innerHTML = paused ? '<span class="ka-play-icon" aria-hidden="true"></span> Resume motion' : '<span class="ka-pause-icon" aria-hidden="true"></span> Pause motion';
-    }
     home.dispatchEvent(new CustomEvent("ka-motion-change", {detail:{paused}}));
   }
-  if (motionButton) {motionButton.hidden = false; motionButton.addEventListener("click", () => setPaused(!paused));}
   setPaused(paused);
   media.addEventListener?.("change", event => setPaused(event.matches));
 
