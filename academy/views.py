@@ -2,12 +2,13 @@ import base64
 from io import BytesIO
 import markdown
 import qrcode
+import zipfile
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.db.models import Q
 from django.shortcuts import get_object_or_404, redirect, render
 from django.db import transaction
-from django.http import Http404
+from django.http import Http404, HttpResponse
 from django.utils import timezone
 from django.conf import settings
 from django.urls import reverse
@@ -22,6 +23,7 @@ from .models import (
     InternshipTrack,
     InternshipDay,
     InternshipDayProgress,
+    InternshipTaskStatus,
     WeeklySubmission,
     Lesson,
     LessonProgress,
@@ -30,6 +32,18 @@ from .models import (
 import json
 from django.http import JsonResponse
 from django.views.decorators.http import require_POST
+from .internship_curriculum import TRACKS
+from .internship_guides import GUIDES
+from .internship_beginner_support import (
+    PROJECT_CHOICES,
+    READINESS_QUESTIONS,
+    RUBRIC,
+    knowledge_answers,
+    knowledge_check_for,
+    lesson_support,
+    readiness_score,
+    starter_files,
+)
 
 def _generate_qr_base64(url: str) -> str:
     """Generates a crisp base64 PNG QR code for Offer Letters & Certificates."""
@@ -419,6 +433,29 @@ def internship_completion(enrollment):
 
 
 @login_required
+def _week_key(track, milestone):
+    keys = TRACKS.get(track.duration_weeks, [])
+    index = milestone.week_number - 1
+    return keys[index] if 0 <= index < len(keys) else None
+
+
+@login_required
+def internship_starter_kit_view(request, slug):
+    track = get_object_or_404(InternshipTrack, slug=slug)
+    enrollment = get_object_or_404(InternshipEnrollment, student=request.user, track=track)
+    if not enrollment.project_choice or enrollment.project_choice not in PROJECT_CHOICES:
+        messages.warning(request, "Choose your internship project before downloading the starter kit.")
+        return redirect("academy:internship_workspace", slug=slug)
+    memory = BytesIO()
+    with zipfile.ZipFile(memory, "w", zipfile.ZIP_DEFLATED) as archive:
+        for filename, body in starter_files(enrollment.project_choice).items():
+            archive.writestr(filename, body)
+    response = HttpResponse(memory.getvalue(), content_type="application/zip")
+    response["Content-Disposition"] = f'attachment; filename="{slug}-{enrollment.project_choice.lower()}-starter.zip"'
+    return response
+
+
+@login_required
 def internship_workspace_view(request, slug):
     track = get_object_or_404(InternshipTrack, slug=slug)
     if track.is_test and not request.user.is_staff:
@@ -428,35 +465,107 @@ def internship_workspace_view(request, slug):
     days = [day for week in milestones for day in week.days.all()]
     completed_ids = set(enrollment.day_progress.values_list("day_id", flat=True))
     submissions = {item.milestone_id: item for item in enrollment.weekly_submissions.all()}
-    approved_ids = {day.id for day in days if day.is_submission and day.milestone_id in submissions and submissions[day.milestone_id].status == "APPROVED"}
+    approved_ids = {
+        day.id for day in days
+        if day.is_submission and day.milestone_id in submissions
+        and submissions[day.milestone_id].status == "APPROVED"
+    }
     done_ids = completed_ids | approved_ids
+    task_statuses = {
+        item.day_id: item
+        for item in enrollment.task_statuses.select_related("day")
+    }
     existing_submission = CapstoneSubmission.objects.filter(enrollment=enrollment).first()
     issued_certificate = Certificate.objects.filter(internship_enrollment=enrollment).first()
-    eligible = internship_completion(enrollment) if days else True  # Legacy tracks keep their original workflow.
+    eligible = internship_completion(enrollment) if days else True
     locked = enrollment.status in {"COMPLETED", "SUBMITTED"}
     selected = next((day for day in days if str(day.id) == request.GET.get("day")), None)
     if selected is None:
         selected = next((day for day in days if day.id not in done_ids), days[0] if days else None)
     weekly_form = None
     form = CapstoneSubmissionForm(instance=existing_submission)
+
     if request.method == "POST":
         if locked:
             messages.warning(request, "Your capstone is under review or completed.")
             return redirect("academy:internship_workspace", slug=slug)
         action = request.POST.get("action")
-        if action in {"complete_day", "submit_week"}:
+
+        if action == "readiness":
+            enrollment.readiness_score = readiness_score(request.POST)
+            enrollment.readiness_completed_at = timezone.now()
+            enrollment.save(update_fields=["readiness_score", "readiness_completed_at"])
+            if enrollment.readiness_score >= 4:
+                messages.success(request, "Readiness check completed. You are ready to begin.")
+            else:
+                messages.info(request, "Readiness check completed. Start with Week 0 and the recommended Python course.")
+            return redirect("academy:internship_workspace", slug=slug)
+
+        if action == "choose_project":
+            choice = request.POST.get("project_choice", "")
+            if choice not in PROJECT_CHOICES:
+                messages.warning(request, "Choose a valid project.")
+            elif enrollment.project_choice and completed_ids:
+                messages.warning(request, "Your project cannot be changed after daily work has been completed.")
+            else:
+                enrollment.project_choice = choice
+                if enrollment.readiness_completed_at:
+                    enrollment.orientation_completed_at = timezone.now()
+                enrollment.save(update_fields=["project_choice", "orientation_completed_at"])
+                messages.success(request, f"Project selected: {PROJECT_CHOICES[choice]['title']}.")
+            return redirect("academy:internship_workspace", slug=slug)
+
+        if action in {"stage", "knowledge_check", "complete_day", "submit_week"}:
             day_id = request.POST.get("day", "")
             if not day_id.isdigit():
                 raise Http404
             day = get_object_or_404(InternshipDay, pk=day_id, milestone__track=track)
             selected = day
-            previous = set(day.milestone.days.filter(is_submission=False, day_number__lt=day.day_number).values_list("pk", flat=True))
+            orientation_complete = bool(enrollment.readiness_completed_at and enrollment.project_choice)
+            if not orientation_complete and not day.is_submission:
+                messages.warning(request, "Complete the readiness check and choose a project in Week 0 first.")
+                return redirect(f"{reverse('academy:internship_workspace', args=[slug])}?day={day.id}")
+
+            status, _ = InternshipTaskStatus.objects.get_or_create(enrollment=enrollment, day=day)
+            task_statuses[day.id] = status
+
+            if action == "stage" and not day.is_submission:
+                stage = request.POST.get("stage", "")
+                if stage in dict(InternshipTaskStatus.STAGE_CHOICES):
+                    status.stage = stage
+                    status.save(update_fields=["stage", "updated_at"])
+                    messages.success(request, f"Task stage updated to {status.get_stage_display()}.")
+                return redirect(f"{reverse('academy:internship_workspace', args=[slug])}?day={day.id}")
+
+            week_key = _week_key(track, day.milestone)
+            if action == "knowledge_check" and not day.is_submission and week_key:
+                answers = knowledge_answers(week_key)
+                correct = sum(request.POST.get(key) == value for key, value in answers.items())
+                if correct == len(answers):
+                    status.knowledge_checked = True
+                    if status.stage == "LEARNING":
+                        status.stage = "BUILDING"
+                    status.save(update_fields=["knowledge_checked", "stage", "updated_at"])
+                    messages.success(request, "Knowledge check passed. Continue building and testing.")
+                else:
+                    messages.warning(request, f"You answered {correct}/{len(answers)} correctly. Review Learn and Follow, then retry.")
+                return redirect(f"{reverse('academy:internship_workspace', args=[slug])}?day={day.id}")
+
+            previous = set(
+                day.milestone.days.filter(is_submission=False, day_number__lt=day.day_number)
+                .values_list("pk", flat=True)
+            )
             if not previous <= completed_ids:
                 messages.warning(request, "Complete the earlier tasks in this week first.")
             elif action == "complete_day" and not day.is_submission:
-                InternshipDayProgress.objects.get_or_create(enrollment=enrollment, day=day)
-                messages.success(request, "Daily task completed.")
-                return redirect(f"{reverse('academy:internship_workspace', args=[slug])}?day={day.id}")
+                if not status.knowledge_checked:
+                    messages.warning(request, "Pass the knowledge check before completing this task.")
+                elif status.stage != "READY":
+                    messages.warning(request, "Move the task through Building and Testing, then select Ready to submit.")
+                else:
+                    InternshipDayProgress.objects.get_or_create(enrollment=enrollment, day=day)
+                    messages.success(request, "Daily task completed with learning evidence.")
+                    return redirect(f"{reverse('academy:internship_workspace', args=[slug])}?day={day.id}")
             elif action == "submit_week" and day.is_submission:
                 existing = submissions.get(day.milestone_id)
                 if existing and existing.status in {"APPROVED", "SUBMITTED"}:
@@ -469,8 +578,9 @@ def internship_workspace_view(request, slug):
                         item.milestone = day.milestone
                         item.status = "SUBMITTED"
                         item.save()
-                        messages.success(request, "Weekly project submitted for review.")
+                        messages.success(request, "Weekly project submitted for rubric-based review.")
                         return redirect(f"{reverse('academy:internship_workspace', args=[slug])}?day={day.id}")
+
         elif action == "capstone":
             if not eligible:
                 messages.warning(request, "Complete all days and get weekly submissions approved before submitting your capstone.")
@@ -485,20 +595,57 @@ def internship_workspace_view(request, slug):
                         enrollment.save(update_fields=["status"])
                     messages.success(request, "Capstone submitted for review.")
                     return redirect("academy:internship_workspace", slug=slug)
+
     selected_submission = submissions.get(selected.milestone_id) if selected else None
     if selected and selected.is_submission and weekly_form is None:
         weekly_form = WeeklySubmissionForm(instance=selected_submission)
-    weeks = [{"milestone": week, "days": list(week.days.all()),
-              "completed": sum(day.id in done_ids for day in week.days.all()),
-              "count": len(week.days.all())} for week in milestones]
+
+    current_status = task_statuses.get(selected.id) if selected else None
+    week_key = _week_key(track, selected.milestone) if selected else None
+    support = None
+    knowledge_check = []
+    if selected and not selected.is_submission and week_key in GUIDES:
+        assignment = selected.instructions.split("\n\n", 1)[0].replace("TODAY'S OUTCOME\n", "")
+        support = lesson_support(
+            week_key, selected.day_number, assignment, GUIDES[week_key]["methods"]
+        )
+        knowledge_check = knowledge_check_for(week_key)
+
+    weeks = [{
+        "milestone": week,
+        "days": list(week.days.all()),
+        "completed": sum(day.id in done_ids for day in week.days.all()),
+        "count": len(week.days.all()),
+    } for week in milestones]
+    orientation_complete = bool(enrollment.readiness_completed_at and enrollment.project_choice)
+
     return render(request, "academy/internship_workspace.html", {
-        "track": track, "enrollment": enrollment, "milestones": milestones,
-        "weeks": weeks, "selected_day": selected, "done_ids": done_ids,
-        "weekly_form": weekly_form, "selected_submission": selected_submission,
-        "form": form, "existing_submission": existing_submission,
-        "issued_certificate": issued_certificate, "eligible": eligible, "locked": locked,
-        "completed_count": len(done_ids), "total_count": len(days),
+        "track": track,
+        "enrollment": enrollment,
+        "milestones": milestones,
+        "weeks": weeks,
+        "selected_day": selected,
+        "done_ids": done_ids,
+        "weekly_form": weekly_form,
+        "selected_submission": selected_submission,
+        "form": form,
+        "existing_submission": existing_submission,
+        "issued_certificate": issued_certificate,
+        "eligible": eligible,
+        "locked": locked,
+        "completed_count": len(done_ids),
+        "total_count": len(days),
         "progress": round(100 * len(done_ids) / len(days)) if days else 0,
+        "readiness_questions": READINESS_QUESTIONS,
+        "project_choices": PROJECT_CHOICES,
+        "orientation_complete": orientation_complete,
+        "selected_project": PROJECT_CHOICES.get(enrollment.project_choice),
+        "current_task_status": current_status,
+        "task_statuses": task_statuses,
+        "stage_choices": InternshipTaskStatus.STAGE_CHOICES,
+        "lesson_support": support,
+        "knowledge_check": knowledge_check,
+        "rubric": RUBRIC,
     })
 
 
