@@ -13,7 +13,7 @@ from django.utils import timezone
 from django.conf import settings
 from django.urls import reverse
 from accounts.models import StudentProfile
-from .forms import CapstoneSubmissionForm, WeeklySubmissionForm
+from .forms import CapstoneSubmissionForm, MentorQuestionForm, WeeklySubmissionForm
 from .models import (
     CapstoneSubmission,
     Certificate,
@@ -24,6 +24,7 @@ from .models import (
     InternshipDay,
     InternshipDayProgress,
     InternshipTaskStatus,
+    MentorQuestion,
     WeeklySubmission,
     Lesson,
     LessonProgress,
@@ -483,12 +484,23 @@ def internship_workspace_view(request, slug):
         selected = next((day for day in days if day.id not in done_ids), days[0] if days else None)
     weekly_form = None
     form = CapstoneSubmissionForm(instance=existing_submission)
+    mentor_form = MentorQuestionForm()
 
     if request.method == "POST":
-        if locked:
+        action = request.POST.get("action")
+        if locked and action != "mentor_question":
             messages.warning(request, "Your capstone is under review or completed.")
             return redirect("academy:internship_workspace", slug=slug)
-        action = request.POST.get("action")
+
+        if action == "mentor_question":
+            mentor_form = MentorQuestionForm(request.POST)
+            if mentor_form.is_valid():
+                item = mentor_form.save(commit=False)
+                item.enrollment = enrollment
+                item.day = selected
+                item.save()
+                messages.success(request, "Your question was sent to the mentor review queue.")
+                return redirect(f"{reverse('academy:internship_workspace', args=[slug])}?day={selected.id}" if selected else reverse("academy:internship_workspace", args=[slug]))
 
         if action == "readiness":
             enrollment.readiness_score = readiness_score(request.POST)
@@ -645,6 +657,8 @@ def internship_workspace_view(request, slug):
         "lesson_support": support,
         "knowledge_check": knowledge_check,
         "rubric": RUBRIC,
+        "mentor_form": mentor_form,
+        "mentor_questions": enrollment.mentor_questions.select_related("day")[:5],
     })
 
 
