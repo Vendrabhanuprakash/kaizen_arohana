@@ -25,15 +25,11 @@
         <p class="ka-note">No prior coding experience? Start with the basics.</p>
       </div>
       <div class="ka-stage" id="ka-stage">
-        <div class="ka-scene-fallback" aria-hidden="true"></div>
-        <div class="ka-fallback-orbit" aria-hidden="true"><i></i><i></i><i></i></div>
-        <canvas id="ka-scene" aria-hidden="true"></canvas>
+        <div class="ka-artwork-depth" aria-hidden="true"><div class="ka-hero-artwork"></div></div>
+        <div class="ka-artwork-orbit" aria-hidden="true"><i></i><i></i><i></i></div>
         <div class="ka-orbit-label ka-orbit-one" aria-hidden="true"><span class="ka-dot"></span> Learn the foundations</div>
         <div class="ka-orbit-label ka-orbit-two" aria-hidden="true"><span class="ka-dot"></span> Create your project</div>
         <div class="ka-orbit-label ka-orbit-three" aria-hidden="true"><span class="ka-dot"></span> Showcase your work</div>
-        <div class="ka-stage-controls">
-          <span id="ka-scene-help" hidden>Drag to explore the 3D scene</span>
-        </div>
       </div>
     </div>
     <div class="ka-wrap ka-hero-foot">
@@ -232,5 +228,4 @@
 {% endblock %}
 {% block extra_js %}
 <script src="{% static 'js/home-interactions.js' %}" defer></script>
-<script type="module" src="{% static 'js/home-scene.js' %}"></script>
 {% endblock %}

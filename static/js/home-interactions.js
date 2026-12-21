@@ -12,6 +12,33 @@
   setPaused(paused);
   media.addEventListener?.("change", event => setPaused(event.matches));
 
+  // Use the same premium illustrated hero on every device. Keep subtle depth
+  // and floating animation; never replace it with the old procedural WebGL scene.
+  const heroStage = document.getElementById("ka-stage");
+  if (heroStage) {
+    const properties = ["--hero-rx","--hero-ry","--hero-x","--hero-y"];
+    const resetHero = () => properties.forEach(name => heroStage.style.removeProperty(name));
+    if (matchMedia("(hover: hover) and (pointer: fine)").matches) {
+      heroStage.addEventListener("pointermove", event => {
+        if (paused) { resetHero(); return; }
+        const rect = heroStage.getBoundingClientRect();
+        const x = Math.max(-.5,Math.min(.5,(event.clientX-rect.left)/rect.width-.5));
+        const y = Math.max(-.5,Math.min(.5,(event.clientY-rect.top)/rect.height-.5));
+        heroStage.style.setProperty("--hero-rx", (-y*5).toFixed(2)+"deg");
+        heroStage.style.setProperty("--hero-ry", (x*7).toFixed(2)+"deg");
+        heroStage.style.setProperty("--hero-x", (x*10).toFixed(2)+"px");
+        heroStage.style.setProperty("--hero-y", (y*8).toFixed(2)+"px");
+      });
+      heroStage.addEventListener("pointerleave", resetHero);
+      home.addEventListener("ka-motion-change", resetHero);
+    }
+    if ("IntersectionObserver" in window) {
+      new IntersectionObserver(entries => {
+        heroStage.classList.toggle("ka-artwork-offscreen", !entries[0].isIntersecting);
+      },{rootMargin:"120px"}).observe(heroStage);
+    }
+  }
+
   // Reveal only elements below the fold; never hide content in browsers without IntersectionObserver.
   const revealItems = [...home.querySelectorAll(".ka-reveal")];
   if ("IntersectionObserver" in window && !media.matches) {
