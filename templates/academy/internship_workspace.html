@@ -31,6 +31,7 @@
   .lesson-nav{display:flex;justify-content:space-between;gap:.75rem;align-items:center}
   .lesson-nav a{min-width:0}
   .current-lesson{border-left:4px solid var(--gold-500)}
+  .mobile-current-day{display:none}
   #lesson,#mentor-support,#week-zero{scroll-margin-top:110px}
   .project-locked{border:1px solid #a8d5b8;background:#f1fbf5;border-radius:12px;padding:1rem}
   .roadmap-shell>summary{list-style:none;cursor:pointer}
@@ -44,6 +45,10 @@
     #lesson{scroll-margin-top:82px}
     .lesson-nav .btn{font-size:.78rem;padding:.45rem .6rem}
     .guide-panel{padding:1rem;font-size:.92rem}
+    .mobile-current-day{display:flex;position:sticky;top:72px;z-index:20;align-items:center;justify-content:space-between;gap:.75rem;background:var(--navy-900);color:#fff;border-radius:12px;padding:.75rem .9rem;margin-bottom:1rem;box-shadow:0 8px 22px rgba(8,28,44,.18)}
+    .mobile-current-day small{display:block;color:rgba(255,255,255,.72)}
+    .mobile-current-day a{flex:0 0 auto}
+    .orientation-panel.orientation-complete .orientation-details{display:none}
   }
 </style>
 {% endblock %}
@@ -70,7 +75,14 @@
     <a href="#roadmap">Roadmap</a><a href="#lesson">Current day</a><a href="#mentor-support">Mentor help</a><a href="#rubric">Rubric</a><a href="#capstone">Capstone</a>
   </nav>
 
-  <section class="oasis-card orientation-panel mb-4" id="week-zero">
+  {% if selected_day %}
+  <div class="mobile-current-day" aria-live="polite">
+    <div><small>Currently open</small><strong>Week {{ selected_day.milestone.week_number }} · Day {{ selected_day.day_number }}</strong></div>
+    <a class="btn btn-gold btn-sm" href="#lesson">View lesson</a>
+  </div>
+  {% endif %}
+
+  <section class="oasis-card orientation-panel mb-4{% if orientation_complete %} orientation-complete{% endif %}" id="week-zero">
     <div class="d-flex flex-wrap justify-content-between align-items-start gap-3">
       <div>
         <span class="pill-tag">Week 0 · Preparation</span>
@@ -80,6 +92,10 @@
       {% if orientation_complete %}<span class="badge bg-success">✓ Orientation complete</span>{% else %}<span class="badge bg-warning text-dark">Required before daily completion</span>{% endif %}
     </div>
 
+    {% if orientation_complete %}
+    <button class="btn btn-outline-oasis btn-sm mt-3" type="button" id="show-orientation">View Week 0 details</button>
+    {% endif %}
+    <div class="orientation-details">
     <div class="row g-3 mt-2">
       <div class="col-lg-6">
         <div class="learning-step">
@@ -142,6 +158,7 @@
         <p class="small mb-0"><b>Windows activation:</b> <code>.venv\Scripts\activate</code> · <b>macOS/Linux:</b> <code>source .venv/bin/activate</code></p>
       </div>
     </details>
+    </div>
   </section>
 
   <div class="row g-4">
@@ -277,4 +294,41 @@
     </main>
   </div>
 </div>
+<script>
+  document.addEventListener("DOMContentLoaded", function () {
+    const roadmap = document.getElementById("roadmap");
+    const lesson = document.getElementById("lesson");
+    const selectedDay = new URLSearchParams(window.location.search).has("day");
+    const mobile = window.matchMedia("(max-width: 991px)").matches;
+
+    document.querySelectorAll(".intern-day").forEach(function (link) {
+      link.addEventListener("click", function () {
+        sessionStorage.setItem("openInternshipLesson", "1");
+      });
+    });
+
+    if (mobile && selectedDay && lesson) {
+      if (roadmap) roadmap.removeAttribute("open");
+      const requestedLesson = sessionStorage.getItem("openInternshipLesson") === "1";
+      sessionStorage.removeItem("openInternshipLesson");
+      if (requestedLesson || window.location.hash === "#lesson") {
+        requestAnimationFrame(function () {
+          lesson.scrollIntoView({ block: "start" });
+          lesson.setAttribute("tabindex", "-1");
+          lesson.focus({ preventScroll: true });
+        });
+      }
+    }
+
+    const showOrientation = document.getElementById("show-orientation");
+    if (showOrientation) {
+      showOrientation.addEventListener("click", function () {
+        const panel = document.getElementById("week-zero");
+        panel.classList.toggle("orientation-complete");
+        const hidden = panel.classList.contains("orientation-complete");
+        showOrientation.textContent = hidden ? "View Week 0 details" : "Hide Week 0 details";
+      });
+    }
+  });
+</script>
 {% endblock %}
