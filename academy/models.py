@@ -308,6 +308,33 @@ class InternshipTaskStatus(models.Model):
         return f"{self.enrollment.intern_id} — {self.day} — {self.get_stage_display()}"
 
 
+class MentorQuestion(models.Model):
+    STATUS_CHOICES = [
+        ("OPEN", "Awaiting mentor response"),
+        ("ANSWERED", "Answered"),
+    ]
+
+    enrollment = models.ForeignKey(InternshipEnrollment, on_delete=models.CASCADE, related_name="mentor_questions")
+    day = models.ForeignKey(InternshipDay, null=True, blank=True, on_delete=models.SET_NULL)
+    question = models.TextField(max_length=1500)
+    response = models.TextField(blank=True, max_length=3000)
+    status = models.CharField(max_length=10, choices=STATUS_CHOICES, default="OPEN")
+    created_at = models.DateTimeField(auto_now_add=True)
+    answered_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        ordering = ["-created_at"]
+
+    def save(self, *args, **kwargs):
+        if self.response.strip() and self.status != "ANSWERED":
+            self.status = "ANSWERED"
+            self.answered_at = timezone.now()
+        super().save(*args, **kwargs)
+
+    def __str__(self):
+        return f"{self.enrollment.intern_id} — {self.get_status_display()}"
+
+
 class WeeklySubmission(models.Model):
     STATUS_CHOICES = [
         ("SUBMITTED", "Submitted for review"),
