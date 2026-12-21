@@ -365,3 +365,90 @@ class InternshipAdmissionCheckoutTests(TestCase):
         self.assertFalse(InternshipEnrollment.objects.filter(student=self.student, track=self.track).exists())
         self.assertRedirects(self.client.post(self.checkout, {"action": "create"}), self.workspace)
         self.assertEqual(InternshipPayment.objects.get(student=self.student, track=self.track, status="REDEEMED").amount_paise, 0)
+
+
+@override_settings(
+    SECURE_SSL_REDIRECT=False,
+    ALLOWED_HOSTS=["testserver"],
+    STORAGES={
+        "default": {"BACKEND": "django.core.files.storage.FileSystemStorage"},
+        "staticfiles": {"BACKEND": "django.contrib.staticfiles.storage.StaticFilesStorage"},
+    },
+)
+class BeginnerInternshipSupportTests(TestCase):
+    @classmethod
+    def setUpTestData(cls):
+        call_command("seed_academy", verbosity=0)
+        User = get_user_model()
+        cls.student = User.objects.create_user(username="beginner", password="testpass")
+        profile = StudentProfile.objects.create(
+            user=cls.student,
+            full_name="Beginner Student",
+            college_name="Test College",
+            roll_number="B001",
+            branch="CSE",
+        )
+        cls.track = InternshipTrack.objects.get(slug="python-full-stack-8w")
+        cls.enrollment = InternshipEnrollment.objects.create(student=cls.student, track=cls.track)
+
+    def setUp(self):
+        self.client.force_login(self.student)
+        self.workspace = reverse("academy:internship_workspace", args=[self.track.slug])
+
+    def complete_orientation(self):
+        response = self.client.post(self.workspace, {
+            "action": "readiness",
+            "r1": "a", "r2": "a", "r3": "a", "r4": "a", "r5": "a",
+        })
+        self.assertRedirects(response, self.workspace)
+        response = self.client.post(self.workspace, {
+            "action": "choose_project",
+            "project_choice": "OPPORTUNITY",
+        })
+        self.assertRedirects(response, self.workspace)
+
+    def test_readiness_project_choice_and_starter_download(self):
+        self.complete_orientation()
+        self.enrollment.refresh_from_db()
+        self.assertEqual(self.enrollment.readiness_score, 5)
+        self.assertEqual(self.enrollment.project_choice, "OPPORTUNITY")
+        self.assertIsNotNone(self.enrollment.orientation_completed_at)
+        response = self.client.get(
+            reverse("academy:internship_starter_kit", args=[self.track.slug])
+        )
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response["Content-Type"], "application/zip")
+        self.assertIn("starter.zip", response["Content-Disposition"])
+
+    def test_knowledge_and_ready_stage_gate_daily_completion(self):
+        from .internship_beginner_support import knowledge_answers
+        from .models import InternshipTaskStatus
+
+        self.complete_orientation()
+        day = InternshipDay.objects.filter(
+            milestone__track=self.track, milestone__week_number=1, day_number=1
+        ).get()
+        day_url = f"{self.workspace}?day={day.id}"
+        response = self.client.post(self.workspace, {
+            "action": "complete_day", "day": day.id,
+        })
+        self.assertRedirects(response, day_url)
+        self.assertFalse(
+            InternshipDayProgress.objects.filter(enrollment=self.enrollment, day=day).exists()
+        )
+
+        payload = {"action": "knowledge_check", "day": day.id}
+        payload.update(knowledge_answers("setup"))
+        self.assertRedirects(self.client.post(self.workspace, payload), day_url)
+        status = InternshipTaskStatus.objects.get(enrollment=self.enrollment, day=day)
+        self.assertTrue(status.knowledge_checked)
+
+        self.assertRedirects(self.client.post(self.workspace, {
+            "action": "stage", "day": day.id, "stage": "READY",
+        }), day_url)
+        self.assertRedirects(self.client.post(self.workspace, {
+            "action": "complete_day", "day": day.id,
+        }), day_url)
+        self.assertTrue(
+            InternshipDayProgress.objects.filter(enrollment=self.enrollment, day=day).exists()
+        )
