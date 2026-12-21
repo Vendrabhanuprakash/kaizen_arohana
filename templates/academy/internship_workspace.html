@@ -9,6 +9,8 @@
   .intern-week[open] summary::before { transform:rotate(90deg); }
   .intern-day { display:flex; gap:.65rem; align-items:center; color:var(--navy-900); padding:.7rem .6rem; text-decoration:none; border-radius:.5rem; margin:.2rem 0; }
   .intern-day:hover,.intern-day.active { background:var(--ivory-200,#f2ede1); }
+  .guide-panel { white-space:pre-wrap; line-height:1.75; background:linear-gradient(180deg,#fff 0%,#fbfaf7 100%); border:1px solid var(--ivory-300); border-left:4px solid var(--gold-500); border-radius:14px; padding:1.35rem; color:var(--ink-900); }
+  .lesson-format-label { display:inline-flex; align-items:center; gap:.4rem; color:var(--gold-600); font-size:.75rem; font-weight:800; letter-spacing:.06em; text-transform:uppercase; }
   .intern-day.active { border-left:3px solid var(--gold-600); }
   .intern-day .tick { color:#178045; font-size:1.05rem; font-weight:700; }
   .intern-day .pending { color:#818b91; font-size:1.05rem; }
@@ -54,9 +56,10 @@
       {% if selected_day %}
       <div class="oasis-card mb-4">
         <span class="pill-tag">Week {{ selected_day.milestone.week_number }} · Day {{ selected_day.day_number }}</span>
-        <h3 class="fw-bold mt-3">{{ selected_day.title }}</h3>
+        <div class="lesson-format-label mt-3">Guided practical lesson</div>
+        <h3 class="fw-bold mt-2">{{ selected_day.title }}</h3>
         <p class="text-secondary">{{ selected_day.milestone.objectives_markdown }}</p>
-        <div class="p-3 rounded border mb-3" style="white-space:pre-line">{{ selected_day.instructions }}</div>
+        <div class="guide-panel mb-3">{{ selected_day.instructions }}</div>
         {% if selected_day.is_submission %}
           {% if selected_submission %}
           <p class="small fw-bold">Review status: {{ selected_submission.get_status_display }}</p>
