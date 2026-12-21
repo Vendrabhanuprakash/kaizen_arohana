@@ -14,6 +14,7 @@ from .models import (
     CapstoneSubmission,
     Certificate,
     InternshipDay,
+    InternshipTaskStatus,
     WeeklySubmission,
     RedeemCode,
     CertificatePayment,
@@ -131,8 +132,8 @@ class CapstoneSubmissionAdmin(admin.ModelAdmin):
 
 @admin.register(InternshipEnrollment)
 class InternshipEnrollmentAdmin(admin.ModelAdmin):
-    list_display = ("intern_id", "student", "track", "start_date", "end_date", "status")
-    list_filter = ("status", "track__duration_weeks")
+    list_display = ("intern_id", "student", "track", "project_choice", "readiness_score", "start_date", "end_date", "status")
+    list_filter = ("status", "project_choice", "track__duration_weeks")
     search_fields = ("intern_id", "student__username", "student__profile__full_name")
 
 
@@ -152,6 +153,15 @@ class WeeklyMilestoneAdmin(admin.ModelAdmin):
     list_display = ("track", "week_number", "title")
     list_filter = ("track",)
     inlines = [InternshipDayInline]
+
+
+
+@admin.register(InternshipTaskStatus)
+class InternshipTaskStatusAdmin(admin.ModelAdmin):
+    list_display = ("enrollment", "day", "stage", "knowledge_checked", "updated_at")
+    list_filter = ("stage", "knowledge_checked", "enrollment__track")
+    search_fields = ("enrollment__intern_id", "enrollment__student__username", "day__title")
+    readonly_fields = ("updated_at",)
 
 
 @admin.action(description="Approve selected weekly submissions")
