@@ -590,7 +590,7 @@ footer.classic-footer a:hover {
   text-decoration: none;
   font-weight: 600;
 }
-@media (max-width: 991px) {
+@media (max-width: 1150px) {
   .site-nav-links, .site-nav-actions { display: none; }
   .site-mobile-btn { display: inline-block; }
   .site-mobile-drawer.open { display: flex; }
@@ -1399,3 +1399,4 @@ code {
     transition-duration: .01ms !important;
   }
 }
+

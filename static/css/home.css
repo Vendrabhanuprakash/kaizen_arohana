@@ -61,16 +61,16 @@
 .ka-program-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; }
 .ka-program { border: 1px solid #d8dcde; border-radius: 12px; overflow: hidden; display: flex; flex-direction: column; min-width: 0; background: #fff; transition: border-color .2s, box-shadow .2s; }
 .ka-program:hover { border-color: #adbac3; box-shadow: 0 12px 32px #142b3f0a; }
-.ka-program-art { min-height: 210px; height: 215px; position: relative; overflow: hidden; padding: 20px 25px 0; }
+.ka-program-art { min-height: 236px; height: 236px; position: relative; overflow: hidden; padding: 20px 25px 0; }
 .ka-python-art { background: #172e46; color: #e7edf4; }
 .ka-ai-art { background: #e5ece9; color: #183d37; }
 .ka-art-heading { display: flex; align-items: center; font-size: .85rem; gap: 10px; font-weight: 700; }
 .ka-art-icon { font-weight: 800; display: grid; place-items: center; font-size: 1.1rem; width: 31px; height: 31px; border: 1px solid currentColor; border-radius: 7px; }
-.ka-code-window { background: #0e2033; border: 1px solid #5d708b66; border-radius: 9px 9px 0 0; width: 86%; max-width: 390px; margin: 18px auto 0; transform: rotate(-2deg); overflow: hidden; box-shadow: 0 7px 30px #0003; }
+.ka-code-window { background: #0e2033; border: 1px solid #5d708b66; border-radius: 9px; width: 86%; max-width: 390px; margin: 18px auto 0; transform: rotate(-2deg); overflow: hidden; box-shadow: 0 7px 30px #0003; }
 .ka-code-top { display: flex; justify-content: space-between; gap: 12px; padding: 9px 13px; background: #20364e; font: 10px/1.2 "JetBrains Mono",monospace; color: #c4d4e6; }
 .ka-code-window pre { margin: 0; padding: 12px 14px 18px; font: clamp(10px,1.1vw,12px)/1.65 "JetBrains Mono",monospace; color: #e1e9f2; overflow: hidden; }
 .ka-code-key { color: #e6b86d; }.ka-code-name { color: #7ed7df; }.ka-code-str { color: #92d1ad; }
-.ka-ai-demo { background: #fff; border: 1px solid #d0ddd5; border-radius: 10px 10px 0 0; width: 83%; max-width: 390px; padding: 13px; margin: 17px auto 0; transform: rotate(2deg); box-shadow: 0 8px 26px #21463a19; }
+.ka-ai-demo { background: #fff; border: 1px solid #d0ddd5; border-radius: 10px; width: 83%; max-width: 390px; padding: 13px; margin: 17px auto 0; transform: rotate(2deg); box-shadow: 0 8px 26px #21463a19; }
 .ka-ai-query,.ka-ai-answer { padding: 8px 10px; background: #f1f4f1; border-radius: 5px; margin-bottom: 7px; }
 .ka-ai-query span,.ka-ai-answer span { display: block; font-size: 9px; color: #44695c; font-weight: 800; text-transform: uppercase; letter-spacing: .04em; }
 .ka-ai-query p { font-size: 11px; color: #223b32; font-weight: 650; }
@@ -144,7 +144,7 @@
   .ka-facts-grid { grid-template-columns: repeat(2,1fr); padding: 14px 0; }.ka-facts-grid > div { padding: 11px 10px; }.ka-facts-grid > div:nth-child(odd) { padding-left: 0; border-left: 0; }.ka-facts-grid > div:nth-child(n+3) { border-top: 1px solid #ffffff26; }.ka-facts-grid strong { font-size: .8rem; }.ka-facts-grid span { font-size: .7rem; }
   .ka-section-head { align-items: flex-start; flex-direction: column; gap: 12px; margin-bottom: 24px; }
   .ka-section-head h2 + p,.ka-learning-copy p:not(.ka-kicker) { font-size: .93rem; }
-  .ka-section { padding: 44px 0; }.ka-program-grid { grid-template-columns: 1fr; gap: 18px; }.ka-program-art { height: 188px; min-height: 0; padding: 15px 18px 0; }.ka-code-window,.ka-ai-demo { margin-top: 12px; }.ka-program-body { padding: 20px 18px; }.ka-program h3 { font-size: 1.3rem; }
+  .ka-section { padding: 44px 0; }.ka-program-grid { grid-template-columns: 1fr; gap: 18px; }.ka-program-art { height: 218px; min-height: 0; padding: 15px 18px 0; }.ka-code-window,.ka-ai-demo { margin-top: 12px; }.ka-program-body { padding: 20px 18px; }.ka-program h3 { font-size: 1.3rem; }
   .ka-course { grid-template-columns: 48px minmax(0,1fr); padding: 17px; gap: 13px; align-items: start; }.ka-course-mark { width: 48px; font-size: 1rem; }.ka-course .ka-btn { grid-column: 1 / -1; }.ka-course-text .ka-program-meta { font-size: .7rem; }
   .ka-steps { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 22px 14px; }.ka-steps > li { padding: 16px 0 0; }
   .ka-verify-form { padding: 18px; }.ka-final-inner { flex-direction: column; align-items: stretch; }.ka-final-inner .ka-btn { align-self: start; }
