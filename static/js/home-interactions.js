@@ -42,16 +42,21 @@
   function applyFilter(kind = currentKind, resetSearch = false) {
     currentKind = ["all","courses","internships"].includes(kind) ? kind : "all";
     if (resetSearch && search) search.value = "";
-    const query = (search?.value || "").trim().toLocaleLowerCase();
+    const terms = (search?.value || "").trim().toLocaleLowerCase().split(/\s+/).filter(Boolean);
     let matches = 0;
     for (const card of cards) {
       const visible = (currentKind === "all" || card.dataset.programKind === currentKind) &&
-        (!query || card.textContent.toLocaleLowerCase().includes(query));
+        terms.every(term => card.textContent.toLocaleLowerCase().includes(term));
       card.hidden = !visible;
       if (visible) {matches++;card.classList.add("ka-in-view");}
     }
     buttons.forEach(button => button.setAttribute("aria-pressed", String(button.dataset.kind === currentKind)));
     if (noResults) noResults.hidden = matches > 0;
+    const results = document.getElementById("ka-results");
+    if (results) {
+      results.hidden = false;
+      results.textContent = "Showing " + matches + " of " + cards.length + " featured programs";
+    }
   }
   if (filter && cards.length) {
     filter.hidden = false;
@@ -65,5 +70,86 @@
     };
     window.addEventListener("hashchange", syncHash);
     syncHash();
+  }
+
+  // A bounded local exercise. No eval(), no backend execution, no data collection.
+  const score = document.getElementById("ka-score");
+  const scoreValue = document.getElementById("ka-score-value");
+  const codeScore = document.getElementById("ka-code-score");
+  const run = document.getElementById("ka-run-example");
+  const result = document.getElementById("ka-code-result");
+  const state = document.getElementById("ka-output-state");
+  if (score && scoreValue && codeScore && run && result && state) {
+    document.getElementById("ka-lab-input").hidden = false;
+    run.hidden = false;
+    let executed = Number(score.value);
+    const status = (label, pending) => {
+      state.replaceChildren(document.createElement("i"), document.createTextNode(label));
+      state.classList.toggle("ka-awaiting", pending);
+    };
+    const changed = () => {
+      const value = Number(score.value);
+      scoreValue.textContent = String(value);
+      codeScore.textContent = String(value);
+      status(value === executed ? "Example result" : "Ready to run", value !== executed);
+      if (value !== executed) result.textContent = "Run the example to see the new result.";
+      else renderOutput(executed);
+    };
+    function renderOutput(value) {
+      const prompt = document.createElement("span");
+      prompt.className = "ka-prompt-symbol";
+      prompt.setAttribute("aria-hidden","true");
+      prompt.textContent = "›";
+      result.replaceChildren(prompt, document.createTextNode(value >= 50 ? " Passed!" : " Try again."));
+    }
+    score.addEventListener("input", changed);
+    run.addEventListener("click", () => {
+      executed = Number(score.value);
+      renderOutput(executed);
+      status("Completed", false);
+      const panel = result.closest(".ka-output-panel");
+      panel.classList.remove("ka-output-flash");
+      if (!paused) { void panel.offsetWidth; panel.classList.add("ka-output-flash"); }
+      if (matchMedia("(max-width: 640px)").matches && panel.getBoundingClientRect().bottom > innerHeight - 10) {
+        panel.scrollIntoView({block:"end", behavior:paused ? "instant" : "smooth"});
+      }
+    });
+  }
+
+  // Let students explore each phase without leaving the homepage.
+  const journeyNav = home.querySelector(".ka-journey-nav");
+  const journeyButtons = [...home.querySelectorAll("[data-journey]")];
+  const journeyPanels = [...home.querySelectorAll("[data-journey-panel]")];
+  if (journeyNav && journeyButtons.length && journeyPanels.length) {
+    journeyNav.hidden = false;
+    function chooseStage(name, animated) {
+      journeyButtons.forEach(b => b.setAttribute("aria-pressed", String(b.dataset.journey === name)));
+      journeyPanels.forEach(panel => {
+        panel.hidden = panel.dataset.journeyPanel !== name;
+        panel.classList.remove("ka-stage-enter");
+        if (!panel.hidden && animated && !paused) {
+          void panel.offsetWidth;
+          panel.classList.add("ka-stage-enter");
+        }
+      });
+    }
+    journeyButtons.forEach(b => b.addEventListener("click", () => chooseStage(b.dataset.journey, true)));
+    chooseStage(journeyButtons[0].dataset.journey, false);
+  }
+  // Subtle pointer depth on desktop only; touch devices retain a stable layout.
+  if (matchMedia("(hover: hover) and (pointer: fine)").matches) {
+    cards.forEach(card => {
+      const art = card.querySelector(".ka-art");
+      if (!art) return;
+      const clear = () => { art.style.removeProperty("--card-x");art.style.removeProperty("--card-y"); };
+      art.addEventListener("pointermove", e => {
+        if (paused) { clear();return; }
+        const rect = art.getBoundingClientRect();
+        art.style.setProperty("--card-x", ((.5-(e.clientY-rect.top)/rect.height)*14).toFixed(2)+"deg");
+        art.style.setProperty("--card-y", (((e.clientX-rect.left)/rect.width-.5)*16).toFixed(2)+"deg");
+      });
+      art.addEventListener("pointerleave", clear);
+      home.addEventListener("ka-motion-change", clear);
+    });
   }
 })();
