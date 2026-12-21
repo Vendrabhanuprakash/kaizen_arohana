@@ -2,19 +2,31 @@
 {% block title %}{{ track.title }} Workspace | {{ SITE_BRAND_NAME }}{% endblock %}
 {% block extra_head %}
 <style>
-  .intern-sidebar { max-height: 70vh; overflow-y: auto; }
-  .intern-week { border-bottom: 1px solid var(--border-forest); padding: .85rem 0; }
-  .intern-week summary { display:flex; gap:.7rem; align-items:center; cursor:pointer; font-weight:650; list-style:none; }
-  .intern-week summary::before { content:"›"; font-size:1.25rem; color:var(--gold-600); }
-  .intern-week[open] summary::before { transform:rotate(90deg); }
-  .intern-day { display:flex; gap:.65rem; align-items:center; color:var(--navy-900); padding:.7rem .6rem; text-decoration:none; border-radius:.5rem; margin:.2rem 0; }
-  .intern-day:hover,.intern-day.active { background:var(--ivory-200,#f2ede1); }
-  .guide-panel { white-space:pre-wrap; line-height:1.75; background:linear-gradient(180deg,#fff 0%,#fbfaf7 100%); border:1px solid var(--ivory-300); border-left:4px solid var(--gold-500); border-radius:14px; padding:1.35rem; color:var(--ink-900); }
-  .lesson-format-label { display:inline-flex; align-items:center; gap:.4rem; color:var(--gold-600); font-size:.75rem; font-weight:800; letter-spacing:.06em; text-transform:uppercase; }
-  .intern-day.active { border-left:3px solid var(--gold-600); }
-  .intern-day .tick { color:#178045; font-size:1.05rem; font-weight:700; }
-  .intern-day .pending { color:#818b91; font-size:1.05rem; }
-  @media(max-width:991px){ .intern-sidebar { max-height:45vh; } }
+  .intern-sidebar{max-height:76vh;overflow-y:auto;position:sticky;top:105px}
+  .intern-week{border-bottom:1px solid var(--border-forest);padding:.85rem 0}
+  .intern-week summary{display:flex;gap:.7rem;align-items:center;cursor:pointer;font-weight:700;list-style:none}
+  .intern-week summary::before{content:"›";font-size:1.25rem;color:var(--gold-600)}
+  .intern-week[open] summary::before{transform:rotate(90deg)}
+  .intern-day{display:flex;gap:.65rem;align-items:center;color:var(--navy-900);padding:.7rem .6rem;text-decoration:none;border-radius:.55rem;margin:.2rem 0}
+  .intern-day:hover,.intern-day.active{background:var(--ivory-200,#f2ede1)}
+  .intern-day.active{border-left:3px solid var(--gold-600)}
+  .intern-day .tick{color:#178045;font-size:1.05rem;font-weight:800}
+  .intern-day .pending{color:#818b91;font-size:1.05rem}
+  .guide-panel{white-space:pre-wrap;line-height:1.75;background:linear-gradient(180deg,#fff 0%,#fbfaf7 100%);border:1px solid var(--ivory-300);border-left:4px solid var(--gold-500);border-radius:14px;padding:1.35rem;color:var(--ink-900)}
+  .lesson-label{display:inline-flex;color:var(--gold-600);font-size:.75rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase}
+  .learning-step{border:1px solid var(--ivory-300);border-radius:14px;padding:1rem;height:100%;background:#fff}
+  .learning-step strong{display:block;color:var(--navy-900);margin-bottom:.35rem}
+  .orientation-panel{border:1px solid rgba(197,155,39,.4);background:linear-gradient(135deg,#fffdf7,#fff)}
+  .project-option{border:1px solid var(--ivory-300);border-radius:12px;padding:.9rem;height:100%;cursor:pointer}
+  .project-option:has(input:checked){border-color:var(--gold-500);background:var(--gold-100)}
+  .support-details{border:1px solid var(--ivory-300);border-radius:12px;background:#fff;margin-bottom:.75rem}
+  .support-details summary{cursor:pointer;font-weight:750;padding:.9rem 1rem;color:var(--navy-900)}
+  .support-details>div{padding:0 1rem 1rem}
+  .stage-track{display:grid;grid-template-columns:repeat(4,1fr);gap:.45rem;margin:.75rem 0}
+  .stage-node{text-align:center;padding:.55rem .35rem;border:1px solid var(--ivory-300);border-radius:9px;font-size:.76rem;background:#fff}
+  .stage-node.current{background:var(--gold-100);border-color:var(--gold-500);font-weight:800}
+  .rubric-table td,.rubric-table th{padding:.7rem;vertical-align:top}
+  @media(max-width:991px){.intern-sidebar{max-height:45vh;position:static}.stage-track{grid-template-columns:repeat(2,1fr)}}
 </style>
 {% endblock %}
 {% block content %}
@@ -24,7 +36,7 @@
       {% if track.is_test %}<span class="badge text-bg-warning">Staff-only test</span>{% endif %}
       <span class="mono small text-secondary">{{ enrollment.intern_id }} · {{ enrollment.get_status_display }}</span>
       <h2 class="fw-bold mb-1">{{ track.title }} ({{ track.duration_weeks }} Weeks)</h2>
-      <p class="text-secondary small">{{ enrollment.start_date|date:"d M Y" }} – {{ enrollment.end_date|date:"d M Y" }}</p>
+      <p class="text-secondary small">{{ enrollment.start_date|date:"d M Y" }} – {{ enrollment.end_date|date:"d M Y" }}{% if selected_project %} · {{ selected_project.title }}{% endif %}</p>
       {% if total_count %}
       <div class="d-flex justify-content-between small mb-1"><span>Internship progress</span><strong>{{ completed_count }}/{{ total_count }} tasks · {{ progress }}%</strong></div>
       <div class="progress" role="progressbar" aria-label="Internship progress" aria-valuenow="{{ progress }}" aria-valuemin="0" aria-valuemax="100"><div class="progress-bar bg-success" style="width:{{ progress }}%"></div></div>
@@ -35,6 +47,75 @@
       {% if issued_certificate %}<a href="{% url 'academy:certificate_detail' issued_certificate.certificate_id %}" class="btn btn-malachite btn-sm">View Certificate</a>{% endif %}
     </div>
   </div>
+
+  <section class="oasis-card orientation-panel mb-4" id="week-zero">
+    <div class="d-flex flex-wrap justify-content-between align-items-start gap-3">
+      <div>
+        <span class="pill-tag">Week 0 · Preparation</span>
+        <h3 class="fw-bold mt-3 mb-1">Start without confusion</h3>
+        <p class="text-secondary mb-0">Complete the readiness check, select a project and download a clean starter kit. Week 0 does not reduce your internship duration.</p>
+      </div>
+      {% if orientation_complete %}<span class="badge bg-success">✓ Orientation complete</span>{% else %}<span class="badge bg-warning text-dark">Required before daily completion</span>{% endif %}
+    </div>
+
+    <div class="row g-3 mt-2">
+      <div class="col-lg-6">
+        <div class="learning-step">
+          <strong>1. Readiness check</strong>
+          {% if enrollment.readiness_completed_at %}
+            <p class="mb-2">Score: <b>{{ enrollment.readiness_score }}/5</b></p>
+            {% if enrollment.readiness_score < 4 %}<div class="alert alert-info small">Begin with the recommended Python course and follow every Week 0 setup step before Week 1.</div>{% endif %}
+          {% else %}
+            <form method="post">{% csrf_token %}<input type="hidden" name="action" value="readiness">
+              {% for question in readiness_questions %}
+                <fieldset class="mb-3"><legend class="fs-6 fw-bold">{{ forloop.counter }}. {{ question.question }}</legend>
+                {% for value, label in question.options %}
+                  <label class="d-block small mb-1"><input type="radio" name="{{ question.id }}" value="{{ value }}" required> {{ label }}</label>
+                {% endfor %}</fieldset>
+              {% endfor %}
+              <button class="btn btn-navy" type="submit">Check my readiness</button>
+            </form>
+          {% endif %}
+        </div>
+      </div>
+      <div class="col-lg-6">
+        <div class="learning-step">
+          <strong>2. Choose your project</strong>
+          <form method="post">{% csrf_token %}<input type="hidden" name="action" value="choose_project">
+            <div class="row g-2">
+            {% for key, project in project_choices.items %}
+              <div class="col-md-6"><label class="project-option d-block">
+                <input type="radio" name="project_choice" value="{{ key }}" {% if enrollment.project_choice == key %}checked{% endif %} required>
+                <b class="d-block mt-1">{{ project.title }}</b><span class="small text-secondary">{{ project.summary }}</span>
+              </label></div>
+            {% endfor %}
+            </div>
+            <button class="btn btn-navy mt-3" type="submit">{% if enrollment.project_choice %}Keep selected project{% else %}Select project{% endif %}</button>
+          </form>
+          {% if selected_project %}
+            <hr><p class="small mb-2"><b>Your project:</b> {{ selected_project.title }}</p>
+            <a class="btn btn-gold btn-sm" href="{% url 'academy:internship_starter_kit' track.slug %}">Download starter kit</a>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+
+    <details class="support-details mt-3">
+      <summary>Week 0 setup guide</summary>
+      <div>
+        <ol class="mb-2">
+          <li>Install Python, VS Code and Git. Verify each from the VS Code terminal.</li>
+          <li>Create a GitHub account, enable email verification and create an empty repository.</li>
+          <li>Download the starter kit, extract it and open that folder in VS Code.</li>
+          <li>Create <code>.venv</code>, activate it, install requirements and run <code>starter.py</code>.</li>
+          <li>Initialize Git, add the repository remote, commit and push the starter files.</li>
+          <li>Open GitHub in a private window and confirm your repository is accessible to the reviewer.</li>
+        </ol>
+        <p class="small mb-0"><b>Windows activation:</b> <code>.venv\Scripts\activate</code> · <b>macOS/Linux:</b> <code>source .venv/bin/activate</code></p>
+      </div>
+    </details>
+  </section>
+
   <div class="row g-4">
     <aside class="col-lg-4">
       <div class="oasis-card intern-sidebar">
@@ -44,7 +125,7 @@
           <summary><div class="flex-grow-1">Week {{ week.milestone.week_number }}<div class="small text-secondary fw-normal">{{ week.milestone.title }}</div></div><span class="small {% if week.count and week.completed == week.count %}text-success{% else %}text-secondary{% endif %}">{{ week.completed }}/{{ week.count }}</span></summary>
           {% for day in week.days %}
           <a class="intern-day {% if day.id == selected_day.id %}active{% endif %}" href="?day={{ day.id }}" {% if day.id == selected_day.id %}aria-current="page"{% endif %}>
-            {% if day.id in done_ids %}<span class="tick" aria-label="Completed">✓</span>{% else %}<span class="pending" aria-label="Pending">○</span>{% endif %}
+            {% if day.id in done_ids %}<span class="tick">✓</span>{% else %}<span class="pending">○</span>{% endif %}
             <span>Day {{ day.day_number }} · {{ day.title }}</span>
           </a>
           {% empty %}<p class="small text-secondary mt-2">{{ week.milestone.deliverable_summary }}</p>{% endfor %}
@@ -52,54 +133,103 @@
         {% empty %}<p class="text-secondary">No weekly roadmap configured.</p>{% endfor %}
       </div>
     </aside>
+
     <main class="col-lg-8">
       {% if selected_day %}
-      <div class="oasis-card mb-4">
+      <article class="oasis-card mb-4">
         <span class="pill-tag">Week {{ selected_day.milestone.week_number }} · Day {{ selected_day.day_number }}</span>
-        <div class="lesson-format-label mt-3">Guided practical lesson</div>
+        <div class="lesson-label mt-3">{% if selected_day.is_submission %}Weekly review{% else %}Guided practical lesson{% endif %}</div>
         <h3 class="fw-bold mt-2">{{ selected_day.title }}</h3>
         <p class="text-secondary">{{ selected_day.milestone.objectives_markdown }}</p>
+
+        {% if not selected_day.is_submission and not orientation_complete %}
+          <div class="alert alert-warning">Complete Week 0 above before marking internship tasks complete.</div>
+        {% endif %}
+
+        {% if not selected_day.is_submission and lesson_support %}
+        <div class="row g-2 mb-3">
+          <div class="col-md-6"><div class="learning-step"><strong>1 · Learn</strong><span class="small">{{ selected_day.milestone.objectives_markdown }}</span></div></div>
+          <div class="col-md-6"><div class="learning-step"><strong>2 · Follow</strong><span class="small">{{ lesson_support.worked_example }}</span></div></div>
+          <div class="col-md-6"><div class="learning-step"><strong>3 · Practice</strong><span class="small">{{ lesson_support.practice }}</span></div></div>
+          <div class="col-md-6"><div class="learning-step"><strong>4 · Build and verify</strong><span class="small">Follow the detailed guide, test normal/invalid cases and keep evidence.</span></div></div>
+        </div>
+        {% endif %}
+
         <div class="guide-panel mb-3">{{ selected_day.instructions }}</div>
-        {% if selected_day.is_submission %}
-          {% if selected_submission %}
-          <p class="small fw-bold">Review status: {{ selected_submission.get_status_display }}</p>
-          {% if selected_submission.reviewer_notes %}<div class="alert alert-info">{{ selected_submission.reviewer_notes }}</div>{% endif %}
-          {% endif %}
-          {% if selected_submission.status == 'SUBMITTED' or selected_submission.status == 'APPROVED' %}
-            <a class="btn btn-outline-oasis" href="{{ selected_submission.github_repo_url }}" target="_blank" rel="noopener noreferrer">View Submitted Repository</a>
-          {% elif not locked %}
-            <form method="post">
-              {% csrf_token %}<input type="hidden" name="action" value="submit_week"><input type="hidden" name="day" value="{{ selected_day.id }}">
-              {{ weekly_form.as_p }}
-              <button class="btn btn-malachite" type="submit">Submit weekly project</button>
+
+        {% if not selected_day.is_submission and lesson_support %}
+          <details class="support-details"><summary>Hints — open one only when stuck</summary><div>
+          {% for hint in lesson_support.hints %}<details class="mb-2"><summary>Hint {{ forloop.counter }}</summary><p class="small mt-2 mb-0">{{ hint }}</p></details>{% endfor %}
+          </div></details>
+          <details class="support-details"><summary>Common errors and fixes</summary><div>
+          {% for problem, fix in lesson_support.errors %}<p class="small"><b>{{ problem }}</b><br>{{ fix }}</p>{% endfor %}
+          </div></details>
+
+          <div class="oasis-card mb-3" style="box-shadow:none">
+            <h5 class="fw-bold">Knowledge check</h5>
+            {% if current_task_status.knowledge_checked %}
+              <p class="text-success fw-bold mb-0">✓ Passed</p>
+            {% else %}
+              <p class="small text-secondary">Pass all three questions. Wrong answers can be retried after reviewing Learn and Follow.</p>
+              <form method="post">{% csrf_token %}<input type="hidden" name="action" value="knowledge_check"><input type="hidden" name="day" value="{{ selected_day.id }}">
+              {% for question in knowledge_check %}
+                <fieldset class="mb-3"><legend class="fs-6 fw-bold">{{ forloop.counter }}. {{ question.question }}</legend>
+                {% for option in question.options %}<label class="d-block small mb-1"><input type="radio" name="{{ question.id }}" value="{{ option.value }}" required> {{ option.text }}</label>{% endfor %}
+                </fieldset>
+              {% endfor %}
+              <button class="btn btn-outline-oasis" type="submit">Check answers</button></form>
+            {% endif %}
+          </div>
+
+          <div class="oasis-card mb-3" style="box-shadow:none">
+            <h5 class="fw-bold">Task stage</h5>
+            <div class="stage-track">
+              {% for value, label in stage_choices %}<div class="stage-node {% if current_task_status.stage == value %}current{% endif %}">{{ label }}</div>{% endfor %}
+            </div>
+            {% if selected_day.id not in done_ids and not locked %}
+            <form method="post" class="d-flex gap-2 flex-wrap">{% csrf_token %}<input type="hidden" name="action" value="stage"><input type="hidden" name="day" value="{{ selected_day.id }}">
+              <select class="form-select" name="stage" required>
+                {% for value, label in stage_choices %}<option value="{{ value }}" {% if current_task_status.stage == value %}selected{% endif %}>{{ label }}</option>{% endfor %}
+              </select>
+              <button class="btn btn-outline-oasis" type="submit">Update stage</button>
             </form>
+            {% endif %}
+          </div>
+        {% endif %}
+
+        {% if selected_day.is_submission %}
+          {% if selected_submission %}<p class="small fw-bold">Review status: {{ selected_submission.get_status_display }}</p>{% if selected_submission.reviewer_notes %}<div class="alert alert-info">{{ selected_submission.reviewer_notes }}</div>{% endif %}{% endif %}
+          {% if selected_submission.status == 'SUBMITTED' or selected_submission.status == 'APPROVED' %}
+            <a class="btn btn-outline-oasis" href="{{ selected_submission.github_repo_url }}" target="_blank" rel="noopener noreferrer">View submitted repository</a>
+          {% elif not locked %}
+            <form method="post">{% csrf_token %}<input type="hidden" name="action" value="submit_week"><input type="hidden" name="day" value="{{ selected_day.id }}">{{ weekly_form.as_p }}<button class="btn btn-malachite" type="submit">Submit for rubric review</button></form>
           {% endif %}
         {% elif selected_day.id in done_ids %}
           <span class="text-success fw-bold">✓ Completed</span>
         {% elif not locked %}
-          <form method="post">{% csrf_token %}<input type="hidden" name="action" value="complete_day"><input type="hidden" name="day" value="{{ selected_day.id }}"><button type="submit" class="btn btn-malachite">Mark task complete</button></form>
+          {% if current_task_status.knowledge_checked and current_task_status.stage == 'READY' %}
+          <form method="post">{% csrf_token %}<input type="hidden" name="action" value="complete_day"><input type="hidden" name="day" value="{{ selected_day.id }}"><button type="submit" class="btn btn-malachite">Complete task with evidence</button></form>
+          {% else %}<p class="small text-secondary mb-0">Pass the knowledge check and move the stage to “Ready to submit” to complete this task.</p>{% endif %}
         {% endif %}
-      </div>
-      {% else %}
-      <div class="oasis-card mb-4">
-        <h4 class="fw-bold">Weekly roadmap</h4>
-        {% for week in milestones %}<h5>Week {{ week.week_number }} — {{ week.title }}</h5><p>{{ week.objectives_markdown }}</p><p>{{ week.deliverable_summary }}</p>{% endfor %}
-      </div>
+      </article>
       {% endif %}
-      <div class="oasis-card">
+
+      <section class="oasis-card mb-4">
+        <h4 class="fw-bold">Reviewer rubric</h4>
+        <p class="small text-secondary">Passing score: 70/100. A serious security, copied-code or ownership issue must be fixed even when the numeric score is 70 or above.</p>
+        <div class="table-responsive"><table class="table rubric-table"><thead><tr><th>Area</th><th>Marks</th><th>What the reviewer checks</th></tr></thead><tbody>
+        {% for area, marks, description in rubric %}<tr><td><b>{{ area }}</b></td><td>{{ marks }}</td><td>{{ description }}</td></tr>{% endfor %}
+        </tbody></table></div>
+      </section>
+
+      <section class="oasis-card">
         <h4 class="fw-bold">Final capstone project</h4>
         {% if existing_submission.reviewer_notes %}<div class="alert alert-warning">{{ existing_submission.reviewer_notes }}</div>{% endif %}
-        {% if enrollment.status == 'COMPLETED' %}
-          <p class="text-success fw-bold">✓ Internship completed and approved.</p>
-        {% elif enrollment.status == 'SUBMITTED' %}
-          <p class="text-secondary">Your final project is awaiting review.</p>
-        {% elif eligible %}
-          <p class="text-secondary">Submit your final GitHub repository, deployed project, video walkthrough and summary.</p>
-          <form method="post">{% csrf_token %}<input type="hidden" name="action" value="capstone">{{ form.as_p }}<button class="btn btn-malachite" type="submit">Submit final capstone</button></form>
-        {% else %}
-          <p class="text-secondary mb-0">Complete each daily task and get each weekly submission approved to unlock the final capstone.</p>
-        {% endif %}
-      </div>
+        {% if enrollment.status == 'COMPLETED' %}<p class="text-success fw-bold">✓ Internship completed and approved.</p>
+        {% elif enrollment.status == 'SUBMITTED' %}<p class="text-secondary">Your final project is awaiting review.</p>
+        {% elif eligible %}<p class="text-secondary">Submit your final GitHub repository, deployed project, video walkthrough and summary.</p><form method="post">{% csrf_token %}<input type="hidden" name="action" value="capstone">{{ form.as_p }}<button class="btn btn-malachite" type="submit">Submit final capstone</button></form>
+        {% else %}<p class="text-secondary mb-0">Complete each daily task and get each weekly submission approved to unlock the final capstone.</p>{% endif %}
+      </section>
     </main>
   </div>
 </div>
