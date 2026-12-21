@@ -432,7 +432,6 @@ def internship_completion(enrollment):
     return bool(study_ids and required_weeks and study_ids <= completed and required_weeks <= approved)
 
 
-@login_required
 def _week_key(track, milestone):
     keys = TRACKS.get(track.duration_weeks, [])
     index = milestone.week_number - 1
