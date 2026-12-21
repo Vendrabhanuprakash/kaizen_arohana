@@ -34,9 +34,11 @@ import json
 from django.http import JsonResponse
 from django.views.decorators.http import require_POST
 from .internship_curriculum import TRACKS
+from .genai_internship_curriculum import GENAI_TRACKS
 from .internship_guides import GUIDES
 from .internship_beginner_support import (
     PROJECT_CHOICES,
+    project_choices_for,
     READINESS_QUESTIONS,
     RUBRIC,
     knowledge_answers,
@@ -368,28 +370,47 @@ def run_code_view(request):
 # INTERNSHIPS (EduSkills-Style Weekly Roadmap)
 # ==========================================
 
-PYTHON_FULL_STACK_SLUGS = ("python-full-stack-8w", "python-full-stack-12w", "python-full-stack-16w")
+PUBLIC_PROGRAMS = {
+    "python-full-stack": ("python-full-stack-8w", "python-full-stack-12w", "python-full-stack-16w"),
+    "generative-ai": ("generative-ai-8w", "generative-ai-12w", "generative-ai-16w"),
+}
 
 
 def internship_list_view(request):
-    public_options = InternshipTrack.objects.filter(is_active=True, is_test=False, slug__in=PYTHON_FULL_STACK_SLUGS).order_by("duration_weeks")
-    summary = public_options.first()
+    public_tracks = InternshipTrack.objects.filter(
+        is_active=True, is_test=False, slug__in=sum(PUBLIC_PROGRAMS.values(), ())
+    ).order_by("title", "duration_weeks")
+    programs = []
+    for program_slug, slugs in PUBLIC_PROGRAMS.items():
+        options = list(public_tracks.filter(slug__in=slugs))
+        if options:
+            programs.append({
+                "slug": program_slug,
+                "summary": options[0],
+                "durations": [item.duration_weeks for item in options],
+                "is_genai": program_slug == "generative-ai",
+            })
     test_tracks = visible_tracks(request.user).filter(is_test=True) if request.user.is_staff else InternshipTrack.objects.none()
     enrolled_ids = set(InternshipEnrollment.objects.filter(student=request.user).values_list("track_id", flat=True)) if request.user.is_authenticated else set()
     return render(request, "academy/internship_list.html", {
-        "program": summary,
-        "available_durations": list(public_options.values_list("duration_weeks", flat=True)),
+        "programs": programs,
         "test_tracks": test_tracks,
         "user_enrolled_ids": enrolled_ids,
     })
 
 
 @login_required
-def internship_apply_view(request):
-    tracks = InternshipTrack.objects.filter(is_active=True, is_test=False, slug__in=PYTHON_FULL_STACK_SLUGS).order_by("duration_weeks")
+def internship_apply_view(request, program):
+    slugs = PUBLIC_PROGRAMS.get(program)
+    if not slugs:
+        raise Http404
+    tracks = InternshipTrack.objects.filter(is_active=True, is_test=False, slug__in=slugs).order_by("duration_weeks")
     enrolled_ids = set(InternshipEnrollment.objects.filter(student=request.user, track__in=tracks).values_list("track_id", flat=True))
     return render(request, "academy/internship_apply.html", {
-        "tracks": tracks, "user_enrolled_ids": enrolled_ids,
+        "tracks": tracks,
+        "program": tracks.first(),
+        "is_genai": program == "generative-ai",
+        "user_enrolled_ids": enrolled_ids,
     })
 
 
@@ -434,7 +455,8 @@ def internship_completion(enrollment):
 
 
 def _week_key(track, milestone):
-    keys = TRACKS.get(track.duration_weeks, [])
+    track_map = GENAI_TRACKS if track.slug.startswith("generative-ai-") else TRACKS
+    keys = track_map.get(track.duration_weeks, [])
     index = milestone.week_number - 1
     return keys[index] if 0 <= index < len(keys) else None
 
@@ -443,12 +465,13 @@ def _week_key(track, milestone):
 def internship_starter_kit_view(request, slug):
     track = get_object_or_404(InternshipTrack, slug=slug)
     enrollment = get_object_or_404(InternshipEnrollment, student=request.user, track=track)
-    if not enrollment.project_choice or enrollment.project_choice not in PROJECT_CHOICES:
+    choices = project_choices_for(track)
+    if not enrollment.project_choice or enrollment.project_choice not in choices:
         messages.warning(request, "Choose your internship project before downloading the starter kit.")
         return redirect("academy:internship_workspace", slug=slug)
     memory = BytesIO()
     with zipfile.ZipFile(memory, "w", zipfile.ZIP_DEFLATED) as archive:
-        for filename, body in starter_files(enrollment.project_choice).items():
+        for filename, body in starter_files(enrollment.project_choice, choices).items():
             archive.writestr(filename, body)
     response = HttpResponse(memory.getvalue(), content_type="application/zip")
     response["Content-Disposition"] = f'attachment; filename="{slug}-{enrollment.project_choice.lower()}-starter.zip"'
@@ -461,6 +484,7 @@ def internship_workspace_view(request, slug):
     if track.is_test and not request.user.is_staff:
         raise Http404
     enrollment = get_object_or_404(InternshipEnrollment, student=request.user, track=track)
+    project_choices = project_choices_for(track)
     milestones = list(track.milestones.prefetch_related("days"))
     days = [day for week in milestones for day in week.days.all()]
     completed_ids = set(enrollment.day_progress.values_list("day_id", flat=True))
@@ -514,7 +538,7 @@ def internship_workspace_view(request, slug):
 
         if action == "choose_project":
             choice = request.POST.get("project_choice", "")
-            if choice not in PROJECT_CHOICES:
+            if choice not in project_choices:
                 messages.warning(request, "Choose a valid project.")
             elif enrollment.project_choice:
                 if choice == enrollment.project_choice:
@@ -526,7 +550,7 @@ def internship_workspace_view(request, slug):
                 if enrollment.readiness_completed_at:
                     enrollment.orientation_completed_at = timezone.now()
                 enrollment.save(update_fields=["project_choice", "orientation_completed_at"])
-                messages.success(request, f"Project selected: {PROJECT_CHOICES[choice]['title']}.")
+                messages.success(request, f"Project selected: {project_choices[choice]['title']}.")
             return redirect("academy:internship_workspace", slug=slug)
 
         if action in {"stage", "knowledge_check", "complete_day", "submit_week"}:
@@ -616,11 +640,12 @@ def internship_workspace_view(request, slug):
     week_key = _week_key(track, selected.milestone) if selected else None
     support = None
     knowledge_check = []
-    if selected and not selected.is_submission and week_key in GUIDES:
+    if selected and not selected.is_submission and week_key:
         assignment = selected.instructions.split("\n\n", 1)[0].replace("TODAY'S OUTCOME\n", "")
-        support = lesson_support(
-            week_key, selected.day_number, assignment, GUIDES[week_key]["methods"]
-        )
+        methods = GUIDES.get(week_key, {}).get("methods") or [
+            "Build the smallest working version|Handle invalid input and provider failure|Test, document and commit the verified result"
+        ] * 6
+        support = lesson_support(week_key, selected.day_number, assignment, methods)
         knowledge_check = knowledge_check_for(week_key)
 
     weeks = [{
@@ -654,9 +679,9 @@ def internship_workspace_view(request, slug):
         "total_count": len(days),
         "progress": round(100 * len(done_ids) / len(days)) if days else 0,
         "readiness_questions": READINESS_QUESTIONS,
-        "project_choices": PROJECT_CHOICES,
+        "project_choices": project_choices,
         "orientation_complete": orientation_complete,
-        "selected_project": PROJECT_CHOICES.get(enrollment.project_choice),
+        "selected_project": project_choices.get(enrollment.project_choice),
         "current_task_status": current_status,
         "task_statuses": task_statuses,
         "stage_choices": InternshipTaskStatus.STAGE_CHOICES,

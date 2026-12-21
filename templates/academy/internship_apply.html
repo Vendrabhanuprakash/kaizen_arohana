@@ -1,16 +1,23 @@
 {% extends "base.html" %}
-{% block title %}Apply — Python Full Stack | {{ SITE_BRAND_NAME }}{% endblock %}
+{% block title %}Apply — {{ program.title }} | {{ SITE_BRAND_NAME }}{% endblock %}
 {% block content %}
 <div class="container py-5">
   <a href="{% url 'academy:internship_list' %}" class="btn btn-outline-oasis btn-sm mb-4">Back to internships</a>
-  <h1 class="fw-bold">Python Full Stack</h1>
+  <h1 class="fw-bold">{{ program.title }}</h1>
   <p class="text-secondary mb-4">Select your preferred duration to apply. You'll be registered for the exact track you choose.</p>
   <div class="row g-4">
     {% for track in tracks %}
       <div class="col-lg-4 col-md-6">
         <div class="oasis-card h-100 d-flex flex-column">
           <h2 class="fw-bold">{{ track.duration_weeks }} Weeks</h2>
-          <p class="text-secondary">{% if track.duration_weeks == 8 %}Core full-stack project{% elif track.duration_weeks == 12 %}Deeper features and automated testing{% else %}Advanced reporting, accessibility and operations{% endif %}</p>
+          <p class="text-secondary">
+            {% if is_genai %}
+              {% if track.duration_weeks == 8 %}Foundation: prompting, model APIs, chatbot, document Q&A and deployment{% elif track.duration_weeks == 12 %}Job-ready: RAG, vector search, authentication, evaluation and capstone{% else %}Advanced: agents, multimodal AI, monitoring, security and advanced capstone{% endif %}
+            {% else %}
+              {% if track.duration_weeks == 8 %}Core full-stack project{% elif track.duration_weeks == 12 %}Deeper features and automated testing{% else %}Advanced reporting, accessibility and operations{% endif %}
+            {% endif %}
+          </p>
+          {% if track.duration_weeks == 12 %}<span class="badge bg-success align-self-start mb-2">Recommended</span>{% endif %}
           <div class="small mb-3"><strong>{{ track.milestones.count }}</strong> weekly project milestones · daily tasks and weekly submissions</div>
           <p class="small"><strong>₹{{ track.enrollment_price_inr }}</strong> one-time fee · certificate included</p>
           <div class="mt-auto">

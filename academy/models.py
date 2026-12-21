@@ -180,6 +180,10 @@ class InternshipEnrollment(models.Model):
             ("EXPENSE", "Expense Tracker"),
             ("LIBRARY", "Library Management"),
             ("PLACEMENT", "Placement Preparation Tracker"),
+            ("AI_CHATBOT", "Student Support Chatbot"),
+            ("RESUME_AI", "AI Resume Analyser"),
+            ("DOC_QA", "Document Question Answering"),
+            ("STUDY_AI", "AI Study Assistant"),
         ],
     )
     readiness_score = models.PositiveSmallIntegerField(null=True, blank=True)

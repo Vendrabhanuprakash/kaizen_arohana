@@ -6,10 +6,37 @@ from django.db import transaction
 from academy.models import Course, CourseSection, Lesson, QuizQuestion, InternshipTrack, WeeklyMilestone, InternshipDay, RedeemCode
 from academy.internship_curriculum import TRACKS, WEEKS
 from academy.internship_guides import build_guided_instructions
+from academy.genai_internship_curriculum import GENAI_TRACKS, GENAI_WEEKS
 
 PYTHON_SLUG = "complete-python-programming-course"
 TEST_COURSE = "test-course"
 TEST_TRACK = "test-internship-1w"
+
+
+def build_genai_guided_instructions(title, assignment):
+    return f"""TODAY'S OUTCOME
+{assignment}
+
+BEFORE YOU START
+Review the current week's goal and open the same project repository selected in Week 0. Keep model API keys in environment variables and use only non-sensitive test data.
+
+HOW TO COMPLETE IT
+1. Build the smallest working version of {title.lower()} using clear functions and validated inputs.
+2. Handle the normal case, an invalid or empty case, and an API/provider failure without exposing secrets.
+3. Run the feature, inspect the result, fix the cause of errors, and add focused tests with external model calls mocked where appropriate.
+
+VERIFY YOUR WORK
+- Confirm the result is useful and supported by the supplied input or retrieved evidence.
+- Check that secrets, uploaded private files and generated local data are not committed.
+- Review git diff, run tests and make one descriptive commit.
+
+EVIDENCE TO KEEP
+- Changed source files committed to GitHub.
+- Terminal output or screenshot showing the feature and one handled failure.
+- A README note explaining what you built, how to run it, what you tested and its limitations.
+
+COMPLETION CHECK
+You can explain the request flow, reproduce the result from a clean start and show why the application does not blindly trust AI output."""
 
 def create_course(data, *, test=False):
     course, _ = Course.objects.update_or_create(slug=data["slug"], defaults={
@@ -98,6 +125,58 @@ REVIEW CHECKLIST
                     "title": "Submit weekly project", "instructions": submission_guide,
                     "is_submission": True,
                 })
+        for duration, week_keys in GENAI_TRACKS.items():
+            slug = f"generative-ai-{duration}w"
+            keep.append(slug)
+            track, _ = InternshipTrack.objects.update_or_create(slug=slug, defaults={
+                "title": "Generative AI Application Development",
+                "duration_weeks": duration,
+                "domain": "Artificial Intelligence",
+                "overview": "Build and deploy a responsible Generative AI product using Python, model APIs, prompt engineering, document question answering, RAG, evaluation and secure deployment. Extend one selected project every week.",
+                "recommended_course": python,
+                "is_active": True,
+                "is_test": False,
+                "certificate_price_inr": {8: 50, 12: 100, 16: 150}[duration],
+                "enrollment_price_inr": {8: 50, 12: 100, 16: 150}[duration],
+            })
+            for number, key in enumerate(week_keys, 1):
+                title, goal, tasks, evidence = GENAI_WEEKS[key]
+                week, _ = WeeklyMilestone.objects.update_or_create(track=track, week_number=number, defaults={
+                    "title": title,
+                    "objectives_markdown": goal,
+                    "deliverable_summary": evidence[:255],
+                })
+                for day, (name, instructions) in enumerate(tasks, 1):
+                    InternshipDay.objects.update_or_create(
+                        milestone=week,
+                        day_number=day,
+                        defaults={
+                            "title": name,
+                            "instructions": build_genai_guided_instructions(name, instructions),
+                            "is_submission": False,
+                        },
+                    )
+                InternshipDay.objects.update_or_create(milestone=week, day_number=7, defaults={
+                    "title": "Submit weekly AI project",
+                    "instructions": f"""WEEKLY SUBMISSION GOAL
+Submit proof that this week's AI feature works, handles failure safely and is your own work.
+
+REQUIRED DELIVERABLE
+{evidence}
+
+HOW TO SUBMIT
+1. Run the application and relevant tests using non-sensitive sample data.
+2. Remove API keys, uploads, local databases, virtual environments and generated private data.
+3. Commit intended changes, push to GitHub and update the README with setup, tests, limitations and responsible-use notes.
+4. Confirm the reviewer can access the repository, then submit its URL and a concise verification summary.
+
+REVIEW CHECKLIST
+- The required feature works and has clear failure/no-answer behaviour.
+- AI output is validated rather than trusted or executed directly.
+- The repository contains no secrets or personal documents.
+- The work is reproducible and explained by the student.""",
+                    "is_submission": True,
+                })
         track, _ = InternshipTrack.objects.get_or_create(slug=TEST_TRACK, defaults={
             "title": "Test Internship", "domain": "Staff testing", "duration_weeks": 1,
             "overview": "Three small tasks for testing the daily workspace and weekly review.", "is_active": True, "is_test": True, "enrollment_price_inr": 50,
@@ -120,4 +199,4 @@ REVIEW CHECKLIST
         keep.append(TEST_TRACK)
         if initial_rollout:
             InternshipTrack.objects.exclude(slug__in=keep).update(is_active=False)
-        self.stdout.write(self.style.SUCCESS("Synced Python Course, staff test course, 8/12/16-week project tracks and staff test internship. Legacy records kept."))
+        self.stdout.write(self.style.SUCCESS("Synced Python Course, Python Full Stack and Generative AI 8/12/16-week tracks, plus staff test content. Legacy records kept."))

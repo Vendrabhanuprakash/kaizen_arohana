@@ -2,7 +2,7 @@
 {% block title %}Internship checkout | {{ SITE_BRAND_NAME }}{% endblock %}
 {% block content %}
 <div class="container py-5" style="max-width:1020px">
-  <a href="{% url 'academy:internship_apply' %}" class="btn btn-outline-oasis btn-sm mb-4">Back to internships</a>
+  <a href="{% url 'academy:internship_list' %}" class="btn btn-outline-oasis btn-sm mb-4">Back to internships</a>
   <h1 class="fw-bold mb-4">Internship checkout</h1>
   {% if track.is_test %}<div class="alert alert-warning">Staff test internship — no real payment.</div>{% endif %}
   <div class="row g-4 align-items-start">

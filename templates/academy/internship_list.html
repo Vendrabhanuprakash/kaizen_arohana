@@ -6,24 +6,30 @@
   <h1 class="fw-bold mb-2">Internships</h1>
   <p class="text-secondary mb-4">Choose an internship to explore its available durations and apply.</p>
   <div class="row g-4">
-    {% if program %}
-    <div class="col-lg-7">
+    {% for item in programs %}
+    <div class="col-lg-6">
       <div class="oasis-card h-100 d-flex flex-column">
-        <span class="pill-tag mb-3 align-self-start">{{ program.domain }}</span>
-        <h2 class="fw-bold">{{ program.title }}</h2>
-        <p class="text-secondary">{{ program.overview }}</p>
+        <span class="pill-tag mb-3 align-self-start">{{ item.summary.domain }}</span>
+        <h2 class="fw-bold">{{ item.summary.title }}</h2>
+        <p class="text-secondary">{{ item.summary.overview }}</p>
         <div class="d-flex flex-wrap gap-2 mb-3">
-          {% for duration in available_durations %}<span class="badge border text-secondary">{{ duration }} weeks available</span>{% endfor %}
+          {% for duration in item.durations %}<span class="badge border text-secondary">{{ duration }} weeks available</span>{% endfor %}
         </div>
         <ul class="text-secondary small">
+          {% if item.is_genai %}
+          <li>Build one responsible AI application through practical daily tasks.</li>
+          <li>Learn model APIs, prompting, RAG, evaluation and secure deployment.</li>
+          {% else %}
           <li>Build one working full-stack project through daily practical tasks.</li>
+          <li>Learn Python, frontend, Django, databases, testing and deployment.</li>
+          {% endif %}
           <li>Submit GitHub evidence each week and receive mentor review.</li>
           <li>One-time duration-based fee includes the offer letter and completion certificate.</li>
         </ul>
-        <a href="{% url 'academy:internship_apply' %}" class="btn btn-malachite w-100 mt-auto">Apply for Python Full Stack</a>
+        <a href="{% url 'academy:internship_apply' item.slug %}" class="btn btn-malachite w-100 mt-auto">Explore {{ item.summary.title }}</a>
       </div>
     </div>
-    {% endif %}
+    {% endfor %}
     {% for track in test_tracks %}
       <div class="col-lg-5">
         <div class="oasis-card">
@@ -38,7 +44,7 @@
         </div>
       </div>
     {% endfor %}
-    {% if not program and not test_tracks %}<p class="text-secondary">No internships are currently open.</p>{% endif %}
+    {% if not programs and not test_tracks %}<p class="text-secondary">No internships are currently open.</p>{% endif %}
   </div>
 </div>
 {% endblock %}

@@ -27,6 +27,39 @@ PROJECT_CHOICES = {
     },
 }
 
+GENAI_PROJECT_CHOICES = {
+    "AI_CHATBOT": {
+        "title": "Student Support Chatbot",
+        "summary": "Answer approved student questions with safe limits and clear fallback responses.",
+        "model": "ChatSession",
+        "fields": ["user_message", "assistant_reply", "created_at"],
+    },
+    "RESUME_AI": {
+        "title": "AI Resume Analyser",
+        "summary": "Compare a resume with a job description and provide evidence-based improvement guidance.",
+        "model": "ResumeAnalysis",
+        "fields": ["resume_text", "job_description", "result", "created_at"],
+    },
+    "DOC_QA": {
+        "title": "Document Question Answering",
+        "summary": "Answer questions from uploaded documents with page references and honest no-answer behaviour.",
+        "model": "Document",
+        "fields": ["title", "content", "source", "created_at"],
+    },
+    "STUDY_AI": {
+        "title": "AI Study Assistant",
+        "summary": "Create summaries, practice questions and revision guidance from student-provided material.",
+        "model": "StudyMaterial",
+        "fields": ["title", "content", "summary", "created_at"],
+    },
+}
+
+
+def project_choices_for(track):
+    if track.slug.startswith("generative-ai-"):
+        return GENAI_PROJECT_CHOICES
+    return PROJECT_CHOICES
+
 READINESS_QUESTIONS = [
     {
         "id": "r1", "question": "Where should you run a command such as python --version?",
@@ -127,8 +160,13 @@ def readiness_score(post_data):
 
 
 def knowledge_check_for(week_key):
+    bank = CHECK_BANK.get(week_key, [
+        ("API keys should be stored in:", [("Environment variables", True), ("Public source code", False), ("The browser URL", False)]),
+        ("AI output should be:", [("Validated and tested", True), ("Trusted automatically", False), ("Executed directly", False)]),
+        ("When evidence is missing, the app should:", [("Say it cannot answer reliably", True), ("Invent an answer", False), ("Hide the error", False)]),
+    ])
     rows = []
-    for index, (question, options) in enumerate(CHECK_BANK[week_key], 1):
+    for index, (question, options) in enumerate(bank, 1):
         rows.append({
             "id": f"k{index}",
             "question": question,
@@ -147,7 +185,10 @@ def knowledge_answers(week_key):
 
 def lesson_support(week_key, day_number, assignment, methods):
     method_steps = [step.strip() for step in methods[day_number - 1].split("|")]
-    example, practice = MICRO_LEARNING[week_key]
+    example, practice = MICRO_LEARNING.get(week_key, (
+        "A small AI feature with validated input, a controlled prompt and a checked response.",
+        "Build the smallest working version with fake data before connecting the complete project.",
+    ))
     return {
         "worked_example": example,
         "practice": practice,
@@ -156,18 +197,24 @@ def lesson_support(week_key, day_number, assignment, methods):
             method_steps[0],
             "Start with the smallest working version, verify it, and then add the remaining validation and edge cases.",
         ],
-        "errors": COMMON_ERRORS[week_key],
+        "errors": COMMON_ERRORS.get(week_key, [
+            ("The model response is inconsistent", "Strengthen the prompt, require structured output and test several representative inputs."),
+            ("The API request fails", "Check the environment variable, provider status, model name, limits and the returned error without exposing the key."),
+            ("The answer is unsupported", "Ground the answer in supplied evidence and return an honest no-answer state when evidence is missing."),
+        ]),
     }
 
 
-def starter_files(choice):
-    project = PROJECT_CHOICES[choice]
+def starter_files(choice, choices=None):
+    choices = choices or PROJECT_CHOICES
+    project = choices[choice]
     model = project["model"]
     fields = project["fields"]
     field_lines = "\n".join(f"    {field} = None" for field in fields)
+    is_ai = choice in GENAI_PROJECT_CHOICES
     readme = f"""# {project['title']}
 
-Beginner starter kit for the Kaizen Arohana Python Full Stack internship.
+Beginner starter kit for the Kaizen Arohana {'Generative AI Application Development' if is_ai else 'Python Full Stack'} internship.
 
 ## First task
 1. Create and activate a virtual environment.
@@ -196,6 +243,6 @@ if __name__ == "__main__":
     return {
         "README.md": readme,
         ".gitignore": ".venv/\n__pycache__/\n.env\n*.sqlite3\n",
-        "requirements.txt": "Django>=5.2,<7\n",
+        "requirements.txt": "Django>=5.2,<7\npython-dotenv>=1.0\n" + ("google-genai>=1.0\n" if is_ai else ""),
         "starter.py": starter,
     }

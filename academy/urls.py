@@ -14,7 +14,7 @@ urlpatterns = [
     path("courses/<slug:course_slug>/section/<int:section_id>/quiz/", views.section_quiz_view, name="section_quiz"),
     # Internships (EduSkills-style Weekly Timeline + Final Capstone Submission)
     path("internships/", views.internship_list_view, name="internship_list"),
-    path("internships/python-full-stack/apply/", views.internship_apply_view, name="internship_apply"),
+    path("internships/<slug:program>/apply/", views.internship_apply_view, name="internship_apply"),
     path("internships/<slug:slug>/enroll/", views.internship_enroll_view, name="internship_enroll"),
     path("internships/<slug:slug>/checkout/", internship_payments.checkout, name="internship_checkout"),
     path("internships/<slug:slug>/confirm-payment/", internship_payments.confirm, name="internship_payment_confirm"),

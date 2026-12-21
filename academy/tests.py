@@ -138,7 +138,7 @@ class InternshipLoginRedirectTests(TestCase):
         profile, _ = StudentProfile.objects.get_or_create(user=user, defaults={"full_name":"Test Student"})
         profile.full_name, profile.college_name, profile.roll_number, profile.branch = "Test Student", "Test College", "T1", "CSE"
         profile.save()
-        next_url=reverse("academy:internship_apply")
+        next_url=reverse("academy:internship_apply", args=["python-full-stack"])
         login_url=reverse("accounts:login")
         response=self.client.post(login_url,{"username":"duration-student","password":"testpass","next":next_url})
         self.assertRedirects(response,next_url)
