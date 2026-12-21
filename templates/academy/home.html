@@ -1,198 +1,185 @@
 {% extends "base.html" %}
 {% load static %}
-{% block title %}{{ SITE_BRAND_NAME }} | Learn Software Development & Build Real Projects{% endblock %}
+{% block title %}{{ SITE_BRAND_NAME }} | Learn, Build, Launch{% endblock %}
 {% block extra_head %}
-<meta name="description" content="Learn Python and build practical software or generative AI projects through structured virtual internships. Choose your duration, follow guided tasks, and submit your project for review.">
-<meta property="og:title" content="{{ SITE_BRAND_NAME }} | Learn by building">
-<meta property="og:description" content="Free self-paced courses and structured project internships for engineering students.">
+<meta name="description" content="Learn practical technology skills through self-paced courses and project-based virtual internships. Build a project, submit your work and earn a verifiable credential.">
+<meta property="og:title" content="{{ SITE_BRAND_NAME }} | Learn. Build. Launch.">
+<meta property="og:description" content="Free learning and structured virtual project internships for aspiring developers.">
 <link rel="stylesheet" href="{% static 'css/home.css' %}">
 {% endblock %}
 {% block content %}
-<div class="ka-home">
-  <section class="ka-hero" aria-labelledby="ka-hero-title">
-    <div class="ka-wrap ka-hero-grid">
+<div class="ka-home" data-motion-home>
+  <section class="ka-hero" aria-labelledby="hero-title">
+    <div class="ka-glow" aria-hidden="true"></div>
+    <div class="ka-grid ka-wrap">
       <div class="ka-hero-copy">
-        <p class="ka-kicker"><span></span> Online learning &amp; project internships</p>
-        <h1 id="ka-hero-title">Learn the skills.<br>Build something <em>real.</em></h1>
-        <p class="ka-lead">Go from your first line of code to a working project. Learn at your own pace, follow practical internship roadmaps, and turn your work into a portfolio you can show.</p>
+        <p class="ka-eyebrow"><span></span> Courses &amp; virtual internships</p>
+        <h1 id="hero-title">Learn. <br>Build. <br><em>Launch.</em></h1>
+        <p class="ka-lead">Turn what you learn into what you can build. Master practical technology skills and create a real portfolio project, one step at a time.</p>
         <div class="ka-actions">
-          <a class="ka-btn ka-primary" href="#internships-strap">Explore internships <span aria-hidden="true">→</span></a>
-          <a class="ka-btn ka-secondary" href="#courses-strap">Browse free courses <span aria-hidden="true">→</span></a>
+          <a class="ka-btn ka-primary" href="#internships-strap" data-catalog-link="internships">Explore internships <span aria-hidden="true">→</span></a>
+          <a class="ka-btn ka-secondary" href="#courses-strap" data-catalog-link="courses">Start learning free <span aria-hidden="true">→</span></a>
         </div>
-        <p class="ka-note">For Diploma, B.Tech &amp; other aspiring developers.</p>
+        <p class="ka-note">Built for curious beginners, diploma and engineering students.</p>
       </div>
-      <div class="ka-hero-visual">
-        <img src="{% static 'images/kaizen-hero.webp' %}" width="1100" height="825" alt="Illustration of two engineering students working together on a laptop" fetchpriority="high" decoding="async">
-        <div class="ka-photo-note">
-          <div class="ka-photo-line"><span aria-hidden="true">✓</span><div><strong>Build a portfolio project</strong><small>Guided tasks · GitHub submissions</small></div></div>
+      <div class="ka-stage" id="ka-stage">
+        <div class="ka-scene-fallback" aria-hidden="true"></div>
+        <canvas id="ka-scene" aria-hidden="true"></canvas>
+        <div class="ka-orbit-label ka-orbit-one" aria-hidden="true"><span class="ka-dot"></span> Learn the foundations</div>
+        <div class="ka-orbit-label ka-orbit-two" aria-hidden="true"><span class="ka-dot"></span> Create your project</div>
+        <div class="ka-orbit-label ka-orbit-three" aria-hidden="true"><span class="ka-dot"></span> Showcase your work</div>
+        <div class="ka-stage-controls">
+          <span id="ka-scene-help" hidden>Drag to explore the 3D scene</span>
+          <button type="button" id="ka-motion-toggle" class="ka-motion-toggle" aria-pressed="false" hidden><span class="ka-pause-icon" aria-hidden="true"></span> Pause motion</button>
         </div>
       </div>
+    </div>
+    <div class="ka-wrap ka-hero-foot">
+      <div><strong>Free courses</strong><span>Learn at your own pace</span></div>
+      <div><strong>Project internships</strong><span>Choose an available duration</span></div>
+      <div><strong>Verified credentials</strong><span>Earn them through completed work</span></div>
+      <a href="#why-us" class="ka-scroll-link">Discover the experience <span aria-hidden="true">↓</span></a>
     </div>
   </section>
-  <div class="ka-facts">
-    <div class="ka-wrap ka-facts-grid">
-      <div><strong>Learn at your pace</strong><span>Free self-paced courses</span></div>
-      <div><strong>Flexible durations</strong><span>Choose an available internship length</span></div>
-      <div><strong>Project-based work</strong><span>Build and submit your own code</span></div>
-      <div><strong>Verifiable credentials</strong><span>Issued after meeting requirements</span></div>
-    </div>
-  </div>
 
-  <section class="ka-section ka-program-section" id="internships-strap" aria-labelledby="ka-program-title">
+  <section class="ka-section ka-catalog" id="internships-strap" aria-labelledby="catalog-title">
+    <span id="courses-strap" class="ka-anchor"></span>
     <div class="ka-wrap">
-      <div class="ka-section-head">
-        <div>
-          <p class="ka-kicker">Project internships</p>
-          <h2 id="ka-program-title">Find your next challenge.</h2>
-          <p>Choose a field you want to grow in. Start with the basics, then build a real application one milestone at a time.</p>
-        </div>
-        <a class="ka-text-link" href="{% url 'academy:internship_list' %}">View all internships <span aria-hidden="true">→</span></a>
+      <div class="ka-section-head ka-reveal">
+        <div><p class="ka-eyebrow">Choose your direction</p><h2 id="catalog-title">What will you build <em>next?</em></h2><p>Explore career-focused learning paths. Start with a course or put your skills into practice with a guided internship.</p></div>
+        <div class="ka-catalog-count"><strong>{{ total_programs }}</strong><span>Internship field{{ total_programs|pluralize }}</span><strong>{{ total_courses }}</strong><span>Published course{{ total_courses|pluralize }}</span></div>
       </div>
-      <div class="ka-program-grid">
+      <div class="ka-filter" id="ka-filter" hidden>
+        <div class="ka-tabs" aria-label="Filter programs">
+          <button type="button" data-kind="all" aria-pressed="true">All programs</button>
+          <button type="button" data-kind="internships" aria-pressed="false">Internships</button>
+          <button type="button" data-kind="courses" aria-pressed="false">Courses</button>
+        </div>
+        <label class="ka-search"><span class="ka-search-symbol" aria-hidden="true"></span><span class="ka-sr-only">Search featured programs</span><input type="search" id="ka-catalog-search" placeholder="Find a skill or program" autocomplete="off"></label>
+      </div>
+      <div class="ka-program-grid" id="ka-program-grid">
         {% for item in programs %}
-        <article class="ka-program">
-          {% if item.is_genai %}
-          <div class="ka-program-art ka-ai-art" aria-hidden="true">
-            <div class="ka-art-heading"><span class="ka-art-icon">✳</span><span>AI application development</span></div>
-            <div class="ka-ai-demo">
-              <div class="ka-ai-query"><span>Prompt</span><p>Summarize this study material.</p></div>
-              <div class="ka-ai-answer"><span>AI response</span><div class="ka-ai-lines"><i></i><i></i><i></i></div></div>
-              <div class="ka-ai-flow"><span>Model API</span><b>→</b><span>Evaluation</span><b>→</b><span>App</span></div>
+        <article class="ka-program ka-reveal" data-program-kind="internships">
+          <div class="ka-art {% if item.slug == 'python-full-stack' %}ka-art-python{% elif item.is_genai %}ka-art-ai{% else %}ka-art-generic{% endif %}" aria-hidden="true">
+            <div class="ka-art-top"><span>{{ item.summary.domain }}</span></div>
+            <div class="ka-card-scene">
+              {% if item.slug == 'python-full-stack' %}
+                <div class="ka-chip ka-chip-back"></div><div class="ka-chip ka-chip-mid"></div><div class="ka-chip ka-chip-front"><span>&lt;/&gt;</span><small>PYTHON</small></div>
+              {% elif item.is_genai %}
+                <div class="ka-ai-orbit ka-ai-orbit-1"></div><div class="ka-ai-orbit ka-ai-orbit-2"></div><div class="ka-ai-core"><span>AI</span></div><i class="ka-ai-satellite"></i><i class="ka-ai-satellite second"></i>
+              {% else %}
+                <div class="ka-chip ka-chip-back"></div><div class="ka-chip ka-chip-mid"></div><div class="ka-chip ka-chip-front"><span>+</span><small>PROJECT</small></div>
+              {% endif %}
             </div>
+            <span class="ka-art-tag">PROJECT INTERNSHIP</span>
           </div>
-          {% else %}
-          <div class="ka-program-art ka-python-art" aria-hidden="true">
-            <div class="ka-art-heading"><span class="ka-art-icon">&lt;/&gt;</span><span>Full stack development</span></div>
-            <div class="ka-code-window">
-              <div class="ka-code-top"><span>views.py</span><span>Python / Django</span></div>
-              <pre><span class="ka-code-key">def</span> <span class="ka-code-name">dashboard</span>(request):
-    projects = Project.objects.all()
-    <span class="ka-code-key">return</span> render(request,
-        <span class="ka-code-str">"dashboard.html"</span>,
-        {<span class="ka-code-str">"projects"</span>: projects})</pre>
-            </div>
-          </div>
-          {% endif %}
           <div class="ka-program-body">
-            <p class="ka-program-meta">Virtual internship · {% for duration in item.durations %}{{ duration }}{% if not forloop.last %} / {% endif %}{% endfor %} weeks</p>
+            <p class="ka-meta">{% for duration in item.durations %}{{ duration }}{% if not forloop.last %} / {% endif %}{% endfor %} weeks · Virtual</p>
             <h3>{{ item.summary.title }}</h3>
-            {% if item.is_genai %}
-              <p>Build an AI-powered application as you learn model APIs, prompting, retrieval, evaluation and deployment.</p>
-              <ul class="ka-skills" aria-label="Skills"><li>Python</li><li>Generative AI</li><li>RAG</li></ul>
+            {% if item.slug == 'python-full-stack' %}
+              <p>Build a complete web application with Python, Django, frontend development and databases.</p>
+              <ul class="ka-skills"><li>Python</li><li>Django</li><li>SQL</li></ul>
+            {% elif item.is_genai %}
+              <p>Build an AI-powered application with model APIs, prompting, retrieval and evaluation.</p>
+              <ul class="ka-skills"><li>Python</li><li>GenAI</li><li>RAG</li></ul>
             {% else %}
-              <p>Go from Python fundamentals to a complete web application with frontend design, Django, databases and deployment.</p>
-              <ul class="ka-skills" aria-label="Skills"><li>Python</li><li>Django</li><li>SQL</li><li>Web development</li></ul>
+              <p>{{ item.summary.overview|truncatewords:22 }}</p><ul class="ka-skills"><li>{{ item.summary.domain }}</li></ul>
             {% endif %}
             <div class="ka-program-bottom">
               <div class="ka-price"><small>One-time fee from</small><strong>₹{{ item.min_price }}</strong></div>
-              <a class="ka-btn ka-primary ka-small" href="{% url 'academy:internship_apply' item.slug %}">Explore program <span aria-hidden="true">→</span></a>
+              <a class="ka-card-link" href="{% url 'academy:internship_apply' item.slug %}" aria-label="Explore {{ item.summary.title }}">Explore program <span aria-hidden="true">→</span></a>
             </div>
           </div>
         </article>
-        {% empty %}
-          <div class="ka-empty"><p>No public internships are currently available.</p><a class="ka-text-link" href="{% url 'academy:internship_list' %}">Check internships →</a></div>
         {% endfor %}
-      </div>
-      <p class="ka-fee-note">The internship fee is shown before enrollment. Offer letters and completion certificates are included in the advertised internship fee; completion is subject to the program requirements.</p>
-    </div>
-  </section>
-
-  <section class="ka-section ka-course-section" id="courses-strap" aria-labelledby="ka-course-title">
-    <div class="ka-wrap">
-      <div class="ka-section-head">
-        <div>
-          <p class="ka-kicker">Self-paced courses</p>
-          <h2 id="ka-course-title">Start with the fundamentals.</h2>
-          <p>Build your confidence with clear explanations, code examples and quizzes before taking on a bigger project.</p>
-        </div>
-        <a class="ka-text-link" href="{% url 'academy:course_list' %}">View all courses <span aria-hidden="true">→</span></a>
-      </div>
-      <div class="ka-course-grid">
         {% for course in featured_courses %}
-          <article class="ka-course">
-            <div class="ka-course-mark" aria-hidden="true">&lt;/&gt;</div>
-            <div class="ka-course-text">
-              <p class="ka-program-meta">{{ course.domain }} · {{ course.estimated_hours }} hours · Free learning</p>
-              <h3>{{ course.title }}</h3>
-              <p>{{ course.short_description|truncatewords:30 }}</p>
-            </div>
-            <a class="ka-btn ka-secondary ka-small" href="{% url 'academy:course_detail' course.slug %}">Start learning <span aria-hidden="true">→</span></a>
-          </article>
-        {% empty %}
-          <p class="ka-empty">No public courses are currently available. <a href="{% url 'academy:course_list' %}">Browse courses</a>.</p>
+        <article class="ka-program ka-reveal" data-program-kind="courses">
+          <div class="ka-art ka-art-course" aria-hidden="true">
+            <div class="ka-art-top"><span>{{ course.domain }}</span></div>
+            <div class="ka-card-scene ka-course-scene"><div class="ka-course-layer"></div><div class="ka-course-terminal"><small>LEARN BY DOING</small><span>&gt;_</span><div><i></i><i></i><i></i></div></div></div>
+            <span class="ka-art-tag">SELF-PACED COURSE</span>
+          </div>
+          <div class="ka-program-body">
+            <p class="ka-meta">{{ course.estimated_hours }} hours · Self-paced</p>
+            <h3>{{ course.title }}</h3>
+            <p>{{ course.short_description|truncatewords:22 }}</p>
+            <ul class="ka-skills"><li>Lessons</li><li>Examples</li><li>Quizzes</li></ul>
+            <div class="ka-program-bottom"><div class="ka-price"><small>Course access</small><strong>Free</strong></div><a class="ka-card-link" href="{% url 'academy:course_detail' course.slug %}" aria-label="Start {{ course.title }}">Start learning <span aria-hidden="true">→</span></a></div>
+          </div>
+        </article>
         {% endfor %}
       </div>
-    </div>
-  </section>
-
-  <section class="ka-section ka-learning" id="why-us" aria-labelledby="ka-learning-title">
-    <div class="ka-wrap ka-learning-grid">
-      <div class="ka-learning-copy">
-        <p class="ka-kicker">The learning experience</p>
-        <h2 id="ka-learning-title">More than completing a course.</h2>
-        <p>Every internship gives you a roadmap to follow, a project to build, and a way to demonstrate what you have learned.</p>
-        <a class="ka-btn ka-primary" href="{% url 'academy:internship_list' %}">Find your internship <span aria-hidden="true">→</span></a>
-      </div>
-      <div class="ka-benefits">
-        <div><span class="ka-benefit-icon" aria-hidden="true">01</span><div><h3>Know what to do next</h3><p>Follow daily lessons, examples and practical tasks instead of starting from a blank screen.</p></div></div>
-        <div><span class="ka-benefit-icon" aria-hidden="true">02</span><div><h3>Build one project from start to finish</h3><p>Apply your skills to a chosen project, with weekly GitHub submissions and a final capstone.</p></div></div>
-        <div><span class="ka-benefit-icon" aria-hidden="true">03</span><div><h3>Show evidence of your work</h3><p>Submit your project for review and earn a verifiable credential once you meet the requirements.</p></div></div>
+      <p class="ka-empty" id="ka-no-results" {% if programs or featured_courses %}hidden{% endif %} role="status">No matching featured programs. Try another search or browse the full catalog below.</p>
+      <div class="ka-catalog-footer">
+        <p>Internship fees are displayed before enrollment; completion certificates are included subject to meeting the program requirements.</p>
+        <div><a class="ka-text-link" href="{% url 'academy:internship_list' %}">All internships →</a><a class="ka-text-link" href="{% url 'academy:course_list' %}">All courses →</a></div>
       </div>
     </div>
   </section>
 
-  <section class="ka-section ka-process" id="how-it-works" aria-labelledby="ka-process-title">
+  <section class="ka-section ka-experience" id="why-us" aria-labelledby="experience-title">
+    <div class="ka-wrap ka-experience-grid">
+      <div class="ka-experience-visual ka-reveal">
+        <img src="{% static 'images/kaizen-hero.webp' %}" width="1100" height="825" loading="lazy" alt="Illustrative image of two students collaborating on a laptop">
+        <div class="ka-workspace-demo" aria-label="Example of the project learning process">
+          <div class="ka-demo-top"><span class="ka-demo-indicator"></span><strong>Example project roadmap</strong><span>Workspace</span></div>
+          <div class="ka-demo-row"><span class="ka-demo-check">✓</span><span>Explore the fundamentals</span><small>Learn</small></div>
+          <div class="ka-demo-row"><span class="ka-demo-check">✓</span><span>Develop the application</span><small>Build</small></div>
+          <div class="ka-demo-row"><span class="ka-demo-current">→</span><span>Test &amp; submit your project</span><small>Next</small></div>
+          <div class="ka-demo-progress"><i></i></div>
+        </div>
+      </div>
+      <div class="ka-experience-copy ka-reveal">
+        <p class="ka-eyebrow">Learn by building</p><h2 id="experience-title">More than <em>watching.</em><br>Start creating.</h2>
+        <p>Take your ideas from the first line of code to a working application, with a structured learning experience that helps you know what to do next.</p>
+        <div class="ka-feature"><span class="ka-feature-icon">&lt;/&gt;</span><div><h3>Practical, guided tasks</h3><p>Daily lessons, code examples and clear project milestones.</p></div></div>
+        <div class="ka-feature"><span class="ka-feature-icon">→</span><div><h3>One project, built over time</h3><p>Develop your selected project and submit weekly GitHub evidence.</p></div></div>
+        <div class="ka-feature"><span class="ka-feature-icon">✓</span><div><h3>Evidence of real learning</h3><p>Submit the completed project for review and earn your credential.</p></div></div>
+        <a class="ka-btn ka-dark-btn" href="{% url 'academy:internship_list' %}">Find your path <span aria-hidden="true">→</span></a>
+      </div>
+    </div>
+  </section>
+
+  <section class="ka-section ka-process" id="how-it-works" aria-labelledby="process-title">
     <div class="ka-wrap">
-      <div class="ka-section-head">
-        <div><p class="ka-kicker">How an internship works</p><h2 id="ka-process-title">A clear path to completion.</h2></div>
-      </div>
+      <div class="ka-section-head ka-reveal"><div><p class="ka-eyebrow">How internships work</p><h2 id="process-title">From curious to <em>capable.</em></h2><p>Follow a clear path, with requirements you can understand before enrolling.</p></div></div>
       <ol class="ka-steps">
-        <li><span class="ka-step-no">1</span><h3>Choose your program</h3><p>Create a free account, choose a duration, and review the one-time fee.</p></li>
-        <li><span class="ka-step-no">2</span><h3>Enroll and start</h3><p>Complete your profile and checkout to access your offer letter and workspace.</p></li>
-        <li><span class="ka-step-no">3</span><h3>Learn and build</h3><p>Work through your daily tasks and submit weekly project evidence.</p></li>
-        <li><span class="ka-step-no">4</span><h3>Complete and verify</h3><p>Meet the program requirements, submit your final project for review, and earn your credential.</p></li>
+        <li class="ka-reveal"><div class="ka-step-marker"><span>1</span></div><h3>Choose</h3><p>Pick your internship field and duration. Review the fee and create your account.</p></li>
+        <li class="ka-reveal"><div class="ka-step-marker"><span>2</span></div><h3>Enroll</h3><p>Complete your profile and checkout. Access your offer letter and workspace.</p></li>
+        <li class="ka-reveal"><div class="ka-step-marker"><span>3</span></div><h3>Build</h3><p>Follow guided lessons, develop your project and submit weekly GitHub evidence.</p></li>
+        <li class="ka-reveal"><div class="ka-step-marker"><span>4</span></div><h3>Complete</h3><p>Meet the program requirements and submit your capstone to earn a verifiable credential.</p></li>
       </ol>
     </div>
   </section>
 
-  <section class="ka-verify-section" id="verify-section" aria-labelledby="ka-verify-title">
+  <section class="ka-verify" id="verify-section" aria-labelledby="verify-title">
+    <div class="ka-verify-glow" aria-hidden="true"></div>
     <div class="ka-wrap ka-verify-grid">
-      <div>
-        <p class="ka-kicker">Credential verification</p>
-        <h2 id="ka-verify-title">Trust the work.<br>Verify the credential.</h2>
-        <p>Students, faculty and employers can look up an issued offer letter or certificate using its unique ID. Verification confirms a record issued by {{ SITE_BRAND_NAME }}.</p>
-      </div>
-      <form class="ka-verify-form" action="{% url 'academy:verify_certificate' %}" method="get">
-        <label for="ka-verify-id">Certificate or Intern ID</label>
-        <input id="ka-verify-id" name="id" type="text" placeholder="Enter the ID on your document" required autocomplete="off" maxlength="80">
-        <button class="ka-btn ka-gold" type="submit">Verify credential <span aria-hidden="true">→</span></button>
-        <small>You can also scan the QR code on your issued document.</small>
+      <div class="ka-reveal"><p class="ka-eyebrow">Credential verification</p><h2 id="verify-title">Trust the work.<br><em>Verify the proof.</em></h2><p>Students, faculty and employers can look up an issued offer letter or certificate using its unique ID. Verification confirms issuance by {{ SITE_BRAND_NAME }}.</p></div>
+      <form action="{% url 'academy:verify_certificate' %}" method="get" class="ka-verify-form ka-reveal">
+        <label for="ka-verify-id">Certificate or Intern ID</label><input id="ka-verify-id" name="id" type="text" placeholder="Enter the ID on your document" required autocomplete="off" maxlength="80"><button class="ka-btn ka-primary" type="submit">Verify credential <span aria-hidden="true">→</span></button><small>Or scan the QR code on your issued document.</small>
       </form>
     </div>
   </section>
 
-  <section class="ka-section ka-faq" aria-labelledby="ka-faq-title">
-    <div class="ka-wrap ka-faq-grid">
-      <div><p class="ka-kicker">Before you get started</p><h2 id="ka-faq-title">Frequently asked questions.</h2></div>
-      <div class="ka-faq-list">
+  <section class="ka-section ka-faq" aria-labelledby="faq-title">
+    <div class="ka-wrap ka-faq-grid"><div class="ka-reveal"><p class="ka-eyebrow">Before you get started</p><h2 id="faq-title">Good to <em>know.</em></h2><p>Answers to common questions from students and faculty.</p></div>
+      <div class="ka-faq-list ka-reveal">
         <details><summary>Do I need coding experience?</summary><p>No. The internship roadmaps start with foundations and move toward a project. You can also study our free courses before enrolling.</p></details>
         <details><summary>Are courses and internships free?</summary><p>Registration and self-paced course learning are free. Project internships have a one-time fee based on the selected duration, disclosed before enrollment.</p></details>
         <details><summary>When do I receive my offer letter?</summary><p>After completing your academic profile and internship checkout, you can download your offer letter from your workspace.</p></details>
-        <details><summary>How do I earn a completion certificate?</summary><p>Complete the daily tasks, secure approval of the required weekly submissions, finish the internship term and submit your final capstone for review.</p></details>
-        <details><summary>Will my college accept the internship for academic credit?</summary><p>Academic credit depends on your college's own requirements. Please confirm with your department before enrolling. Credential verification confirms issuance by {{ SITE_BRAND_NAME }}, not approval by an external institution.</p></details>
+        <details><summary>How do I earn a completion certificate?</summary><p>Complete daily tasks and required weekly submissions, finish the internship term, and submit the final capstone for review.</p></details>
+        <details><summary>Will my college accept the internship for academic credit?</summary><p>Academic credit depends on your college's requirements. Confirm with your department before enrolling. Credential verification confirms issuance by {{ SITE_BRAND_NAME }}, not approval by an external institution.</p></details>
       </div>
     </div>
   </section>
 
-  <section class="ka-final">
-    <div class="ka-wrap ka-final-inner">
-      <div><h2>Your next project starts here.</h2><p>Find a program that fits your goals and take the first step today.</p></div>
-      {% if user.is_authenticated %}
-      <a class="ka-btn ka-gold" href="{% url 'academy:dashboard' %}">Open your dashboard <span aria-hidden="true">→</span></a>
-      {% else %}
-      <a class="ka-btn ka-gold" href="{% url 'accounts:register' %}">Create a free account <span aria-hidden="true">→</span></a>
-      {% endif %}
-    </div>
-  </section>
+  <section class="ka-final"><div class="ka-wrap ka-final-inner ka-reveal"><div><h2>The next move <em>is yours.</em></h2><p>Start learning today. Build something you are proud of.</p></div>
+    {% if user.is_authenticated %}<a class="ka-btn ka-primary" href="{% url 'academy:dashboard' %}">Open your dashboard <span aria-hidden="true">→</span></a>{% else %}<a class="ka-btn ka-primary" href="{% url 'accounts:register' %}">Create a free account <span aria-hidden="true">→</span></a>{% endif %}
+  </div></section>
 </div>
+{% endblock %}
+{% block extra_js %}
+<script src="{% static 'js/home-interactions.js' %}" defer></script>
+<script type="module" src="{% static 'js/home-scene.js' %}"></script>
 {% endblock %}

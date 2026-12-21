@@ -1,0 +1,14 @@
+{
+  "name": "kaizen-home-scene",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "esbuild main.js --bundle --minify --format=esm --target=es2020 --outfile=../../static/js/home-scene.js"
+  },
+  "dependencies": {
+    "three": "0.188.0"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2"
+  }
+}

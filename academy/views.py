@@ -116,7 +116,8 @@ def accessible_course(user, slug):
 
 
 def home_view(request):
-    featured_courses = Course.objects.filter(is_published=True, is_test=False).order_by("title")[:3]
+    public_courses = Course.objects.filter(is_published=True, is_test=False).order_by("title")
+    featured_courses = list(public_courses[:6])
     tracks = list(InternshipTrack.objects.filter(
         is_active=True, is_test=False, slug__in=sum(PUBLIC_PROGRAMS.values(), ())
     ).order_by("duration_weeks"))
@@ -134,7 +135,12 @@ def home_view(request):
     return render(
         request,
         "academy/home.html",
-        {"featured_courses": featured_courses, "programs": programs},
+        {
+            "featured_courses": featured_courses,
+            "total_courses": public_courses.count(),
+            "programs": programs[:6],
+            "total_programs": len(programs),
+        },
     )
 
 
@@ -766,4 +772,5 @@ def verify_certificate_view(request):
         "academy/verify.html",
         {"query_id": query_id, "cert": cert, "enrollment": enrollment, "searched": searched},
     )
+
 
