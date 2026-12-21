@@ -219,20 +219,6 @@
             {% endif %}
           </div>
 
-          <div class="oasis-card mb-3" style="box-shadow:none">
-            <h5 class="fw-bold">Task stage</h5>
-            <div class="stage-track">
-              {% for value, label in stage_choices %}<div class="stage-node {% if current_task_status.stage == value %}current{% endif %}">{{ label }}</div>{% endfor %}
-            </div>
-            {% if selected_day.id not in done_ids and not locked %}
-            <form method="post" class="d-flex gap-2 flex-wrap">{% csrf_token %}<input type="hidden" name="action" value="stage"><input type="hidden" name="day" value="{{ selected_day.id }}">
-              <select class="form-select" name="stage" required>
-                {% for value, label in stage_choices %}<option value="{{ value }}" {% if current_task_status.stage == value %}selected{% endif %}>{{ label }}</option>{% endfor %}
-              </select>
-              <button class="btn btn-outline-oasis" type="submit">Update stage</button>
-            </form>
-            {% endif %}
-          </div>
         {% endif %}
 
         {% if selected_day.is_submission %}
@@ -245,9 +231,9 @@
         {% elif selected_day.id in done_ids %}
           <span class="text-success fw-bold">✓ Completed</span>
         {% elif not locked %}
-          {% if current_task_status.knowledge_checked and current_task_status.stage == 'READY' %}
-          <form method="post">{% csrf_token %}<input type="hidden" name="action" value="complete_day"><input type="hidden" name="day" value="{{ selected_day.id }}"><button type="submit" class="btn btn-malachite">Complete task with evidence</button></form>
-          {% else %}<p class="small text-secondary mb-0">Pass the knowledge check and move the stage to “Ready to submit” to complete this task.</p>{% endif %}
+          {% if current_task_status.knowledge_checked %}
+          <form method="post">{% csrf_token %}<input type="hidden" name="action" value="complete_day"><input type="hidden" name="day" value="{{ selected_day.id }}"><button type="submit" class="btn btn-malachite">Mark day complete</button></form>
+          {% else %}<p class="small text-secondary mb-0">Pass the short knowledge check to complete this day.</p>{% endif %}
         {% endif %}
         <div class="lesson-nav mt-4 pt-3 border-top">
           {% if previous_day %}<a class="btn btn-outline-oasis btn-sm" href="?day={{ previous_day.id }}#lesson">← Previous day</a>{% else %}<span></span>{% endif %}
