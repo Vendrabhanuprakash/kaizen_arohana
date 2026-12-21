@@ -5,6 +5,7 @@ from django.core.management.base import BaseCommand
 from django.db import transaction
 from academy.models import Course, CourseSection, Lesson, QuizQuestion, InternshipTrack, WeeklyMilestone, InternshipDay, RedeemCode
 from academy.internship_curriculum import TRACKS, WEEKS
+from academy.internship_guides import build_guided_instructions
 
 PYTHON_SLUG = "complete-python-programming-course"
 TEST_COURSE = "test-course"
@@ -67,9 +68,34 @@ class Command(BaseCommand):
                     "title": title, "objectives_markdown": goal, "deliverable_summary": evidence[:255],
                 })
                 for day, (name, instructions) in enumerate(tasks, 1):
-                    InternshipDay.objects.update_or_create(milestone=week, day_number=day, defaults={"title": name, "instructions": instructions, "is_submission": False})
+                    guided = build_guided_instructions(key, day, name, instructions)
+                    InternshipDay.objects.update_or_create(
+                        milestone=week,
+                        day_number=day,
+                        defaults={"title": name, "instructions": guided, "is_submission": False},
+                    )
+                submission_guide = f"""WEEKLY SUBMISSION GOAL
+Submit proof that this week's feature works and that you understand the code.
+
+REQUIRED DELIVERABLE
+{evidence}
+
+HOW TO SUBMIT
+1. Pull or open the latest local project and run all relevant checks/tests.
+2. Remove secrets, local databases, virtual environments and unnecessary generated files.
+3. Commit every intended change with a clear message and push it to your GitHub repository.
+4. Update README with this week's feature, setup/run commands, test command and known limitation.
+5. Open the repository in a private/incognito browser window to confirm the reviewer can access it.
+6. Paste the repository URL and write a concise summary of what changed and how you verified it.
+
+REVIEW CHECKLIST
+- Required feature and evidence are present.
+- The repository is reproducible from its README.
+- Code is understandable, organized and owned by the enrolled student.
+- Tests/checks pass and no credentials or personal data are committed.
+- Reviewer feedback must be fixed and resubmitted before approval when changes are requested."""
                 InternshipDay.objects.update_or_create(milestone=week, day_number=7, defaults={
-                    "title": "Submit weekly project", "instructions": f"Commit this week's work to your GitHub repository. Include a short README explaining what changed, commands to reproduce it, and test evidence. Required deliverables: {evidence} Submit the repository URL and your work summary below.",
+                    "title": "Submit weekly project", "instructions": submission_guide,
                     "is_submission": True,
                 })
         track, _ = InternshipTrack.objects.get_or_create(slug=TEST_TRACK, defaults={
