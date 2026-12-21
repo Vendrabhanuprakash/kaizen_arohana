@@ -172,6 +172,19 @@ class InternshipEnrollment(models.Model):
     status = models.CharField(max_length=20, choices=STATUS_CHOICES, default="ACTIVE")
     enrolled_at = models.DateTimeField(auto_now_add=True)
     certificate_price_inr = models.PositiveIntegerField(default=0, help_text="Price disclosed and recorded at enrollment; existing free commitments remain free.")
+    project_choice = models.CharField(
+        max_length=20,
+        blank=True,
+        choices=[
+            ("OPPORTUNITY", "Opportunity Tracker"),
+            ("EXPENSE", "Expense Tracker"),
+            ("LIBRARY", "Library Management"),
+            ("PLACEMENT", "Placement Preparation Tracker"),
+        ],
+    )
+    readiness_score = models.PositiveSmallIntegerField(null=True, blank=True)
+    readiness_completed_at = models.DateTimeField(null=True, blank=True)
+    orientation_completed_at = models.DateTimeField(null=True, blank=True)
 
     class Meta:
         unique_together = ("student", "track")
@@ -270,6 +283,29 @@ class InternshipDayProgress(models.Model):
 
     class Meta:
         constraints = [models.UniqueConstraint(fields=["enrollment", "day"], name="unique_internship_day_progress")]
+
+
+class InternshipTaskStatus(models.Model):
+    STAGE_CHOICES = [
+        ("LEARNING", "Learning"),
+        ("BUILDING", "Building"),
+        ("TESTING", "Testing"),
+        ("READY", "Ready to submit"),
+    ]
+
+    enrollment = models.ForeignKey(InternshipEnrollment, on_delete=models.CASCADE, related_name="task_statuses")
+    day = models.ForeignKey(InternshipDay, on_delete=models.CASCADE, related_name="task_statuses")
+    stage = models.CharField(max_length=12, choices=STAGE_CHOICES, default="LEARNING")
+    knowledge_checked = models.BooleanField(default=False)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=["enrollment", "day"], name="unique_internship_task_status")
+        ]
+
+    def __str__(self):
+        return f"{self.enrollment.intern_id} — {self.day} — {self.get_stage_display()}"
 
 
 class WeeklySubmission(models.Model):
