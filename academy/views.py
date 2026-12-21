@@ -500,7 +500,7 @@ def internship_workspace_view(request, slug):
                 item.day = selected
                 item.save()
                 messages.success(request, "Your question was sent to the mentor review queue.")
-                return redirect(f"{reverse('academy:internship_workspace', args=[slug])}?day={selected.id}" if selected else reverse("academy:internship_workspace", args=[slug]))
+                return redirect(f"{reverse('academy:internship_workspace', args=[slug])}?day={selected.id}#mentor-support" if selected else f"{reverse('academy:internship_workspace', args=[slug])}#mentor-support")
 
         if action == "readiness":
             enrollment.readiness_score = readiness_score(request.POST)
@@ -516,8 +516,11 @@ def internship_workspace_view(request, slug):
             choice = request.POST.get("project_choice", "")
             if choice not in PROJECT_CHOICES:
                 messages.warning(request, "Choose a valid project.")
-            elif enrollment.project_choice and completed_ids:
-                messages.warning(request, "Your project cannot be changed after daily work has been completed.")
+            elif enrollment.project_choice:
+                if choice == enrollment.project_choice:
+                    messages.info(request, "This project is already selected and locked.")
+                else:
+                    messages.warning(request, "Your project is locked after selection. Contact staff only if a correction is required.")
             else:
                 enrollment.project_choice = choice
                 if enrollment.readiness_completed_at:
@@ -535,7 +538,7 @@ def internship_workspace_view(request, slug):
             orientation_complete = bool(enrollment.readiness_completed_at and enrollment.project_choice)
             if not orientation_complete and not day.is_submission:
                 messages.warning(request, "Complete the readiness check and choose a project in Week 0 first.")
-                return redirect(f"{reverse('academy:internship_workspace', args=[slug])}?day={day.id}")
+                return redirect(f"{reverse('academy:internship_workspace', args=[slug])}?day={day.id}#lesson")
 
             status, _ = InternshipTaskStatus.objects.get_or_create(enrollment=enrollment, day=day)
             task_statuses[day.id] = status
@@ -546,7 +549,7 @@ def internship_workspace_view(request, slug):
                     status.stage = stage
                     status.save(update_fields=["stage", "updated_at"])
                     messages.success(request, f"Task stage updated to {status.get_stage_display()}.")
-                return redirect(f"{reverse('academy:internship_workspace', args=[slug])}?day={day.id}")
+                return redirect(f"{reverse('academy:internship_workspace', args=[slug])}?day={day.id}#lesson")
 
             week_key = _week_key(track, day.milestone)
             if action == "knowledge_check" and not day.is_submission and week_key:
@@ -560,7 +563,7 @@ def internship_workspace_view(request, slug):
                     messages.success(request, "Knowledge check passed. Continue building and testing.")
                 else:
                     messages.warning(request, f"You answered {correct}/{len(answers)} correctly. Review Learn and Follow, then retry.")
-                return redirect(f"{reverse('academy:internship_workspace', args=[slug])}?day={day.id}")
+                return redirect(f"{reverse('academy:internship_workspace', args=[slug])}?day={day.id}#lesson")
 
             previous = set(
                 day.milestone.days.filter(is_submission=False, day_number__lt=day.day_number)
@@ -576,7 +579,7 @@ def internship_workspace_view(request, slug):
                 else:
                     InternshipDayProgress.objects.get_or_create(enrollment=enrollment, day=day)
                     messages.success(request, "Daily task completed with learning evidence.")
-                    return redirect(f"{reverse('academy:internship_workspace', args=[slug])}?day={day.id}")
+                    return redirect(f"{reverse('academy:internship_workspace', args=[slug])}?day={day.id}#lesson")
             elif action == "submit_week" and day.is_submission:
                 existing = submissions.get(day.milestone_id)
                 if existing and existing.status in {"APPROVED", "SUBMITTED"}:
@@ -590,7 +593,7 @@ def internship_workspace_view(request, slug):
                         item.status = "SUBMITTED"
                         item.save()
                         messages.success(request, "Weekly project submitted for rubric-based review.")
-                        return redirect(f"{reverse('academy:internship_workspace', args=[slug])}?day={day.id}")
+                        return redirect(f"{reverse('academy:internship_workspace', args=[slug])}?day={day.id}#lesson")
 
         elif action == "capstone":
             if not eligible:
@@ -629,6 +632,9 @@ def internship_workspace_view(request, slug):
         "count": len(week.days.all()),
     } for week in milestones]
     orientation_complete = bool(enrollment.readiness_completed_at and enrollment.project_choice)
+    selected_index = days.index(selected) if selected in days else -1
+    previous_day = days[selected_index - 1] if selected_index > 0 else None
+    next_day = days[selected_index + 1] if 0 <= selected_index < len(days) - 1 else None
 
     return render(request, "academy/internship_workspace.html", {
         "track": track,
@@ -636,6 +642,8 @@ def internship_workspace_view(request, slug):
         "milestones": milestones,
         "weeks": weeks,
         "selected_day": selected,
+        "previous_day": previous_day,
+        "next_day": next_day,
         "done_ids": done_ids,
         "weekly_form": weekly_form,
         "selected_submission": selected_submission,
