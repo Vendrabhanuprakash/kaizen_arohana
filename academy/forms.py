@@ -1,5 +1,5 @@
 from django import forms
-from .models import CapstoneSubmission, WeeklySubmission
+from .models import CapstoneSubmission, MentorQuestion, WeeklySubmission
 
 
 class CapstoneSubmissionForm(forms.ModelForm):
@@ -33,4 +33,17 @@ class WeeklySubmissionForm(forms.ModelForm):
         widgets = {
             "github_repo_url": forms.URLInput(attrs={"class": "form-control", "placeholder": "https://github.com/username/project"}),
             "work_summary": forms.Textarea(attrs={"class": "form-control", "rows": 4, "placeholder": "Describe this week's changes, files and tests."}),
+        }
+
+
+class MentorQuestionForm(forms.ModelForm):
+    class Meta:
+        model = MentorQuestion
+        fields = ("question",)
+        widgets = {
+            "question": forms.Textarea(attrs={
+                "class": "form-control form-control-oasis",
+                "rows": 3,
+                "placeholder": "Explain what you tried, the exact error, and where you are stuck.",
+            }),
         }
