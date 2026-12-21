@@ -15,6 +15,7 @@ from .models import (
     Certificate,
     InternshipDay,
     InternshipTaskStatus,
+    MentorQuestion,
     WeeklySubmission,
     RedeemCode,
     CertificatePayment,
@@ -162,6 +163,22 @@ class InternshipTaskStatusAdmin(admin.ModelAdmin):
     list_filter = ("stage", "knowledge_checked", "enrollment__track")
     search_fields = ("enrollment__intern_id", "enrollment__student__username", "day__title")
     readonly_fields = ("updated_at",)
+
+
+@admin.register(MentorQuestion)
+class MentorQuestionAdmin(admin.ModelAdmin):
+    list_display = ("enrollment", "day", "status", "created_at", "answered_at")
+    list_filter = ("status", "enrollment__track")
+    search_fields = ("enrollment__intern_id", "enrollment__student__username", "question", "response")
+    readonly_fields = ("created_at", "answered_at")
+    fields = ("enrollment", "day", "question", "response", "status", "created_at", "answered_at")
+
+    def save_model(self, request, obj, form, change):
+        if obj.response.strip():
+            obj.status = "ANSWERED"
+            if not obj.answered_at:
+                obj.answered_at = timezone.now()
+        super().save_model(request, obj, form, change)
 
 
 @admin.action(description="Approve selected weekly submissions")
