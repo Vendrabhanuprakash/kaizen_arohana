@@ -337,3 +337,12 @@
 .ka-stage.ka-artwork-offscreen .ka-floating-code,.ka-stage.ka-artwork-offscreen .ka-float-roadmap,.ka-stage.ka-artwork-offscreen .ka-motion-thread::before{animation-play-state:paused}
 .ka-floating-code{top:-1%;width:43%}
 @media(max-width:640px){.ka-floating-code{top:-3%;right:0;width:46%;padding:9px 10px}.ka-floating-code small{margin:6px 0}.ka-floating-code pre{font-size:.54rem;line-height:1.5}.ka-floating-code .ka-code-ready{display:none}.ka-float-roadmap{width:62%}.ka-stage{padding-top:0}}
+
+/* Realistic program imagery replaces the procedural card artwork only.
+   Keep the existing lift, light sweep and pointer-depth interaction. */
+.ka-home .ka-art-photo .ka-program-photo{position:absolute;inset:0;width:100%;height:100%;display:block;object-fit:cover;object-position:center;z-index:1;transform:scale(1.035) perspective(850px) rotateX(var(--card-x,0deg)) rotateY(var(--card-y,0deg));transition:transform .45s ease-out}
+.ka-home .ka-art-photo::after{z-index:2;mask-image:none;background:linear-gradient(180deg,rgba(8,23,35,.76) 0%,rgba(8,23,35,.25) 29%,transparent 47%,rgba(8,23,35,.12) 64%,rgba(8,23,35,.78) 100%)}
+.ka-home .ka-art-photo .ka-art-top,.ka-home .ka-art-photo .ka-art-tag{text-shadow:0 1px 4px rgba(0,0,0,.45)}
+@media(hover:hover) and (pointer:fine){.ka-home .ka-program:hover .ka-art-photo .ka-program-photo{transform:scale(1.10) perspective(850px) rotateX(var(--card-x,0deg)) rotateY(var(--card-y,0deg))}}
+.ka-home.ka-motion-paused .ka-art-photo .ka-program-photo{transform:none!important}
+@media(prefers-reduced-motion:reduce){.ka-home .ka-art-photo .ka-program-photo{transform:none!important}}

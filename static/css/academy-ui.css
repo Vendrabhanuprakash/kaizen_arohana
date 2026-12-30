@@ -95,3 +95,11 @@
 .ka-app .ka-quiz-question .form-check-label{display:block;cursor:pointer}
 .ka-app .ka-quiz-question .form-check{border:1px solid transparent}
 .ka-app .ka-quiz-question .form-check:has(input:checked){border-color:#8bbfaf}
+
+/* The same editorial images are used on the public catalog cards. */
+.ka-card-visual.ka-card-photo{position:relative;isolation:isolate}
+.ka-card-photo .ka-program-photo{position:absolute;inset:0;width:100%;height:100%;display:block;object-fit:cover;object-position:center;z-index:0;transition:transform .4s ease-out}
+.ka-card-photo::after{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(0deg,rgba(8,23,35,.80),rgba(8,23,35,.10) 58%,transparent);pointer-events:none}
+.ka-card-photo small{position:relative;z-index:2;max-width:100%;text-shadow:0 1px 3px #0008}
+@media(hover:hover) and (pointer:fine){.ka-catalog-card:hover .ka-card-photo .ka-program-photo{transform:scale(1.06)}}
+@media(prefers-reduced-motion:reduce){.ka-card-photo .ka-program-photo{transition:none!important;transform:none!important}}

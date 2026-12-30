@@ -52,17 +52,9 @@
       <div class="ka-program-grid" id="ka-program-grid">
         {% for item in programs %}
         <article class="ka-program ka-reveal" data-program-kind="internships">
-          <div class="ka-art {% if item.slug == 'python-full-stack' %}ka-art-python{% elif item.is_genai %}ka-art-ai{% else %}ka-art-generic{% endif %}" aria-hidden="true">
+          <div class="ka-art ka-art-photo {% if item.slug == 'python-full-stack' %}ka-art-python{% elif item.is_genai %}ka-art-ai{% else %}ka-art-generic{% endif %}" aria-hidden="true">
             <div class="ka-art-top"><span>{{ item.summary.domain }}</span></div>
-            <div class="ka-card-scene">
-              {% if item.slug == 'python-full-stack' %}
-                <div class="ka-chip ka-chip-back"></div><div class="ka-chip ka-chip-mid"></div><div class="ka-chip ka-chip-front"><span>&lt;/&gt;</span><small>PYTHON</small></div>
-              {% elif item.is_genai %}
-                <div class="ka-ai-orbit ka-ai-orbit-1"></div><div class="ka-ai-orbit ka-ai-orbit-2"></div><div class="ka-ai-core"><span>AI</span></div><i class="ka-ai-satellite"></i><i class="ka-ai-satellite second"></i>
-              {% else %}
-                <div class="ka-chip ka-chip-back"></div><div class="ka-chip ka-chip-mid"></div><div class="ka-chip ka-chip-front"><span>+</span><small>PROJECT</small></div>
-              {% endif %}
-            </div>
+            {% include "academy/program_photo.html" with item=item only %}
             <span class="ka-art-tag">PROJECT INTERNSHIP</span>
           </div>
           <div class="ka-program-body">
@@ -86,9 +78,9 @@
         {% endfor %}
         {% for course in featured_courses %}
         <article class="ka-program ka-reveal" data-program-kind="courses">
-          <div class="ka-art ka-art-course" aria-hidden="true">
+          <div class="ka-art ka-art-course ka-art-photo" aria-hidden="true">
             <div class="ka-art-top"><span>{{ course.domain }}</span></div>
-            <div class="ka-card-scene ka-course-scene"><div class="ka-course-layer"></div><div class="ka-course-terminal"><small>LEARN BY DOING</small><span>&gt;_</span><div><i></i><i></i><i></i></div></div></div>
+            {% include "academy/program_photo.html" with course=course only %}
             <span class="ka-art-tag">SELF-PACED COURSE</span>
           </div>
           <div class="ka-program-body">

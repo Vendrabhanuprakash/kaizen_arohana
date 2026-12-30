@@ -1,0 +1,10 @@
+{% load static %}
+{% if item %}
+  {% if item.is_genai %}<img class="ka-program-photo" src="{% static 'images/programs/ai-engineering.webp' %}" alt="" width="768" height="432" loading="lazy" decoding="async">
+  {% elif item.slug == 'python-full-stack' %}<img class="ka-program-photo" src="{% static 'images/programs/full-stack.webp' %}" alt="" width="768" height="432" loading="lazy" decoding="async">
+  {% else %}<img class="ka-program-photo" src="{% static 'images/programs/programming.webp' %}" alt="" width="768" height="432" loading="lazy" decoding="async">{% endif %}
+{% elif course %}
+  {% if course.slug == 'sql-data-foundations' or course.slug == 'data-analysis-foundations' %}<img class="ka-program-photo" src="{% static 'images/programs/data-analysis.webp' %}" alt="" width="768" height="432" loading="lazy" decoding="async">
+  {% elif course.slug == 'web-development-foundations' %}<img class="ka-program-photo" src="{% static 'images/programs/full-stack.webp' %}" alt="" width="768" height="432" loading="lazy" decoding="async">
+  {% else %}<img class="ka-program-photo" src="{% static 'images/programs/programming.webp' %}" alt="" width="768" height="432" loading="lazy" decoding="async">{% endif %}
+{% endif %}

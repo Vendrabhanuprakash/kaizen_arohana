@@ -10,7 +10,7 @@
     {% for item in programs %}
     <div class="col-lg-6">
       <div class="oasis-card ka-catalog-card h-100 d-flex flex-column">
-        <div class="ka-card-visual{% if item.is_genai %} ka-ai-visual{% endif %}" aria-hidden="true"><small>{{ item.summary.domain }}</small><div class="ka-card-object">{% if item.is_genai %}AI{% else %}&lt;/&gt;{% endif %}</div></div>
+        <div class="ka-card-visual ka-card-photo{% if item.is_genai %} ka-ai-visual{% endif %}" aria-hidden="true">{% include "academy/program_photo.html" with item=item only %}<small>{{ item.summary.domain }}</small></div>
         <div class="ka-card-content">
         <span class="pill-tag mb-3 align-self-start">{{ item.summary.domain }}</span>
         <h2 class="fw-bold">{{ item.summary.title }}</h2>

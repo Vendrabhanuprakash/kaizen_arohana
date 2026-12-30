@@ -38,7 +38,7 @@
     {% for course in courses %}
       <div class="col-md-6 col-lg-4">
         <div class="course-card-pro ka-catalog-card h-100 d-flex flex-column">
-          <div class="ka-card-visual" aria-hidden="true"><small>{{ course.domain }}</small><div class="ka-card-object">&gt;_</div></div>
+          <div class="ka-card-visual ka-card-photo" aria-hidden="true">{% include "academy/program_photo.html" with course=course only %}<small>{{ course.domain }}</small></div>
           <div class="ka-card-content">
           <div class="d-flex justify-content-between align-items-center mb-3">
             <span class="pill-tag">{{ course.domain }}</span>
