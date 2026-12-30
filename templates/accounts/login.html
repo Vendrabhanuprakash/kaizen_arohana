@@ -1,17 +1,18 @@
 {% extends "base.html" %}
-{% load socialaccount %}
+{% load static socialaccount login_options %}
 {% block title %}Log in | {{ SITE_BRAND_NAME }}{% endblock %}
 
 {% block extra_head %}
 <style>
-  .ka-login{max-width:472px;margin:0 auto;padding:42px 16px 52px;color:#142c3b}
-  .ka-login .login-card{background:#fff;border:1px solid #dce5e2;border-radius:14px;padding:30px;box-shadow:0 5px 22px #142c3b08}
-  .ka-login .login-heading{margin-bottom:25px}
-  .ka-login .login-heading h1{font-size:1.85rem;line-height:1.2;letter-spacing:-.04em;margin:0 0 7px;font-weight:800}
+  .ka-login{max-width:500px;margin:0 auto;padding:40px 16px 48px;color:#142c3b}
+  .ka-login .login-card{background:#fff;border:1px solid #dce5e2;border-radius:12px;padding:34px;box-shadow:0 8px 30px #142c3b0b}
+  .ka-login .login-heading{margin-bottom:24px;text-align:center}
+  .ka-login .login-heading h1{font-size:1.8rem;line-height:1.2;letter-spacing:-.04em;margin:0 0 7px;font-weight:800}
   .ka-login .login-heading p{font-size:.92rem;line-height:1.5;color:#536973;margin:0}
-  .ka-login .login-social{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+  .ka-login .login-social{display:grid;grid-template-columns:1fr;gap:10px}
   .ka-login .login-provider{min-height:46px;display:flex;justify-content:center;align-items:center;gap:9px;border:1px solid #c8d4d1;border-radius:7px;color:#142c3b;background:white;text-decoration:none;font-size:.88rem;font-weight:650;line-height:1.25;padding:10px 12px}
-  .ka-login .login-provider:first-child{grid-column:1/-1}
+  .ka-login .login-provider img{height:19px;width:19px;object-fit:contain;flex:0 0 19px}
+  .ka-login .login-provider.google{font-family:Arial,sans-serif;font-size:.94rem;font-weight:600;color:#1f1f1f;border-color:#747775}
   .ka-login .login-provider:hover{background:#f5f7f4;border-color:#17655d}
   .ka-login .login-divider{display:flex;align-items:center;gap:12px;color:#536973;font-size:.8rem;white-space:nowrap;margin:22px 0}
   .ka-login .login-divider::before,.ka-login .login-divider::after{content:"";height:1px;flex:1;background:#dce5e2}
@@ -24,9 +25,12 @@
   .ka-login .login-password-wrap.has-toggle .login-input{padding-right:75px}
   .ka-login .login-toggle{position:absolute;right:4px;top:4px;bottom:4px;padding:0 9px;background:transparent;border:0;color:#17655d;font:inherit;font-size:.8rem;font-weight:700;border-radius:5px}
   .ka-login .login-toggle[hidden]{display:none}
-  .ka-login .login-help{display:flex;justify-content:flex-end;margin-top:-4px;margin-bottom:20px}
+  .ka-login .login-password-label{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:7px}
+  .ka-login .login-password-label .login-label{margin:0}
+  .ka-login .login-password-label .login-link{font-size:.78rem}
+  .ka-login .login-return{text-align:center;font-size:.82rem;margin:20px 0 0}
   .ka-login a.login-link{color:#17655d;text-decoration:underline;text-underline-offset:3px;font-size:.85rem;font-weight:700}
-  .ka-login .login-submit{width:100%;min-height:47px;border:1px solid #17655d;border-radius:7px;background:#17655d;color:#fff;font:inherit;font-size:.95rem;font-weight:750;cursor:pointer}
+  .ka-login .login-submit{width:100%;min-height:49px;border:1px solid #17655d;border-radius:7px;background:#17655d;color:#fff;font:inherit;font-size:.95rem;font-weight:750;cursor:pointer}
   .ka-login .login-submit:hover{background:#124d48}
   .ka-login .login-error{background:#fff3f2;color:#922b25;border:1px solid #eac0bc;border-radius:7px;padding:11px 13px;margin:0 0 17px;font-size:.83rem}
   .ka-login .login-error ul,.ka-login .login-field-error ul{padding-left:17px;margin:0}
@@ -43,17 +47,25 @@
 <div class="ka-login">
   <section class="login-card" aria-labelledby="login-title">
     <header class="login-heading">
-      <h1 id="login-title">Welcome back</h1>
-      <p>Log in to your Kaizen Arohana account.</p>
+      <h1 id="login-title">Sign in to your account</h1>
+      <p>Access your courses, projects and credentials.</p>
     </header>
 
+    {% configured_login_providers as login_providers %}
+    {% if login_providers %}
     <div class="login-social" aria-label="Social sign-in options">
-      <a class="login-provider" href="{% provider_login_url 'google' next=next %}">Continue with Google</a>
-      <a class="login-provider" href="{% provider_login_url 'github' next=next %}">GitHub</a>
-      <a class="login-provider" href="{% provider_login_url 'facebook' next=next %}">Facebook</a>
+      {% if 'google' in login_providers %}
+      <a class="login-provider google" href="{% provider_login_url 'google' next=next %}"><img src="{% static 'images/google-login.svg' %}" width="19" height="19" alt="">Continue with Google</a>
+      {% endif %}
+      {% if 'github' in login_providers %}
+      <a class="login-provider" href="{% provider_login_url 'github' next=next %}">Continue with GitHub</a>
+      {% endif %}
+      {% if 'facebook' in login_providers %}
+      <a class="login-provider" href="{% provider_login_url 'facebook' next=next %}">Continue with Facebook</a>
+      {% endif %}
     </div>
-
-    <div class="login-divider">or log in with your account</div>
+    <div class="login-divider">or use email and password</div>
+    {% endif %}
 
     <form method="post">
       {% csrf_token %}
@@ -67,19 +79,19 @@
         {% if form.username.errors %}<div class="login-field-error" id="login-username-error">{{ form.username.errors }}</div>{% endif %}
       </div>
       <div class="login-field">
-        <label class="login-label" for="login-password">Password</label>
+        <div class="login-password-label"><label class="login-label" for="login-password">Password</label><a class="login-link" href="{% url 'accounts:password_reset' %}">Forgot password?</a></div>
         <div class="login-password-wrap" id="login-password-wrap">
           <input class="login-input" type="password" name="password" id="login-password" autocomplete="current-password" placeholder="Enter password" required {% if form.password.errors %}aria-invalid="true" aria-describedby="login-password-error"{% endif %}>
           <button type="button" class="login-toggle" id="login-password-toggle" aria-controls="login-password" aria-pressed="false" hidden>Show</button>
         </div>
         {% if form.password.errors %}<div class="login-field-error" id="login-password-error">{{ form.password.errors }}</div>{% endif %}
       </div>
-      <div class="login-help"><a class="login-link" href="{% url 'accounts:password_reset' %}">Forgot password?</a></div>
-      <button class="login-submit" type="submit">Log in</button>
+      <button class="login-submit" type="submit">Sign in</button>
     </form>
 
     <p class="login-register">New to Kaizen Arohana? <a class="login-link" href="{% url 'accounts:register' %}{% if next %}?next={{ next|urlencode }}{% endif %}">Create an account</a></p>
   </section>
+  <p class="login-return"><a class="login-link" href="{% url 'academy:course_list' %}">Browse courses without signing in</a></p>
 </div>
 {% endblock %}
 
