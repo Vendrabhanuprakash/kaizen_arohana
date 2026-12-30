@@ -293,3 +293,47 @@
 .ka-home.ka-motion-paused .ka-stage-enter{opacity:1;transform:none;animation:none}
 
 .ka-stage.ka-artwork-offscreen .ka-hero-artwork,.ka-stage.ka-artwork-offscreen .ka-artwork-orbit i,.ka-stage.ka-artwork-offscreen .ka-orbit-label{animation-play-state:paused}
+
+/* Editorial design refresh: stronger value proposition, cinematic learning
+   visual and layered, lightweight animation. All content remains accessible. */
+.ka-home {background:#f7f8f5}
+.ka-home .ka-wrap{width:min(1248px,calc(100% - 72px))}
+.ka-home h1,.ka-home h2,.ka-home h3{font-family:"Plus Jakarta Sans",sans-serif;letter-spacing:-.045em}
+.ka-home h1 em,.ka-home h2 em{font-family:Fraunces,Georgia,serif;letter-spacing:-.04em;font-weight:600}
+.ka-hero{background:#0c1824;padding:clamp(52px,6.2vw,94px) 0 0}
+.ka-hero .ka-grid{grid-template-columns:1fr 1.05fr;gap:clamp(24px,5vw,70px);align-items:center}
+.ka-home .ka-hero h1{font-size:clamp(3.4rem,5.65vw,5.75rem);line-height:1.04;max-width:740px;font-weight:800}
+.ka-hero .ka-eyebrow{font-size:.75rem;letter-spacing:.14em;color:#ecd28f}
+.ka-hero .ka-lead{font-size:clamp(1rem,1.4vw,1.12rem);max-width:530px;line-height:1.75;margin:25px 0 30px;color:#b9c8d1}
+.ka-stage{aspect-ratio:1.1;min-height:0;display:block;margin:0 0 40px;perspective:1000px}
+.ka-hero-photo{position:absolute;inset:4% 4% 5% 4%;border-radius:26px 26px 90px 26px;overflow:hidden;box-shadow:0 28px 70px #0008;transform:rotateX(var(--hero-rx,0deg)) rotateY(var(--hero-ry,0deg));transition:transform .4s ease;border:1px solid #ffffff48}
+.ka-hero-photo img{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 55%}
+.ka-hero-photo::after{content:"";pointer-events:none;position:absolute;inset:0;background:linear-gradient(180deg,transparent 50%,#0c18245c)}
+.ka-motion-thread{position:absolute;inset:0;border:1px solid #e8bc6250;border-radius:50%;transform:rotate(-18deg);pointer-events:none;z-index:-1}
+.ka-motion-thread::before{content:"";position:absolute;left:12%;top:12%;width:10px;height:10px;background:#f4d78e;box-shadow:0 0 22px #fde2a5;border-radius:50%;animation:ka-travel 7s ease-in-out infinite alternate}
+@keyframes ka-travel{to{transform:translate(230px, -20px)}}
+.ka-floating-code,.ka-float-roadmap{position:absolute;border:1px solid #81999c65;border-radius:13px;background:#0d2534ed;box-shadow:0 20px 38px #0006;color:#ecf3f2;backdrop-filter:blur(18px);animation:ka-float 6s ease-in-out infinite;pointer-events:none}
+.ka-floating-code{top:0;right:-1%;padding:13px 18px;width:46%;font-size:.78rem}
+.ka-floating-code small{color:#a4b9c0;font-size:.63rem;display:block;margin:9px 0}
+.ka-floating-code pre{color:#f1e6c6;font:500 clamp(.61rem,1.1vw,.8rem)/1.6 "JetBrains Mono",monospace;margin:0;white-space:pre-wrap}
+.ka-floating-code pre span{color:#9bddc8}
+.ka-code-ready{margin-top:12px;padding-top:9px;border-top:1px solid #ffffff22;font-size:.65rem;display:flex;gap:6px;align-items:center}
+.ka-code-ready i{display:block;width:7px;height:7px;background:#a9e2be;border-radius:50%}
+.ka-float-roadmap{bottom:1%;left:-2%;padding:16px 20px;animation-delay:-3s;width:58%}
+.ka-float-roadmap b,.ka-float-roadmap span{display:block}.ka-float-roadmap b{font-size:.88rem}.ka-float-roadmap span{font-size:.71rem;color:#b6c9ce;margin:5px 0 10px}.ka-float-roadmap>div{display:flex;gap:5px}.ka-float-roadmap i{height:4px;border-radius:6px;flex:1;background:#587476}.ka-float-roadmap i:first-child{background:#e8bc62}.ka-float-roadmap i:nth-child(2){background:#9bddc8}
+.ka-home .ka-hero-foot{border-top-color:#dce8ec24;padding:24px 0 29px}.ka-home .ka-hero-foot strong{font-size:.9rem}.ka-home .ka-btn{border-radius:10px}
+.ka-home .ka-section-head h2,.ka-home .ka-lab h2,.ka-home .ka-faq h2{font-size:clamp(2.3rem,4.25vw,3.8rem);line-height:1.13}
+.ka-home .ka-program{border-radius:20px;box-shadow:0 15px 36px #14293b0d}
+.ka-home .ka-art{border-radius:0}
+.ka-home .ka-art-python{background:radial-gradient(ellipse at 70% 30%,#3a7778,#173d52 58%,#0d2438)}
+.ka-home .ka-art-ai{background:radial-gradient(ellipse at 70% 30%,#625d91,#263f59 65%,#172c40)}
+.ka-home .ka-art-course{background:radial-gradient(ellipse at 60% 30%,#607f70,#244940 60%,#142c30)}
+.ka-home .ka-journey{background:#eef1ec}
+.ka-home .ka-journey-nav button[aria-pressed=true]{background:#193e44;border-color:#193e44}
+.ka-home .ka-hero .ka-primary,.ka-home .ka-final .ka-primary{background:#e8bc62;color:#152334;border-color:#e8bc62}
+@media(max-width:900px){.ka-home .ka-wrap{width:calc(100% - 48px)}.ka-home .ka-hero h1{font-size:clamp(3rem,6.2vw,4.2rem)}.ka-floating-code{width:53%;padding:11px}.ka-float-roadmap{width:70%;padding:11px 14px}.ka-hero .ka-grid{gap:24px}.ka-home .ka-hero-foot strong{font-size:.8rem}}
+@media(max-width:640px){.ka-home .ka-wrap{width:calc(100% - 34px)}.ka-hero{padding:36px 0 0}.ka-hero .ka-grid{grid-template-columns:1fr;gap:20px}.ka-home .ka-hero h1{font-size:clamp(2.83rem,10.4vw,4.1rem)}.ka-home .ka-hero h1 br{display:block}.ka-hero .ka-lead{margin:17px 0 20px;font-size:.94rem}.ka-stage{max-height:340px;margin:0 0 18px;aspect-ratio:1.28}.ka-hero-photo{inset:3% 5% 6%;border-radius:17px 17px 50px 17px}.ka-floating-code{width:45%;right:0;top:-2%;padding:10px}.ka-floating-code pre{font-size:.63rem}.ka-float-roadmap{width:62%;bottom:0;left:0}.ka-home .ka-hero-foot{padding:16px 0;gap:10px}.ka-home .ka-hero-foot strong{font-size:.68rem}.ka-home .ka-hero-foot div span{font-size:.64rem}.ka-home .ka-stage .ka-code-ready{font-size:.58rem}.ka-home .ka-stage .ka-float-roadmap b{font-size:.7rem}.ka-home .ka-stage .ka-float-roadmap span{font-size:.62rem}}
+@media(prefers-reduced-motion:reduce){.ka-floating-code,.ka-float-roadmap,.ka-motion-thread::before{animation:none!important}.ka-hero-photo{transform:none!important}}
+.ka-stage.ka-artwork-offscreen .ka-floating-code,.ka-stage.ka-artwork-offscreen .ka-float-roadmap,.ka-stage.ka-artwork-offscreen .ka-motion-thread::before{animation-play-state:paused}
+.ka-floating-code{top:-1%;width:43%}
+@media(max-width:640px){.ka-floating-code{top:-3%;right:0;width:46%;padding:9px 10px}.ka-floating-code small{margin:6px 0}.ka-floating-code pre{font-size:.54rem;line-height:1.5}.ka-floating-code .ka-code-ready{display:none}.ka-float-roadmap{width:62%}.ka-stage{padding-top:0}}

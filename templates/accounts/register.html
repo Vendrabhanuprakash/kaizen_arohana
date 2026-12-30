@@ -7,7 +7,7 @@
     <div class="col-lg-7">
       <div class="oasis-card">
         <span class="pill-tag mb-3">Student Onboarding</span>
-        <h2 class="fw-bold mb-1">Create Your Engineering Profile</h2>
+        <h1 class="fw-bold mb-1 fs-3">Create your student account</h1>
         <p class="text-secondary mb-4">Your academic details appear directly on Offer Letters and QR-verified Certificates.</p>
 
         <form method="post" novalidate>
@@ -16,7 +16,7 @@
           <div class="row g-3">
             {% for field in form %}
               <div class="col-md-6">
-                <label class="form-label fw-semibold small text-light">{{ field.label }}</label>
+                <label for="{{ field.id_for_label }}" class="form-label fw-semibold small">{{ field.label }}</label>
                 {{ field }}
                 {% if field.help_text %}
                   <div class="form-text text-secondary small">{{ field.help_text }}</div>

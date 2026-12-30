@@ -54,11 +54,11 @@
 {% endblock %}
 {% block content %}
 <div class="container py-4">
-  <div class="oasis-card mb-4 d-flex flex-column flex-md-row justify-content-between gap-3">
+  <div class="oasis-card ka-workspace-head mb-4 d-flex flex-column flex-md-row justify-content-between gap-3">
     <div class="flex-grow-1">
       {% if track.is_test %}<span class="badge text-bg-warning">Staff-only test</span>{% endif %}
       <span class="mono small text-secondary">{{ enrollment.intern_id }} · {{ enrollment.get_status_display }}</span>
-      <h2 class="fw-bold mb-1">{{ track.title }} ({{ track.duration_weeks }} Weeks)</h2>
+      <h1 class="fw-bold mb-1 fs-2">{{ track.title }} ({{ track.duration_weeks }} Weeks)</h1>
       <p class="text-secondary small">{{ enrollment.start_date|date:"d M Y" }} – {{ enrollment.end_date|date:"d M Y" }}{% if selected_project %} · {{ selected_project.title }}{% endif %}</p>
       {% if total_count %}
       <div class="d-flex justify-content-between small mb-1"><span>Internship progress</span><strong>{{ completed_count }}/{{ total_count }} tasks · {{ progress }}%</strong></div>
@@ -332,3 +332,4 @@
   });
 </script>
 {% endblock %}
+

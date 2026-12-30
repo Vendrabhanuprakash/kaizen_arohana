@@ -4,15 +4,35 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>{% block title %}{{ SITE_BRAND_NAME }} | Engineering Courses &amp; Project Internships{% endblock %}</title>
+  <title>{% if seo_indexable %}{{ seo_title }}{% else %}{% block title %}{{ SITE_BRAND_NAME }} | Engineering Courses &amp; Project Internships{% endblock %}{% endif %}</title>
+  <meta name="description" content="{{ seo_description }}">
+  <meta name="robots" content="{% if seo_indexable %}index,follow,max-image-preview:large{% else %}noindex,follow{% endif %}">
+  <meta name="theme-color" content="#101d2c">
+  {% if seo_indexable %}
+  <link rel="canonical" href="{{ seo_canonical }}">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="{{ SITE_BRAND_NAME }}">
+  <meta property="og:title" content="{{ seo_title }}">
+  <meta property="og:description" content="{{ seo_description }}">
+  <meta property="og:url" content="{{ seo_canonical }}">
+  <meta property="og:image" content="{{ seo_image }}">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="{{ seo_title }}">
+  <meta name="twitter:description" content="{{ seo_description }}">
+  <meta name="twitter:image" content="{{ seo_image }}">
+  <script type="application/ld+json">{{ seo_json_ld|safe }}</script>
+  {% endif %}
+  <link rel="icon" type="image/svg+xml" href="{% static 'images/kaizen-icon.svg' %}">
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700;9..144,800&family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
   <link href="{% static 'css/oasis.css' %}" rel="stylesheet" />
+  <link href="{% static 'css/academy-ui.css' %}" rel="stylesheet" />
   {% block extra_head %}{% endblock %}
 </head>
-<body>
+<body class="kaizen-site">
+  <a class="ka-skip-link" href="#main-content">Skip to content</a>
   <div class="scroll-bar" id="scrollBar"></div>
 
   <!-- Custom Glassmorphic Oxford Navy Header -->
@@ -27,7 +47,7 @@
         </span>
       </a>
 
-      <nav class="site-nav-links" id="siteNavLinks">
+      <nav class="site-nav-links" id="siteNavLinks" aria-label="Primary">
         <a href="{% url 'academy:home' %}#why-us">Learning</a>
         <a href="{% url 'academy:course_list' %}" class="{% if 'courses' in request.path %}active{% endif %}">Courses</a>
         <a href="{% url 'academy:internship_list' %}" class="{% if 'internships' in request.path %}active{% endif %}">Internships</a>
@@ -124,7 +144,7 @@
   {% endif %}
 
   <!-- Main Content -->
-  <main class="flex-grow-1">
+  <main id="main-content" class="flex-grow-1 {% if request.resolver_match.url_name != 'home' %}ka-app ka-page-{{ request.resolver_match.url_name|default:'account' }}{% endif %}">
     {% block content %}{% endblock %}
   </main>
 
@@ -153,8 +173,7 @@
         <div class="col-6 col-lg-2">
           <h6 class="footer-heading">Credentials</h6>
           <ul class="list-unstyled d-flex flex-column gap-2 mb-0 small">
-            <li><a href="{% url 'academy:verify_certificate' %}">Verify Certificate</a></li>
-            <li><a href="{% url 'academy:verify_certificate' %}">Verify Offer Letter</a></li>
+            <li><a href="{% url 'academy:verify_certificate' %}">Verify a credential</a></li>
           </ul>
         </div>
 
@@ -221,4 +240,5 @@
   {% block extra_js %}{% endblock %}
 </body>
 </html>
+
 

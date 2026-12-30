@@ -2,11 +2,6 @@
 {% load static %}
 {% block title %}{{ SITE_BRAND_NAME }} | Learn, Build, Launch{% endblock %}
 {% block extra_head %}
-<meta name="description" content="Learn practical technology skills through self-paced courses and project-based virtual internships. Build a project, submit your work and earn a verifiable credential.">
-<meta property="og:title" content="{{ SITE_BRAND_NAME }} | Learn. Build. Launch.">
-<meta property="og:description" content="Free learning and structured virtual project internships for aspiring developers.">
-<meta property="og:type" content="website">
-<meta name="theme-color" content="#081b2f">
 <link rel="stylesheet" href="{% static 'css/home.css' %}">
 {% endblock %}
 {% block content %}
@@ -16,20 +11,19 @@
     <div class="ka-grid ka-wrap">
       <div class="ka-hero-copy">
         <p class="ka-eyebrow"><span></span> Courses &amp; virtual internships</p>
-        <h1 id="hero-title">Learn. <br>Build. <br><em>Launch.</em></h1>
-        <p class="ka-lead">Learn technology by doing it. Start with free lessons, build applications through guided internships, and turn your work into a portfolio you can show.</p>
+        <h1 id="hero-title">Build skills.<br>Build a <em>future.</em></h1>
+        <p class="ka-lead">Turn classroom knowledge into real-world projects. Learn programming for free, follow a guided virtual internship and build a portfolio you can confidently show.</p>
         <div class="ka-actions">
           <a class="ka-btn ka-primary" href="#internships-strap" data-catalog-link="internships">Explore internships <span aria-hidden="true">→</span></a>
           <a class="ka-btn ka-secondary" href="#courses-strap" data-catalog-link="courses">Start learning free <span aria-hidden="true">→</span></a>
         </div>
-        <p class="ka-note">No prior coding experience? Start with the basics.</p>
+        <p class="ka-note">Designed for beginners, diploma and engineering students.</p>
       </div>
       <div class="ka-stage" id="ka-stage">
-        <div class="ka-artwork-depth" aria-hidden="true"><div class="ka-hero-artwork"></div></div>
-        <div class="ka-artwork-orbit" aria-hidden="true"><i></i><i></i><i></i></div>
-        <div class="ka-orbit-label ka-orbit-one" aria-hidden="true"><span class="ka-dot"></span> Learn the foundations</div>
-        <div class="ka-orbit-label ka-orbit-two" aria-hidden="true"><span class="ka-dot"></span> Create your project</div>
-        <div class="ka-orbit-label ka-orbit-three" aria-hidden="true"><span class="ka-dot"></span> Showcase your work</div>
+        <div class="ka-hero-photo"><img src="{% static 'images/kaizen-hero.webp' %}" alt="Illustration of two students working together on a laptop" width="1100" height="825" fetchpriority="high"></div>
+        <div class="ka-motion-thread" aria-hidden="true"></div>
+        <div class="ka-floating-code" aria-hidden="true"><div class="ka-window-dots"><i></i><i></i><i></i></div><small>first_project.py</small><pre>skills = [<span>"Python"</span>]<br>skills.append(<span>"Django"</span>)<br><span>print</span>(skills)</pre><div class="ka-code-ready"><i></i> A project of your own</div></div>
+        <div class="ka-float-roadmap" aria-hidden="true"><b>Learn → Build → Submit</b><span>Daily tasks · Weekly milestones</span><div><i></i><i></i><i></i></div></div>
       </div>
     </div>
     <div class="ka-wrap ka-hero-foot">
@@ -85,7 +79,7 @@
             {% endif %}
             <div class="ka-program-bottom">
               <div class="ka-price"><small>One-time fee from</small><strong>₹{{ item.min_price }}</strong></div>
-              <a class="ka-card-link" href="{% url 'academy:internship_apply' item.slug %}" aria-label="Explore {{ item.summary.title }}">Explore program <span aria-hidden="true">→</span></a>
+              <a class="ka-card-link" href="{% url 'academy:internship_overview' item.slug %}" aria-label="Explore {{ item.summary.title }}">Explore program <span aria-hidden="true">→</span></a>
             </div>
           </div>
         </article>
@@ -102,7 +96,7 @@
             <h3>{{ course.title }}</h3>
             <p>{{ course.short_description|truncatewords:22 }}</p>
             <ul class="ka-skills"><li>Lessons</li><li>Examples</li><li>Quizzes</li></ul>
-            <div class="ka-program-bottom"><div class="ka-price"><small>Course access</small><strong>Free</strong></div><a class="ka-card-link" href="{% url 'academy:course_detail' course.slug %}" aria-label="Start {{ course.title }}">Start learning <span aria-hidden="true">→</span></a></div>
+            <div class="ka-program-bottom"><div class="ka-price"><small>Course access</small><strong>Free</strong></div><a class="ka-card-link" href="{% url 'academy:course_overview' course.slug %}" aria-label="Start {{ course.title }}">Start learning <span aria-hidden="true">→</span></a></div>
           </div>
         </article>
         {% endfor %}
@@ -112,43 +106,6 @@
       <div class="ka-catalog-footer">
         <p>Internship fees are displayed before enrollment; completion certificates are included subject to meeting the program requirements.</p>
         <div><a class="ka-text-link" href="{% url 'academy:internship_list' %}">All internships →</a><a class="ka-text-link" href="{% url 'academy:course_list' %}">All courses →</a></div>
-      </div>
-    </div>
-  </section>
-
-  <section class="ka-section ka-lab" id="why-us" aria-labelledby="lab-title">
-    <div class="ka-wrap">
-      <div class="ka-lab-head ka-reveal">
-        <div><p class="ka-eyebrow">Learn by doing</p><h2 id="lab-title">Your first line.<br><em>Your first result.</em></h2></div>
-        <p>You don't have to wait to begin. Try a small Python exercise and see how a change in your code changes the result.</p>
-      </div>
-      <div class="ka-lab-grid ka-reveal">
-        <div class="ka-lab-lesson">
-          <div>
-            <p class="ka-lab-caption">Interactive Python exercise</p>
-            <h3>Make a program think.</h3>
-            <p>Choose a score. The program checks whether it's at least 50 and prints a result.</p>
-          </div>
-          <div class="ka-lab-input" id="ka-lab-input" hidden>
-            <label for="ka-score">Score <output id="ka-score-value" for="ka-score">65</output></label>
-            <input id="ka-score" type="range" min="0" max="100" value="65" step="1">
-            <div class="ka-score-limits"><span>0</span><span>50 · Pass mark</span><span>100</span></div>
-          </div>
-          <button type="button" id="ka-run-example" class="ka-btn ka-primary" hidden><span class="ka-run-symbol" aria-hidden="true"></span> Run example</button>
-          <p class="ka-lab-note">A guided browser example, not a full Python interpreter.</p>
-          <a class="ka-lab-link" href="{% url 'academy:course_list' %}">Explore free coding lessons <span aria-hidden="true">→</span></a>
-        </div>
-        <div class="ka-lab-screen">
-          <div class="ka-editor-toolbar"><div class="ka-window-dots" aria-hidden="true"><i></i><i></i><i></i></div><span>grade.py</span><span class="ka-editor-language">Python</span></div>
-          <div class="ka-code-pane" aria-label="Python example code">
-            <pre><code><span><i>1</i>score = <b id="ka-code-score">65</b></span><span><i>2</i></span><span><i>3</i><em>if</em> score &gt;= <b>50</b>:</span><span><i>4</i>    <u>print</u>(<strong>"Passed!"</strong>)</span><span><i>5</i><em>else</em>:</span><span><i>6</i>    <u>print</u>(<strong>"Try again."</strong>)</span></code></pre>
-            <div class="ka-code-lines" aria-hidden="true"></div>
-          </div>
-          <div class="ka-output-panel">
-            <div class="ka-output-heading"><span>Output</span><span class="ka-output-state" id="ka-output-state"><i></i> Example result</span></div>
-            <output id="ka-code-result" aria-live="polite"><span class="ka-prompt-symbol" aria-hidden="true">›</span> Passed!</output>
-          </div>
-        </div>
       </div>
     </div>
   </section>
@@ -198,6 +155,43 @@
     </div>
   </section>
 
+  <section class="ka-section ka-lab" id="why-us" aria-labelledby="lab-title">
+    <div class="ka-wrap">
+      <div class="ka-lab-head ka-reveal">
+        <div><p class="ka-eyebrow">Learn by doing</p><h2 id="lab-title">Your first line.<br><em>Your first result.</em></h2></div>
+        <p>You don't have to wait to begin. Try a small Python exercise and see how a change in your code changes the result.</p>
+      </div>
+      <div class="ka-lab-grid ka-reveal">
+        <div class="ka-lab-lesson">
+          <div>
+            <p class="ka-lab-caption">Interactive Python exercise</p>
+            <h3>Make a program think.</h3>
+            <p>Choose a score. The program checks whether it's at least 50 and prints a result.</p>
+          </div>
+          <div class="ka-lab-input" id="ka-lab-input" hidden>
+            <label for="ka-score">Score <output id="ka-score-value" for="ka-score">65</output></label>
+            <input id="ka-score" type="range" min="0" max="100" value="65" step="1">
+            <div class="ka-score-limits"><span>0</span><span>50 · Pass mark</span><span>100</span></div>
+          </div>
+          <button type="button" id="ka-run-example" class="ka-btn ka-primary" hidden><span class="ka-run-symbol" aria-hidden="true"></span> Run example</button>
+          <p class="ka-lab-note">A guided browser example, not a full Python interpreter.</p>
+          <a class="ka-lab-link" href="{% url 'academy:course_list' %}">Explore free coding lessons <span aria-hidden="true">→</span></a>
+        </div>
+        <div class="ka-lab-screen">
+          <div class="ka-editor-toolbar"><div class="ka-window-dots" aria-hidden="true"><i></i><i></i><i></i></div><span>grade.py</span><span class="ka-editor-language">Python</span></div>
+          <div class="ka-code-pane" aria-label="Python example code">
+            <pre><code><span><i>1</i>score = <b id="ka-code-score">65</b></span><span><i>2</i></span><span><i>3</i><em>if</em> score &gt;= <b>50</b>:</span><span><i>4</i>    <u>print</u>(<strong>"Passed!"</strong>)</span><span><i>5</i><em>else</em>:</span><span><i>6</i>    <u>print</u>(<strong>"Try again."</strong>)</span></code></pre>
+            <div class="ka-code-lines" aria-hidden="true"></div>
+          </div>
+          <div class="ka-output-panel">
+            <div class="ka-output-heading"><span>Output</span><span class="ka-output-state" id="ka-output-state"><i></i> Example result</span></div>
+            <output id="ka-code-result" aria-live="polite"><span class="ka-prompt-symbol" aria-hidden="true">›</span> Passed!</output>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
   <section class="ka-verify" id="verify-section" aria-labelledby="verify-title">
     <div class="ka-verify-glow" aria-hidden="true"></div>
     <div class="ka-wrap ka-verify-grid">
@@ -229,3 +223,4 @@
 {% block extra_js %}
 <script src="{% static 'js/home-interactions.js' %}" defer></script>
 {% endblock %}
+

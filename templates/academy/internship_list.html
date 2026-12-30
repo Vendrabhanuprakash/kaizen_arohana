@@ -1,21 +1,24 @@
 {% extends "base.html" %}
 {% block title %}Internships | {{ SITE_BRAND_NAME }}{% endblock %}
 {% block content %}
+<section class="ka-banner"><div class="container ka-banner-inner">
+<div><a class="ka-breadcrumb" href="{% url 'academy:home' %}">Home / Internships</a><h1>Internships built around <em>real projects.</em></h1><p>Choose a technical field, compare durations and follow a guided roadmap from your first task to your final capstone.</p><div class="ka-quickfacts"><span>Virtual internships</span><span>Daily learning</span><span>Weekly GitHub evidence</span></div></div>
+<div class="ka-banner-art" aria-hidden="true"><div class="ka-art-ring"></div><div class="ka-art-cube">&lt;/&gt;</div></div>
+</div></section>
 <div class="container py-5">
-  <span class="pill-tag mb-2">Project-Based Internships</span>
-  <h1 class="fw-bold mb-2">Internships</h1>
-  <p class="text-secondary mb-4">Choose an internship to explore its available durations and apply.</p>
   <div class="row g-4">
     {% for item in programs %}
     <div class="col-lg-6">
-      <div class="oasis-card h-100 d-flex flex-column">
+      <div class="oasis-card ka-catalog-card h-100 d-flex flex-column">
+        <div class="ka-card-visual{% if item.is_genai %} ka-ai-visual{% endif %}" aria-hidden="true"><small>{{ item.summary.domain }}</small><div class="ka-card-object">{% if item.is_genai %}AI{% else %}&lt;/&gt;{% endif %}</div></div>
+        <div class="ka-card-content">
         <span class="pill-tag mb-3 align-self-start">{{ item.summary.domain }}</span>
         <h2 class="fw-bold">{{ item.summary.title }}</h2>
         <p class="text-secondary">{{ item.summary.overview }}</p>
         <div class="d-flex flex-wrap gap-2 mb-3">
           {% for duration in item.durations %}<span class="badge border text-secondary">{{ duration }} weeks available</span>{% endfor %}
         </div>
-        <ul class="text-secondary small">
+        <ul class="ka-checklist small">
           {% if item.is_genai %}
           <li>Build one responsible AI application through practical daily tasks.</li>
           <li>Learn model APIs, prompting, RAG, evaluation and secure deployment.</li>
@@ -26,7 +29,8 @@
           <li>Submit GitHub evidence each week and receive mentor review.</li>
           <li>One-time duration-based fee includes the offer letter and completion certificate.</li>
         </ul>
-        <a href="{% url 'academy:internship_apply' item.slug %}" class="btn btn-malachite w-100 mt-auto">Explore {{ item.summary.title }}</a>
+        <a href="{% url 'academy:internship_overview' item.slug %}" class="btn btn-malachite w-100 mt-auto">View program &amp; fee options →</a>
+        </div>
       </div>
     </div>
     {% endfor %}
@@ -48,3 +52,4 @@
   </div>
 </div>
 {% endblock %}
+

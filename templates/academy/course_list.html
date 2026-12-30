@@ -2,22 +2,11 @@
 {% block title %}Courses | {{ SITE_BRAND_NAME }}{% endblock %}
 
 {% block content %}
+<section class="ka-banner"><div class="container ka-banner-inner">
+<div><a class="ka-breadcrumb" href="{% url 'academy:home' %}">Home / Courses</a><h1>Learn the skills.<br><em>At your pace.</em></h1><p>Explore free engineering and programming courses with practical examples, structured modules and quizzes.</p><div class="ka-quickfacts"><span>Self-paced learning</span><span>{{ courses|length }} matching course{{ courses|length|pluralize }}</span></div></div>
+<div class="ka-banner-art" aria-hidden="true"><div class="ka-art-ring"></div><div class="ka-art-cube">&lt;/&gt;</div></div>
+</div></section>
 <div class="container py-5">
-  <!-- Header Banner -->
-  <div class="d-flex flex-column flex-lg-row justify-content-between align-items-lg-end gap-3 mb-4">
-    <div>
-      <span class="pill-tag mb-2">Self-Paced Curriculum</span>
-      <h1 class="fw-bold display-6 mb-2">Engineering Courses</h1>
-      <p class="text-secondary mb-0" style="max-width: 640px;">
-        Structured technical modules with practical code examples, section assessments, and QR-verifiable certificates.
-      </p>
-    </div>
-    <div class="meta-chip py-2 px-3">
-      <span style="color: var(--accent-malachite);">●</span>
-      <span>{{ courses|length }} Active Course{{ courses|length|pluralize }}</span>
-    </div>
-  </div>
-
   <!-- Domain Filter & Search Bar -->
   <form method="get" class="oasis-card mb-4 p-3">
     <div class="row g-3 align-items-center">
@@ -35,7 +24,7 @@
       </div>
       <div class="col-lg-5 d-flex gap-2">
         {% if selected_domain %}<input type="hidden" name="domain" value="{{ selected_domain }}" />{% endif %}
-        <input type="text" name="q" value="{{ query }}" placeholder="Search by topic, framework, or keyword..." class="form-control form-control-sm form-control-oasis" />
+        <input type="text" name="q" value="{{ query }}" aria-label="Search courses" placeholder="Search courses" class="form-control form-control-sm form-control-oasis" />
         <button type="submit" class="btn btn-malachite btn-sm px-3">Filter</button>
         {% if selected_domain or query %}
           <a href="{% url 'academy:course_list' %}" class="btn btn-outline-oasis btn-sm">Reset</a>
@@ -48,13 +37,15 @@
   <div class="row g-4">
     {% for course in courses %}
       <div class="col-md-6 col-lg-4">
-        <div class="course-card-pro h-100 d-flex flex-column">
+        <div class="course-card-pro ka-catalog-card h-100 d-flex flex-column">
+          <div class="ka-card-visual" aria-hidden="true"><small>{{ course.domain }}</small><div class="ka-card-object">&gt;_</div></div>
+          <div class="ka-card-content">
           <div class="d-flex justify-content-between align-items-center mb-3">
             <span class="pill-tag">{{ course.domain }}</span>
             <span class="mono small text-secondary">~{{ course.estimated_hours }} hrs</span>
           </div>
 
-          <h4 class="fw-bold mb-2 text-white">{{ course.title }}</h4>
+          <h2 class="fw-bold mb-2">{{ course.title }}</h2>
           <p class="text-secondary small flex-grow-1 mb-4">{{ course.short_description }}</p>
 
           <!-- Curriculum Breakdown Chips -->
@@ -64,15 +55,11 @@
             <span class="meta-chip" style="color: var(--accent-malachite);">QR Certificate</span>
           </div>
 
-          {% if user.is_authenticated %}
-            <a href="{% url 'academy:course_detail' course.slug %}" class="btn btn-malachite w-100">
-              Open Course Workspace →
-            </a>
-          {% else %}
-            <a href="{% url 'accounts:login' %}?next={% url 'academy:course_detail' course.slug %}" class="btn btn-outline-oasis w-100">
-              Log in to Open Workspace →
-            </a>
+          {% if course.is_test %}<a href="{% url 'academy:course_detail' course.slug %}" class="btn btn-outline-oasis w-100">Open staff test →</a>{% else %}
+          <a href="{% url 'academy:course_overview' course.slug %}" class="btn btn-malachite w-100">View curriculum →</a>
+          {% if user.is_authenticated %}<a href="{% url 'academy:course_detail' course.slug %}" class="btn btn-outline-oasis mt-2">Open workspace</a>{% endif %}
           {% endif %}
+          </div>
         </div>
       </div>
     {% empty %}

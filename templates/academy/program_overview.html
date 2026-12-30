@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% block title %}{{ seo_title }}{% endblock %}
+{% block content %}
+<section class="ka-banner">
+  <div class="container ka-banner-inner">
+    <div>
+      {% if course %}
+      <a class="ka-breadcrumb" href="{% url 'academy:course_list' %}">Courses / {{ course.domain }}</a>
+      <h1>{{ course.title }}</h1>
+      <p>{{ course.short_description }}</p>
+      <div class="ka-quickfacts"><span>Free learning</span><span>Approx. {{ course.estimated_hours }} hours</span><span>Self-paced</span></div>
+      {% else %}
+      <a class="ka-breadcrumb" href="{% url 'academy:internship_list' %}">Virtual internships / {{ track.domain }}</a>
+      <h1>{{ track.title }} <em>Internship</em></h1>
+      <p>{{ track.overview }}</p>
+      <div class="ka-quickfacts"><span>Project-based</span><span>Virtual</span><span>Weekly GitHub submissions</span></div>
+      {% endif %}
+    </div>
+    <div class="ka-banner-art" aria-hidden="true"><div class="ka-art-ring"></div><div class="ka-art-cube">{% if is_genai %}AI{% else %}&lt;/&gt;{% endif %}</div></div>
+  </div>
+</section>
+<div class="container py-5">
+  <div class="row g-4 align-items-start">
+    <div class="col-lg-8">
+      {% if course %}
+      <h2 class="ka-section-title">Course curriculum</h2>
+      <div class="oasis-card p-0 overflow-hidden">
+        {% for section in course.sections.all %}
+        <div class="ka-module-row"><span>{{ forloop.counter|stringformat:"02d" }}</span><h3>{{ section.title }}</h3></div>
+        {% empty %}<p class="p-4 mb-0">The curriculum is being prepared.</p>{% endfor %}
+      </div>
+      {% else %}
+      <h2 class="ka-section-title">What you'll work on</h2>
+      <div class="oasis-card mb-4">
+        {% if is_genai %}<p>Develop an AI-powered project using model APIs, prompts, retrieval, evaluation and deployment.</p>{% else %}<p>Build a functional full stack web application using Python, Django, frontend development and databases.</p>{% endif %}
+        <ul class="ka-checklist"><li>Learn the foundations and set up your tools.</li><li>Build your chosen project through guided daily tasks.</li><li>Submit GitHub evidence each week.</li><li>Complete the final capstone and program requirements.</li></ul>
+      </div>
+      <h2 class="ka-section-title">Choose a duration</h2>
+      <div class="ka-plan-grid">
+        {% for option in tracks %}
+        <article class="oasis-card ka-plan"><h3>{{ option.duration_weeks }} weeks</h3><strong>₹{{ option.enrollment_price_inr }}</strong><p>One-time enrollment fee</p><span>{{ option.milestones.count }} weekly milestones</span></article>
+        {% endfor %}
+      </div>
+      {% endif %}
+    </div>
+    <aside class="col-lg-4">
+      <div class="oasis-card ka-sticky-cta">
+        {% if course %}
+        <h2>Start learning</h2><p>Read lessons, try practical examples and complete module assessments.</p>
+        <a class="btn btn-malachite w-100" href="{% url 'academy:course_detail' course.slug %}">{% if user.is_authenticated %}Open course{% else %}Sign in to start{% endif %} →</a>
+        {% else %}
+        <h2>Ready to build?</h2><p>Choose your duration, complete your academic profile and review the fee before checkout.</p>
+        <a class="btn btn-malachite w-100" href="{% url 'academy:internship_apply' program_slug %}">Choose duration &amp; apply →</a>
+        <p class="small text-secondary mt-3 mb-0">A completion certificate is issued when the program requirements are met. Check academic credit with your college.</p>
+        {% endif %}
+      </div>
+    </aside>
+  </div>
+</div>
+{% endblock %}

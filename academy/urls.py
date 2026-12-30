@@ -1,19 +1,23 @@
 from django.urls import path
-from . import views, payments, credential_pdfs, internship_payments
+from . import views, payments, credential_pdfs, internship_payments, public_pages
 
 app_name = "academy"
 
 urlpatterns = [
+    path("robots.txt", public_pages.robots, name="robots"),
+    path("sitemap.xml", public_pages.sitemap, name="sitemap"),
     path("", views.home_view, name="home"),
     path("dashboard/", views.dashboard_view, name="dashboard"),
     # Self-Paced Courses (Modules + Section Quiz)
     path("courses/", views.course_list_view, name="course_list"),
     path("courses/run-code/", views.run_code_view, name="run_code"),
+    path("programs/courses/<slug:course_slug>/", public_pages.course_overview, name="course_overview"),
     path("courses/<slug:course_slug>/", views.course_detail_view, name="course_detail"),
     path("courses/<slug:course_slug>/<slug:lesson_slug>/", views.lesson_detail_view, name="lesson_detail"),
     path("courses/<slug:course_slug>/section/<int:section_id>/quiz/", views.section_quiz_view, name="section_quiz"),
     # Internships (EduSkills-style Weekly Timeline + Final Capstone Submission)
     path("internships/", views.internship_list_view, name="internship_list"),
+    path("internships/<slug:program>/overview/", public_pages.internship_overview, name="internship_overview"),
     path("internships/<slug:program>/apply/", views.internship_apply_view, name="internship_apply"),
     path("internships/<slug:slug>/enroll/", views.internship_enroll_view, name="internship_enroll"),
     path("internships/<slug:slug>/checkout/", internship_payments.checkout, name="internship_checkout"),
@@ -30,3 +34,4 @@ urlpatterns = [
     path("certificate/<str:cert_id>/", views.certificate_view, name="certificate_detail"),
     path("verify/", views.verify_certificate_view, name="verify_certificate"),
 ]
+

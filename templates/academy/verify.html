@@ -7,7 +7,7 @@
     <div class="col-lg-7">
       <div class="oasis-card mb-4">
         <span class="pill-tag mb-2">Public Verification Registry</span>
-        <h2 class="fw-bold mb-2">Verify Offer Letter or Certificate</h2>
+        <h1 class="fw-bold mb-2 fs-3">Verify a credential</h1>
         <p class="text-secondary small mb-3">
           Enter a Certificate ID (<span class="mono">KA-CRT-...</span> / <span class="mono">KA-CRS-...</span>) or Intern ID (<span class="mono">KA-INT-...</span>).
         </p>
@@ -29,7 +29,7 @@
               {{ cert.student.profile.college_name }} · Roll No: <span class="mono text-light">{{ cert.student.profile.roll_number }}</span> · {{ cert.student.profile.branch }}
             </p>
 
-            <div class="p-3 rounded mb-3" style="background: #050E09; border: 1px solid var(--border-forest);">
+            <div class="p-3 rounded mb-3" style="background: #edf3ef; border: 1px solid #dce5e2;">
               <div class="small text-secondary">Credential Type</div>
               <div class="fw-bold text-light mb-2">{{ cert.get_cert_type_display }}</div>
               <div class="small text-secondary">Program Title</div>

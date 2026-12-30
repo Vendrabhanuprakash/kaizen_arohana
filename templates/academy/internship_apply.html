@@ -8,7 +8,7 @@
   <div class="row g-4">
     {% for track in tracks %}
       <div class="col-lg-4 col-md-6">
-        <div class="oasis-card h-100 d-flex flex-column">
+        <div class="oasis-card ka-plan-choice{% if track.duration_weeks == 12 %} ka-recommended{% endif %} h-100 d-flex flex-column">
           <h2 class="fw-bold">{{ track.duration_weeks }} Weeks</h2>
           <p class="text-secondary">
             {% if is_genai %}
@@ -19,7 +19,7 @@
           </p>
           {% if track.duration_weeks == 12 %}<span class="badge bg-success align-self-start mb-2">Recommended</span>{% endif %}
           <div class="small mb-3"><strong>{{ track.milestones.count }}</strong> weekly project milestones · daily tasks and weekly submissions</div>
-          <p class="small"><strong>₹{{ track.enrollment_price_inr }}</strong> one-time fee · certificate included</p>
+          <p><strong class="fs-2">₹{{ track.enrollment_price_inr }}</strong><span class="d-block small text-secondary">One-time fee · certificate included after completion</span></p>
           <div class="mt-auto">
           {% if track.id in user_enrolled_ids %}
             <a class="btn btn-outline-oasis w-100" href="{% url 'academy:internship_workspace' track.slug %}">Open {{ track.duration_weeks }}-week Workspace</a>
@@ -35,3 +35,4 @@
   </div>
 </div>
 {% endblock %}
+
