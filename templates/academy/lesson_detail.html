@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% load static %}
 {% block title %}{{ lesson.title }} — {{ course.title }} | {{ SITE_BRAND_NAME }}{% endblock %}
 
 {% block content %}
@@ -287,6 +288,7 @@
   }
 </style>
 
+<script src="{% static 'js/compiler.js' %}"></script>
 <script>
 document.addEventListener("DOMContentLoaded", () => {
   document.querySelectorAll(".progress-oasis-bar[data-progress]").forEach((bar) => {
@@ -298,9 +300,7 @@ document.addEventListener("DOMContentLoaded", () => {
     return match ? decodeURIComponent(match[2]) : "";
   }
 
-  const csrfToken =
-    document.querySelector("[name=csrfmiddlewaretoken]")?.value || getCookie("csrftoken");
-  const runUrl = "{% url 'academy:run_code' %}";
+
 
   function isHtmlSnippet(text) {
     const trimmed = text.trim();
@@ -347,9 +347,35 @@ document.addEventListener("DOMContentLoaded", () => {
 
       const initialCode = pre.innerText || "";
       const htmlMode = isHtmlSnippet(initialCode);
-
       sandboxCard = document.createElement("div");
       sandboxCard.className = "split-sandbox-card";
+      if (!htmlMode) {
+        const notice = document.createElement("p");
+        notice.className = "p-3 mb-0";
+        notice.textContent = "Choose a language to open OneCompiler. Code is sent to that separate service only when you open it. Never enter secrets or personal data. SQL, shell and incomplete snippets should be run locally.";
+        const controls = document.createElement("div");
+        controls.className = "d-flex flex-wrap gap-2 p-3";
+        const picker = document.createElement("select");
+        picker.className = "form-select";
+        picker.style.maxWidth = "180px";
+        picker.setAttribute("aria-label", "Compiler language");
+        for (const [value, label] of [["python","Python"],["java","Java"],["c","C"],["cpp","C++"]]) {
+          const option = new Option(label,value);
+          picker.add(option);
+        }
+        if (/\bpublic\s+class\b/.test(initialCode)) picker.value = "java";
+        const launch = document.createElement("button");
+        launch.type = "button";
+        launch.className = "btn btn-malachite";
+        launch.textContent = "Open compiler with this snippet";
+        const mount = document.createElement("div");
+        launch.addEventListener("click", () => window.kaCreateCompiler(mount,picker.value,initialCode));
+        controls.append(picker,launch);
+        sandboxCard.append(notice,controls,mount);
+        block.insertAdjacentElement("afterend", sandboxCard);
+        tryBtn.classList.add("active");
+        return;
+      }
 
       const header = document.createElement("div");
       header.className = "split-sandbox-header";
@@ -434,42 +460,6 @@ document.addEventListener("DOMContentLoaded", () => {
           return;
         }
 
-        runBtn.disabled = true;
-        runBtn.textContent = "Running...";
-        if (consoleBox) {
-          consoleBox.style.color = "#f8f5f0";
-          consoleBox.textContent = "Executing...";
-        }
-
-        try {
-          const response = await fetch(runUrl, {
-            method: "POST",
-            headers: {
-              "Content-Type": "application/json",
-              "X-CSRFToken": csrfToken,
-            },
-            body: JSON.stringify({ code: editor.value }),
-          });
-          const data = await response.json();
-
-          if (consoleBox) {
-            if (data.status === "ok") {
-              consoleBox.style.color = "#86efac";
-              consoleBox.textContent = data.output || "(Program finished with no output)";
-            } else {
-              consoleBox.style.color = "#fca5a5";
-              consoleBox.textContent = data.error || data.output || "Execution error.";
-            }
-          }
-        } catch (err) {
-          if (consoleBox) {
-            consoleBox.style.color = "#fca5a5";
-            consoleBox.textContent = "Network or server error while running code.";
-          }
-        } finally {
-          runBtn.disabled = false;
-          runBtn.textContent = "▶ Run Code";
-        }
       });
 
       grid.appendChild(leftPane);

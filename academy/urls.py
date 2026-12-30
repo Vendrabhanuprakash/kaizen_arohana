@@ -1,5 +1,5 @@
 from django.urls import path
-from . import views, payments, credential_pdfs, internship_payments, public_pages
+from . import views, payments, credential_pdfs, internship_payments, public_pages, student_tools
 
 app_name = "academy"
 
@@ -7,6 +7,8 @@ urlpatterns = [
     path("robots.txt", public_pages.robots, name="robots"),
     path("sitemap.xml", public_pages.sitemap, name="sitemap"),
     path("", views.home_view, name="home"),
+    path("career-planner/", student_tools.pathway, name="pathway"),
+    path("coding-lab/", student_tools.compiler, name="compiler"),
     path("dashboard/", views.dashboard_view, name="dashboard"),
     # Self-Paced Courses (Modules + Section Quiz)
     path("courses/", views.course_list_view, name="course_list"),
