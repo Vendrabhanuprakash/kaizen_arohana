@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% load static %}
 {% block title %}Internships | {{ SITE_BRAND_NAME }}{% endblock %}
 {% block content %}
 <section class="ka-banner"><div class="container ka-banner-inner">
@@ -50,6 +51,7 @@
     {% endfor %}
     {% if not programs and not test_tracks %}<p class="text-secondary">No internships are currently open.</p>{% endif %}
   </div>
+  <p class="text-end small mt-3 mb-0"><a class="text-secondary" href="{% static 'images/programs/credits.html' %}">Image credits</a></p>
 </div>
 {% endblock %}
 

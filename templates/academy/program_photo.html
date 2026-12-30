@@ -4,7 +4,10 @@
   {% elif item.slug == 'python-full-stack' %}<img class="ka-program-photo" src="{% static 'images/programs/full-stack.webp' %}" alt="" width="768" height="432" loading="lazy" decoding="async">
   {% else %}<img class="ka-program-photo" src="{% static 'images/programs/programming.webp' %}" alt="" width="768" height="432" loading="lazy" decoding="async">{% endif %}
 {% elif course %}
-  {% if course.slug == 'sql-data-foundations' or course.slug == 'data-analysis-foundations' %}<img class="ka-program-photo" src="{% static 'images/programs/data-analysis.webp' %}" alt="" width="768" height="432" loading="lazy" decoding="async">
-  {% elif course.slug == 'web-development-foundations' %}<img class="ka-program-photo" src="{% static 'images/programs/full-stack.webp' %}" alt="" width="768" height="432" loading="lazy" decoding="async">
+  {% if course.slug == 'java-foundations' %}<img class="ka-program-photo" src="{% static 'images/programs/java.webp' %}" alt="" width="768" height="432" loading="lazy" decoding="async">
+  {% elif course.slug == 'sql-data-foundations' %}<img class="ka-program-photo" src="{% static 'images/programs/sql.webp' %}" alt="" width="768" height="432" loading="lazy" decoding="async">
+  {% elif course.slug == 'data-analysis-foundations' %}<img class="ka-program-photo" src="{% static 'images/programs/data-analysis.webp' %}" alt="" width="768" height="432" loading="lazy" decoding="async">
+  {% elif course.slug == 'web-development-foundations' %}<img class="ka-program-photo" src="{% static 'images/programs/web-development.webp' %}" alt="" width="768" height="432" loading="lazy" decoding="async">
+  {% elif 'python' in course.slug %}<img class="ka-program-photo" src="{% static 'images/programs/python.webp' %}" alt="" width="768" height="432" loading="lazy" decoding="async">
   {% else %}<img class="ka-program-photo" src="{% static 'images/programs/programming.webp' %}" alt="" width="768" height="432" loading="lazy" decoding="async">{% endif %}
 {% endif %}

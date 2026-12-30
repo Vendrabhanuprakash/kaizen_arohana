@@ -96,7 +96,7 @@
       <p class="ka-results" id="ka-results" aria-live="polite" hidden></p>
       <p class="ka-empty" id="ka-no-results" {% if programs or featured_courses %}hidden{% endif %} role="status">No matching featured programs. Try another search or browse the full catalog below.</p>
       <div class="ka-catalog-footer">
-        <p>Internship fees are displayed before enrollment; completion certificates are included subject to meeting the program requirements.</p>
+        <p>Internship fees are displayed before enrollment; completion certificates are included subject to meeting the program requirements. <a href="{% static 'images/programs/credits.html' %}" class="ka-text-link">Image credits</a></p>
         <div><a class="ka-text-link" href="{% url 'academy:internship_list' %}">All internships →</a><a class="ka-text-link" href="{% url 'academy:course_list' %}">All courses →</a></div>
       </div>
     </div>
