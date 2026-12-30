@@ -14,7 +14,7 @@ class StudentToolsTests(TestCase):
 
     def test_public_tools(self):
         homepage = self.client.get("/")
-        self.assertContains(homepage, "Learn today.")
+        self.assertContains(homepage, "Turn curiosity")
         self.assertContains(homepage, "Core Java Foundations")
         self.assertContains(self.client.get(reverse("academy:compiler")), "OneCompiler")
         page = self.client.get(reverse("academy:pathway"), {"goal":"data","hours":"10"})

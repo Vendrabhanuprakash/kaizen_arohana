@@ -7,7 +7,7 @@
   <title>{% if seo_indexable %}{{ seo_title }}{% else %}{% block title %}{{ SITE_BRAND_NAME }} | Engineering Courses &amp; Project Internships{% endblock %}{% endif %}</title>
   <meta name="description" content="{{ seo_description }}">
   <meta name="robots" content="{% if seo_indexable %}index,follow,max-image-preview:large{% else %}noindex,follow{% endif %}">
-  <meta name="theme-color" content="#182640">
+  <meta name="theme-color" content="#17443a">
   {% if seo_indexable %}
   <link rel="canonical" href="{{ seo_canonical }}">
   <meta property="og:type" content="website">
@@ -36,12 +36,11 @@
   <a class="ka-skip-link" href="#main-content">Skip to content</a>
   <div class="scroll-bar" id="scrollBar"></div>
 
-  <!-- Custom Glassmorphic Oxford Navy Header -->
-  <!-- Custom Glassmorphic Oxford Navy Header -->
+  <!-- Main navigation -->
   <header class="site-header" id="siteHeader">
     <div class="container site-nav-wrap">
       <a class="brand-lockup" href="{% url 'academy:home' %}">
-        <span class="brand-crest mono">{{ SITE_BRAND_NAME|slice:":2"|upper }}</span>
+        <span class="brand-crest mono" aria-hidden="true">K</span>
         <span class="brand-title">
           <strong>{{ SITE_BRAND_NAME }}</strong>
           <span>Engineering Academy</span>
@@ -53,14 +52,14 @@
         <a href="{% url 'academy:course_list' %}" class="{% if 'courses' in request.path %}active{% endif %}">Courses</a>
         <a href="{% url 'academy:internship_list' %}" class="{% if 'internships' in request.path %}active{% endif %}">Internships</a>
         <a href="{% url 'academy:compiler' %}">Coding lab</a>
-        <a href="{% url 'academy:verify_certificate' %}" class="{% if request.resolver_match.url_name == 'verify_certificate' %}active{% endif %}">Verify credential</a>
+        <a href="{% url 'academy:verify_certificate' %}" class="{% if request.resolver_match.url_name == 'verify_certificate' %}active{% endif %}">Verify certificate</a>
       </nav>
 
       <div class="site-nav-actions">
         {% if user.is_authenticated %}
           <a href="{% url 'academy:dashboard' %}" class="btn btn-glass-light btn-sm {% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}">Dashboard</a>
 
-          <!-- Compact Gold Avatar Dropdown -->
+          <!-- Account menu -->
           <div class="dropdown">
             <button
               class="avatar-dropdown-toggle"
@@ -101,22 +100,21 @@
             </ul>
           </div>
         {% else %}
-          <a href="{% url 'accounts:login' %}" class="btn btn-glass-light btn-sm">Log In</a>
-          <a href="{% url 'accounts:register' %}" class="btn btn-gold btn-sm">Register Free</a>
+          <a href="{% url 'accounts:login' %}" class="btn btn-glass-light btn-sm">Log in</a>
+          <a href="{% url 'accounts:register' %}" class="btn btn-gold btn-sm">Join for free</a>
         {% endif %}
       </div>
 
       <button type="button" class="site-mobile-btn" id="siteMobileBtn" aria-label="Toggle Menu" aria-expanded="false" aria-controls="siteMobileDrawer">&#9776;</button>
     </div>
 
-    <!-- Mobile Drawer -->
-    <!-- Mobile Drawer -->
+    <!-- Mobile navigation -->
     <div class="site-mobile-drawer" id="siteMobileDrawer">
       <a href="{% url 'academy:pathway' %}">Career planner</a>
       <a href="{% url 'academy:course_list' %}">Courses</a>
       <a href="{% url 'academy:internship_list' %}">Internships</a>
       <a href="{% url 'academy:compiler' %}">Coding lab</a>
-      <a href="{% url 'academy:verify_certificate' %}">Verify credential</a>
+      <a href="{% url 'academy:verify_certificate' %}">Verify certificate</a>
       <hr style="border-color: rgba(255,255,255,0.12);" />
       {% if user.is_authenticated %}
         <a href="{% url 'academy:dashboard' %}">Dashboard</a>
@@ -126,8 +124,8 @@
           <button type="submit" class="btn btn-gold btn-sm w-100">Logout</button>
         </form>
       {% else %}
-        <a href="{% url 'accounts:login' %}">Log In</a>
-        <a href="{% url 'accounts:register' %}" class="btn btn-gold btn-sm mt-2">Register Free</a>
+        <a href="{% url 'accounts:login' %}">Log in</a>
+        <a href="{% url 'accounts:register' %}" class="btn btn-gold btn-sm mt-2">Join for free</a>
       {% endif %}
     </div>
   </header>
@@ -185,7 +183,7 @@
               <li><a href="{% url 'academy:dashboard' %}">Student Dashboard</a></li>
               <li><a href="{% url 'accounts:profile' %}">Academic Profile</a></li>
             {% else %}
-              <li><a href="{% url 'accounts:register' %}">Register Free Account</a></li>
+              <li><a href="{% url 'accounts:register' %}">Join for free Account</a></li>
               <li><a href="{% url 'accounts:login' %}">Student Login</a></li>
             {% endif %}
           </ul>

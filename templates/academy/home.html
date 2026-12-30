@@ -2,47 +2,64 @@
 {% load static %}
 {% block title %}{{ SITE_BRAND_NAME }} | Learn skills. Build your career.{% endblock %}
 {% block content %}
-<div class="ka-v2">
-  <section class="k2-hero">
-    <div class="k2-wrap k2-hero-grid">
-      <div>
-        <p class="k2-overline">For students, at every stage</p>
-        <h1>Learn today.<br><span>Build your tomorrow.</span></h1>
-        <p class="k2-lead">Take free, self-paced technical courses, practise code, build portfolio projects and earn verifiable credentials. Choose an internship when you're ready for structured project work.</p>
-        <div class="k2-actions"><a class="k2-primary" href="{% url 'academy:course_list' %}">Explore free courses</a><a class="k2-secondary" href="{% url 'academy:pathway' %}">Plan my career <span aria-hidden="true">→</span></a></div>
+<div class="academy-front">
+  <section class="af-hero">
+    <div class="af-wrap af-hero-grid">
+      <div class="af-hero-copy">
+        <p class="af-kicker">Learning for the real world</p>
+        <h1>Turn curiosity<br>into <em>capability.</em></h1>
+        <p class="af-lead">Learn practical technology skills, build projects you can show, and earn credentials that anyone can verify.</p>
+        <form action="{% url 'academy:course_list' %}" method="get" class="af-search" role="search">
+          <label for="home-search" class="visually-hidden">Find a course</label><span class="af-search-icon" aria-hidden="true"></span>
+          <input id="home-search" name="q" type="search" placeholder="What do you want to learn?">
+          <button type="submit" class="af-btn">Explore <span aria-hidden="true">→</span></button>
+        </form>
+        <p class="af-popular">Popular: <a href="{% url 'academy:course_list' %}?q=Python">Python</a><a href="{% url 'academy:course_list' %}?q=Java">Java</a><a href="{% url 'academy:course_list' %}?q=Data">Data analytics</a></p>
+        <div class="af-hero-links"><a href="{% url 'academy:course_list' %}" class="af-text-link">Browse free courses <span aria-hidden="true">↗</span></a><a href="{% url 'academy:internship_list' %}" class="af-text-link">Find an internship <span aria-hidden="true">↗</span></a></div>
       </div>
-      <div class="k2-hero-visual">
-        <img src="{% static 'images/kaizen-hero.webp' %}" alt="Students studying and collaborating on a laptop" width="1100" height="825" fetchpriority="high">
-        <div class="k2-hero-panel"><span class="k2-check" aria-hidden="true">✓</span><div><strong>Your learning, your pace.</strong><small>Lessons, practice and verified progress.</small></div></div>
-      </div>
+      <figure class="af-hero-photo">
+        <img src="{% static 'images/kaizen-editorial.webp' %}" alt="Engineering students collaborating on a laptop" width="1100" height="825" fetchpriority="high">
+        <figcaption><strong>Make what you learn matter.</strong><span>Study independently. Build something real.</span></figcaption>
+      </figure>
     </div>
   </section>
-  <section class="k2-wrap k2-tools" id="why-us" aria-label="Student tools">
-    <a href="{% url 'academy:pathway' %}"><strong>Career planner</strong><span>Choose a goal and weekly schedule.</span><b aria-hidden="true">→</b></a>
-    <a href="{% url 'academy:compiler' %}"><strong>Coding lab</strong><span>Practise Python, Java, C and C++.</span><b aria-hidden="true">→</b></a>
-    <a href="{% url 'academy:internship_list' %}"><strong>Project internships</strong><span>Learn through weekly deliverables.</span><b aria-hidden="true">→</b></a>
-    <a href="{% url 'academy:verify_certificate' %}"><strong>Verify a certificate</strong><span>Check an issued credential online.</span><b aria-hidden="true">→</b></a>
-  </section>
-  <section class="k2-wrap k2-section" id="courses-strap">
-    <div class="k2-heading"><div><h2>Start with a skill</h2><p>Original self-paced lessons, practical examples and section quizzes.</p></div><a href="{% url 'academy:course_list' %}">All courses →</a></div>
-    <div class="k2-cards">
+  <div class="af-trust"><div class="af-wrap af-trust-inner">
+    <div><strong>{{ total_courses }} published courses</strong><span>Free self-paced learning</span></div>
+    <div><strong>{{ total_programs }} internship field{{ total_programs|pluralize }}</strong><span>Guided project experience</span></div>
+    <div><strong>Online credential verification</strong><span>Check a certificate by its ID</span></div>
+    <a href="{% url 'academy:verify_certificate' %}">Verify a credential <span aria-hidden="true">↗</span></a>
+  </div></div>
+  <section class="af-wrap af-section" id="courses-strap">
+    <div class="af-section-heading"><div><h2>Find your next skill.</h2><p>Free courses with structured lessons, examples and assessments.</p></div><a class="af-outline" href="{% url 'academy:course_list' %}">Explore all courses <span>→</span></a></div>
+    <div class="af-course-grid">
       {% for course in featured_courses %}
-      <article class="k2-card"><div class="k2-course-art" aria-hidden="true"><span>{{ course.domain }}</span><b>{% if course.slug == 'java-foundations' %}J{% elif course.slug == 'sql-data-foundations' %}SQL{% elif course.slug == 'web-development-foundations' %}&lt;/&gt;{% elif course.slug == 'data-analysis-foundations' %}01{% else %}Py{% endif %}</b></div><div class="k2-card-body"><small>{{ course.estimated_hours }} hours · Self-paced</small><h3>{{ course.title }}</h3><p>{{ course.short_description }}</p><a href="{% url 'academy:course_overview' course.slug %}">View course <span>→</span></a><span class="k2-free">Free course</span></div></article>
-      {% empty %}<p>Courses will appear when published. Please check back soon.</p>{% endfor %}
+      <article class="af-course">
+        {% include "academy/_course_art.html" with course=course %}
+        <div class="af-course-content"><div class="af-meta"><span>{{ course.domain }}</span><span>{{ course.estimated_hours }} hrs</span></div>
+          <h3><a href="{% url 'academy:course_overview' course.slug %}">{{ course.title }}</a></h3>
+          <p>{{ course.short_description|truncatewords:20 }}</p>
+          <div class="af-course-foot"><strong>Free to learn</strong><a href="{% url 'academy:course_overview' course.slug %}" aria-label="View {{ course.title }}">View course <span>↗</span></a></div>
+        </div>
+      </article>
+      {% empty %}<p>No courses are currently published.</p>{% endfor %}
     </div>
   </section>
-  <section class="k2-programs" id="internships-strap">
-    <div class="k2-wrap k2-section">
-      <div class="k2-heading"><div><h2>Put your skills to work</h2><p>Structured virtual project internships with guided milestones and reviewed submissions.</p></div><a href="{% url 'academy:internship_list' %}">All internships →</a></div>
-      <div class="k2-intern-grid">{% for item in programs %}
-        <article class="k2-intern"><div class="k2-intern-icon" aria-hidden="true">{% if item.is_genai %}AI{% else %}&lt;/&gt;{% endif %}</div><div><small>{{ item.summary.domain }}</small><h3>{{ item.summary.title }}</h3><p>{{ item.summary.overview|truncatewords:28 }}</p><p class="k2-duration">{% for duration in item.durations %}{{ duration }} weeks{% if not forloop.last %} · {% endif %}{% endfor %}</p><div class="k2-program-foot"><strong>From ₹{{ item.min_price }}</strong><a class="k2-primary" href="{% url 'academy:internship_overview' item.slug %}">View program</a></div></div></article>
-      {% empty %}<p>No active internships at present.</p>{% endfor %}</div>
+  <section class="af-internship" id="internships-strap">
+    <div class="af-wrap af-section">
+      <div class="af-section-heading"><div><h2>Move beyond the classroom.</h2><p>Develop your portfolio through structured virtual project internships.</p></div><a href="{% url 'academy:internship_list' %}" class="af-outline">All internships <span>→</span></a></div>
+      <div class="af-program-grid">{% for item in programs %}
+        <article class="af-program"><div class="af-program-top"><span>{{ item.summary.domain }}</span><strong>Virtual internship</strong></div><h3>{{ item.summary.title }}</h3><p>{{ item.summary.overview|truncatewords:28 }}</p><div class="af-program-duration">{% for duration in item.durations %}<span>{{ duration }} weeks</span>{% endfor %}</div><div class="af-program-footer"><div><small>One-time fee from</small><strong>₹{{ item.min_price }}</strong></div><a class="af-btn" href="{% url 'academy:internship_overview' item.slug %}">View program →</a></div></article>
+      {% empty %}<p>No active internship programs.</p>{% endfor %}</div>
     </div>
   </section>
-  <section class="k2-wrap k2-section" id="how-it-works">
-    <div class="k2-heading"><div><h2>From learning to proof of skill</h2><p>Your progress is recorded automatically as you study. Internship projects are reviewed against the program requirements.</p></div></div>
-    <div class="k2-steps"><article><span>01</span><h3>Choose a course</h3><p>Start with your goals and available time.</p></article><article><span>02</span><h3>Learn and practise</h3><p>Study examples, run code and test your understanding.</p></article><article><span>03</span><h3>Meet the criteria</h3><p>Pass every required course quiz or finish reviewed internship work.</p></article><article><span>04</span><h3>Earn a credential</h3><p>Receive a Kaizen Arohana credential with online verification.</p></article></div>
+  <section class="af-wrap af-section af-resources">
+    <div class="af-section-heading"><div><h2>Your study toolkit.</h2><p>Useful tools for planning, practice and long-term progress.</p></div></div>
+    <div class="af-tool-grid">
+      <a href="{% url 'academy:pathway' %}" class="af-tool"><span class="af-tool-symbol">↗</span><h3>Career planner</h3><p>Build a learning plan based on your goal and weekly schedule.</p><b>Plan your next step →</b></a>
+      <a href="{% url 'academy:compiler' %}" class="af-tool"><span class="af-tool-symbol af-code-symbol">&lt;/&gt;</span><h3>Coding lab</h3><p>Practise Python, Java, C and C++ directly in your browser.</p><b>Open coding lab →</b></a>
+      <a href="{% url 'academy:verify_certificate' %}" class="af-tool"><span class="af-tool-symbol">✓</span><h3>Verifiable credentials</h3><p>Complete the requirements and share your Kaizen Arohana certificate.</p><b>Verify a credential →</b></a>
+    </div>
   </section>
-  <section class="k2-wrap k2-last"><div><h2>Make your next move.</h2><p>Start learning for free. Internship fees and completion criteria are shown before enrollment. Certificates are issued by Kaizen Arohana; they are not claims of government accreditation.</p></div><a class="k2-primary" href="{% if user.is_authenticated %}{% url 'academy:dashboard' %}{% else %}{% url 'accounts:register' %}{% endif %}">{% if user.is_authenticated %}My dashboard{% else %}Create free account{% endif %}</a></section>
+  <section class="af-wrap af-cta"><div><h2>Start where you are.</h2><p>Create a free account to track your progress, complete assessments and work toward your next credential.</p><small>Credentials are issued by Kaizen Arohana, not a claim of government accreditation.</small></div><a class="af-btn" href="{% if user.is_authenticated %}{% url 'academy:dashboard' %}{% else %}{% url 'accounts:register' %}{% endif %}">{% if user.is_authenticated %}My dashboard{% else %}Join for free{% endif %} →</a></section>
 </div>
 {% endblock %}
