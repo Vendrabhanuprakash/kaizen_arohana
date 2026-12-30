@@ -22,7 +22,7 @@ class LMSUpgradeTests(TestCase):
 
     def test_catalog_and_idempotent_seed(self):
         self.assertFalse(Course.objects.get(pk=self.legacy.pk).is_published)
-        self.assertEqual(set(Course.objects.filter(is_published=True, is_test=False).values_list("title",flat=True)),{"Python Course", "Core Java Foundations", "Web Development Foundations", "SQL and Database Foundations", "Data Analysis Foundations"})
+        self.assertEqual(list(Course.objects.filter(is_published=True, is_test=False).values_list("title",flat=True)),["Python Course"])
         for weeks, price in [(8,50),(12,100),(16,150)]:
             track = InternshipTrack.objects.get(slug=f"python-full-stack-{weeks}w")
             self.assertEqual(track.certificate_price_inr,price)

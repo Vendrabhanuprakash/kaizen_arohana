@@ -5,7 +5,6 @@ from django.core.management.base import BaseCommand
 from django.db import transaction
 from academy.models import Course, CourseSection, Lesson, QuizQuestion, InternshipTrack, WeeklyMilestone, InternshipDay, RedeemCode
 from academy.internship_curriculum import TRACKS, WEEKS
-from academy.foundation_courses import FOUNDATION_COURSES
 from academy.internship_guides import build_guided_instructions
 from academy.genai_internship_curriculum import GENAI_TRACKS, GENAI_WEEKS
 
@@ -80,8 +79,6 @@ class Command(BaseCommand):
         }, test=True)
         if initial_rollout:
             Course.objects.exclude(slug__in=[PYTHON_SLUG, TEST_COURSE]).update(is_published=False)
-        for foundation in FOUNDATION_COURSES:
-            create_course(foundation)
         keep = []
         for duration, week_keys in TRACKS.items():
             slug = f"python-full-stack-{duration}w"
@@ -202,4 +199,4 @@ REVIEW CHECKLIST
         keep.append(TEST_TRACK)
         if initial_rollout:
             InternshipTrack.objects.exclude(slug__in=keep).update(is_active=False)
-        self.stdout.write(self.style.SUCCESS("Synced Python and foundation courses, Python Full Stack and Generative AI 8/12/16-week tracks, plus staff test content. Legacy records kept."))
+        self.stdout.write(self.style.SUCCESS("Synced Python Course, Python Full Stack and Generative AI 8/12/16-week tracks, plus staff test content. Legacy records kept."))

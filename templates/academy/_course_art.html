@@ -1,7 +1,0 @@
-<div class="af-course-art {% if course.slug == 'java-foundations' %}art-java{% elif course.slug == 'sql-data-foundations' %}art-sql{% elif course.slug == 'web-development-foundations' %}art-web{% elif course.slug == 'data-analysis-foundations' %}art-data{% else %}art-python{% endif %}" aria-hidden="true">
-  {% if course.slug == 'java-foundations' %}<div class="art-code"><span>class Student {</span><br>&nbsp; void learn() {<br>&nbsp;&nbsp; // practise<br>&nbsp; }<br><span>}</span></div><b>Java</b>
-  {% elif course.slug == 'sql-data-foundations' %}<div class="art-code"><span>SELECT</span> skill, level<br><span>FROM</span> learning<br><span>WHERE</span> active = 1;</div><b>SQL</b>
-  {% elif course.slug == 'web-development-foundations' %}<div class="art-code"><span>&lt;main&gt;</span><br>&nbsp; &lt;h1&gt;Hello!&lt;/h1&gt;<br><span>&lt;/main&gt;</span></div><b>Web</b>
-  {% elif course.slug == 'data-analysis-foundations' %}<div class="art-bars"><i></i><i></i><i></i><i></i><i></i><i></i></div><b>Data</b>
-  {% else %}<div class="art-code"><span>def</span> learn():<br>&nbsp; skills = []<br>&nbsp; <span>return</span> skills</div><b>Code</b>{% endif %}
-</div>

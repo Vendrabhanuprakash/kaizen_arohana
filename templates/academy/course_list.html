@@ -3,8 +3,8 @@
 
 {% block content %}
 <section class="ka-banner"><div class="container ka-banner-inner">
-<div><a class="ka-breadcrumb" href="{% url 'academy:home' %}">Home / Courses</a><h1>Explore courses</h1><p>Explore free engineering and programming courses with practical examples, structured modules and quizzes.</p><div class="ka-quickfacts"><span>Self-paced learning</span><span>{{ courses|length }} matching course{{ courses|length|pluralize }}</span></div></div>
-
+<div><a class="ka-breadcrumb" href="{% url 'academy:home' %}">Home / Courses</a><h1>Learn the skills.<br><em>At your pace.</em></h1><p>Explore free engineering and programming courses with practical examples, structured modules and quizzes.</p><div class="ka-quickfacts"><span>Self-paced learning</span><span>{{ courses|length }} matching course{{ courses|length|pluralize }}</span></div></div>
+<div class="ka-banner-art" aria-hidden="true"><div class="ka-art-ring"></div><div class="ka-art-cube">&lt;/&gt;</div></div>
 </div></section>
 <div class="container py-5">
   <!-- Domain Filter & Search Bar -->
@@ -13,7 +13,7 @@
       <div class="col-lg-7 d-flex flex-wrap gap-2">
         <a href="{% url 'academy:course_list' %}"
            class="btn btn-sm {% if not selected_domain %}btn-malachite{% else %}btn-outline-oasis{% endif %}">
-          All subjects
+          All Domains
         </a>
         {% for d in domains %}
           <a href="?domain={{ d|urlencode }}{% if query %}&q={{ query|urlencode }}{% endif %}"
@@ -25,7 +25,7 @@
       <div class="col-lg-5 d-flex gap-2">
         {% if selected_domain %}<input type="hidden" name="domain" value="{{ selected_domain }}" />{% endif %}
         <input type="text" name="q" value="{{ query }}" aria-label="Search courses" placeholder="Search courses" class="form-control form-control-sm form-control-oasis" />
-        <button type="submit" class="btn btn-malachite btn-sm px-3">Search</button>
+        <button type="submit" class="btn btn-malachite btn-sm px-3">Filter</button>
         {% if selected_domain or query %}
           <a href="{% url 'academy:course_list' %}" class="btn btn-outline-oasis btn-sm">Reset</a>
         {% endif %}
@@ -38,7 +38,7 @@
     {% for course in courses %}
       <div class="col-md-6 col-lg-4">
         <div class="course-card-pro ka-catalog-card h-100 d-flex flex-column">
-          {% include "academy/_course_art.html" with course=course %}
+          <div class="ka-card-visual" aria-hidden="true"><small>{{ course.domain }}</small><div class="ka-card-object">&gt;_</div></div>
           <div class="ka-card-content">
           <div class="d-flex justify-content-between align-items-center mb-3">
             <span class="pill-tag">{{ course.domain }}</span>
@@ -52,7 +52,7 @@
           <div class="d-flex flex-wrap gap-2 mb-4 pt-3 border-top" style="border-color: var(--border-forest) !important;">
             <span class="meta-chip">{{ course.sections.count }} Module{{ course.sections.count|pluralize }}</span>
             <span class="meta-chip">Graded Quizzes</span>
-            <span class="meta-chip" style="color: var(--accent-malachite);">Verifiable certificate</span>
+            <span class="meta-chip" style="color: var(--accent-malachite);">QR Certificate</span>
           </div>
 
           {% if course.is_test %}<a href="{% url 'academy:course_detail' course.slug %}" class="btn btn-outline-oasis w-100">Open staff test →</a>{% else %}
@@ -65,7 +65,7 @@
     {% empty %}
       <div class="col-12">
         <div class="oasis-card text-center py-5">
-          <h5 class="fw-bold mb-2">No matching courses</h5>
+          <h5 class="fw-bold mb-2">No Courses Match Your Filter</h5>
           <p class="text-secondary mb-3">Try clearing your search filter or viewing all domains.</p>
           <a href="{% url 'academy:course_list' %}" class="btn btn-outline-oasis btn-sm">View All Courses</a>
         </div>
