@@ -1,41 +1,204 @@
 {% extends "base.html" %}
-{% block title %}Create Student Account | {{ SITE_BRAND_NAME }}{% endblock %}
+{% load static socialaccount login_options %}
+{% block title %}Create an account | {{ SITE_BRAND_NAME }}{% endblock %}
+{% block extra_head %}
+<style>
+  .ka-register{max-width:548px;margin:0 auto;padding:40px 16px 48px;color:#142c3b}
+  .ka-register .register-card{background:#fff;border:1px solid #dce5e2;border-radius:12px;padding:34px;box-shadow:0 8px 30px #142c3b0b}
+  .ka-register .register-heading{text-align:center;margin-bottom:24px}
+  .ka-register .register-heading h1{font-size:1.8rem;font-weight:800;line-height:1.2;letter-spacing:-.04em;margin:0 0 7px}
+  .ka-register .register-heading p{font-size:.92rem;color:#536973;margin:0;line-height:1.5}
+  .ka-register .register-google{min-height:46px;display:flex;align-items:center;justify-content:center;gap:10px;border:1px solid #747775;border-radius:7px;color:#1f1f1f;text-decoration:none;font:600 .94rem Arial,sans-serif}
+  .ka-register .register-google img{width:19px;height:19px;object-fit:contain}
+  .ka-register .register-google:hover{background:#f5f7f4}
+  .ka-register .register-divider{display:flex;align-items:center;gap:12px;color:#536973;font-size:.8rem;margin:20px 0;white-space:nowrap}
+  .ka-register .register-divider::before,.ka-register .register-divider::after{content:"";height:1px;flex:1;background:#dce5e2}
+  .ka-register .register-steps{display:flex;gap:10px;align-items:center;margin-bottom:23px}
+  .ka-register .register-steps[hidden]{display:none}
+  .ka-register .register-step{display:flex;align-items:center;gap:7px;color:#63756e;font-size:.8rem;font-weight:650;flex:1}
+  .ka-register .register-step span{display:grid;place-items:center;flex:0 0 25px;height:25px;border:1px solid #c8d4d1;border-radius:50%;font-size:.76rem}
+  .ka-register .register-step[aria-current="step"]{color:#17655d}
+  .ka-register .register-step[aria-current="step"] span{background:#17655d;color:#fff;border-color:#17655d}
+  .ka-register .register-step-line{height:1px;background:#dce5e2;flex:0 0 17px}
+  .ka-register fieldset{margin:0;padding:0;border:0;min-width:0}
+  .ka-register fieldset:not([hidden]) + fieldset:not([hidden]){margin-top:24px}
+  .ka-register fieldset[hidden],.ka-register button[hidden],.ka-register .register-social[hidden]{display:none}
+  .ka-register legend{float:none;width:auto;font-size:1.08rem;font-weight:750;line-height:1.4;margin:0 0 12px}
+  .ka-register .register-fields{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .ka-register .register-field{min-width:0}
+  .ka-register .register-field.full{grid-column:1/-1}
+  .ka-register .register-field label{display:block;font-size:.84rem;font-weight:700;margin:0 0 6px}
+  .ka-register .register-field .form-control,.ka-register .register-field .form-select{width:100%;min-height:46px;border:1px solid #bbc9c7;background:#fff;color:#142c3b;border-radius:7px;padding:10px 12px;font-size:.91rem}
+  .ka-register .register-field .form-select{padding-right:28px}
+  .ka-register .register-field .form-control:focus,.ka-register .register-field .form-select:focus{outline:2px solid #17655d;outline-offset:1px;border-color:#17655d;box-shadow:none}
+  .ka-register .register-field .form-control::placeholder{color:#718189}
+  .ka-register .register-hint{font-size:.76rem;color:#536973;line-height:1.55;margin:5px 0 0}
+  .ka-register .register-errors{margin-top:5px;font-size:.79rem;color:#922b25}
+  .ka-register .register-errors ul{padding-left:17px;margin:0}
+  .ka-register .register-alert{background:#fff3f2;color:#922b25;border:1px solid #eac0bc;border-radius:7px;padding:12px;font-size:.82rem;margin-bottom:17px}
+  .ka-register .register-alert ul{margin:7px 0 0;padding-left:19px}
+  .ka-register .register-note{font-size:.84rem;color:#536973;margin:0 0 17px;line-height:1.6}
+  .ka-register .register-password-wrap{position:relative}
+  .ka-register .register-password-wrap.has-toggle input{padding-right:65px}
+  .ka-register .register-toggle{position:absolute;right:4px;top:4px;bottom:4px;border:0;background:transparent;color:#17655d;font-size:.8rem;font-weight:700;padding:0 9px;border-radius:5px}
+  .ka-register .register-actions{display:flex;gap:10px;margin-top:24px}
+  .ka-register .register-submit,.ka-register .register-next{width:100%;min-height:48px;background:#17655d;color:#fff;border:1px solid #17655d;border-radius:7px;font:inherit;font-size:.95rem;font-weight:750}
+  .ka-register .register-submit:hover,.ka-register .register-next:hover{background:#124d48}
+  .ka-register .register-back{min-height:48px;flex:0 0 95px;border:1px solid #bbc9c7;border-radius:7px;background:#fff;color:#17655d;font-weight:700;font-size:.9rem}
+  .ka-register .register-back:hover{background:#f5f7f4}
+  .ka-register .register-existing{text-align:center;font-size:.88rem;color:#536973;margin:23px 0 0;padding-top:19px;border-top:1px solid #dce5e2}
+  .ka-register .register-link{font-weight:700;color:#17655d;text-decoration:underline;text-underline-offset:3px}
+  .ka-register a:focus-visible,.ka-register button:focus-visible{outline:3px solid #c99d49;outline-offset:3px}
+  @media(max-width:520px){.ka-register{padding:25px 14px 35px}.ka-register .register-card{padding:23px 20px}.ka-register .register-heading h1{font-size:1.55rem}.ka-register .register-fields{grid-template-columns:1fr;gap:15px}.ka-register .register-field .form-control,.ka-register .register-field .form-select{font-size:16px}}
+</style>
+{% endblock %}
 
 {% block content %}
-<div class="container py-5">
-  <div class="row justify-content-center">
-    <div class="col-lg-7">
-      <div class="oasis-card">
-        <span class="pill-tag mb-3">Student Onboarding</span>
-        <h1 class="fw-bold mb-1 fs-3">Create your student account</h1>
-        <p class="text-secondary mb-4">Your academic details appear directly on Offer Letters and QR-verified Certificates.</p>
-
-        <form method="post" novalidate>
-          {% csrf_token %}
-          {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
-          <div class="row g-3">
-            {% for field in form %}
-              <div class="col-md-6">
-                <label for="{{ field.id_for_label }}" class="form-label fw-semibold small">{{ field.label }}</label>
-                {{ field }}
-                {% if field.help_text %}
-                  <div class="form-text text-secondary small">{{ field.help_text }}</div>
-                {% endif %}
-                {% for error in field.errors %}
-                  <div class="text-danger small mt-1">{{ error }}</div>
-                {% endfor %}
-              </div>
-            {% endfor %}
-          </div>
-
-          <button type="submit" class="btn btn-malachite w-100 mt-4 py-2">Create Account & Enter Portal</button>
-        </form>
-
-        <p class="text-center text-secondary small mt-3 mb-0">
-          Already registered? <a href="{% url 'accounts:login' %}{% if next %}?next={{ next|urlencode }}{% endif %}" class="text-decoration-none" style="color: var(--accent-malachite);">Log in here</a>
-        </p>
-      </div>
+<div class="ka-register">
+  <section class="register-card" aria-labelledby="register-title">
+    <header class="register-heading">
+      <h1 id="register-title">Create your account</h1>
+      <p>Start learning at Kaizen Arohana.</p>
+    </header>
+    {% configured_login_providers as login_providers %}
+    {% if 'google' in login_providers %}
+    <div class="register-social" id="register-social">
+      <a class="register-google" href="{% provider_login_url 'google' next=next %}"><img src="{% static 'images/google-login.svg' %}" width="19" height="19" alt="">Continue with Google</a>
+      <div class="register-divider">or register with email</div>
     </div>
-  </div>
+    {% endif %}
+
+    <div class="register-steps" id="register-steps" hidden aria-label="Registration progress">
+      <div class="register-step" id="register-indicator-1" aria-current="step"><span>1</span>Account details</div>
+      <div class="register-step-line" aria-hidden="true"></div>
+      <div class="register-step" id="register-indicator-2"><span>2</span>Academic details</div>
+    </div>
+
+    <form method="post" id="registration-form" novalidate>
+      {% csrf_token %}
+      {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
+      {% if form.errors %}
+      <div class="register-alert" role="alert">Please review the following details and re-enter your password.
+        <ul>
+        {% for field in form %}{% for error in field.errors %}<li>{{ field.label }}: {{ error }}</li>{% endfor %}{% endfor %}
+        {% for error in form.non_field_errors %}<li>{{ error }}</li>{% endfor %}
+        </ul>
+      </div>
+      {% endif %}
+      <fieldset id="register-account" aria-labelledby="account-legend">
+        <legend id="account-legend" tabindex="-1">Account details</legend>
+        <div class="register-fields">
+          <div class="register-field full"><label for="{{ form.full_name.id_for_label }}">Full name</label>{{ form.full_name }}<p class="register-hint" id="{{ form.full_name.auto_id }}_helptext">{{ form.full_name.help_text }}</p><div class="register-errors">{{ form.full_name.errors }}</div></div>
+          <div class="register-field full"><label for="{{ form.email.id_for_label }}">Email address</label>{{ form.email }}<div class="register-errors">{{ form.email.errors }}</div></div>
+          <div class="register-field full"><label for="{{ form.username.id_for_label }}">Username</label>{{ form.username }}<p class="register-hint" id="{{ form.username.auto_id }}_helptext">{{ form.username.help_text }}</p><div class="register-errors">{{ form.username.errors }}</div></div>
+          <div class="register-field full"><label for="{{ form.password1.id_for_label }}">Password</label><div class="register-password-wrap">{{ form.password1 }}<button type="button" class="register-toggle" aria-controls="{{ form.password1.id_for_label }}" aria-pressed="false" hidden>Show</button></div><p class="register-hint" id="{{ form.password1.auto_id }}_helptext">{{ form.password1.help_text }}</p><div class="register-errors">{{ form.password1.errors }}</div></div>
+          <div class="register-field full"><label for="{{ form.password2.id_for_label }}">Confirm password</label><div class="register-password-wrap">{{ form.password2 }}<button type="button" class="register-toggle" aria-controls="{{ form.password2.id_for_label }}" aria-pressed="false" hidden>Show</button></div><div class="register-errors">{{ form.password2.errors }}</div></div>
+        </div>
+      </fieldset>
+      <fieldset id="register-academic" aria-labelledby="academic-legend">
+        <legend id="academic-legend" tabindex="-1">Academic details</legend>
+        <p class="register-note">These details are used for your student profile, internship offer letters and certificates. Please enter them accurately.</p>
+        <div class="register-fields">
+          <div class="register-field full"><label for="{{ form.college_name.id_for_label }}">College or university</label>{{ form.college_name }}<div class="register-errors">{{ form.college_name.errors }}</div></div>
+          <div class="register-field full"><label for="{{ form.roll_number.id_for_label }}">Roll number</label>{{ form.roll_number }}<div class="register-errors">{{ form.roll_number.errors }}</div></div>
+          <div class="register-field"><label for="{{ form.branch.id_for_label }}">Branch</label>{{ form.branch }}<div class="register-errors">{{ form.branch.errors }}</div></div>
+          <div class="register-field"><label for="{{ form.year_of_study.id_for_label }}">Year of study</label>{{ form.year_of_study }}<div class="register-errors">{{ form.year_of_study.errors }}</div></div>
+        </div>
+      </fieldset>
+      <div class="register-actions">
+        <button type="button" class="register-back" id="register-back" hidden>Back</button>
+        <button type="button" class="register-next" id="register-next" hidden>Continue</button>
+        <button type="submit" class="register-submit" id="register-submit">Create account</button>
+      </div>
+    </form>
+    <p class="register-existing">Already have an account? <a class="register-link" href="{% url 'accounts:login' %}{% if next %}?next={{ next|urlencode }}{% endif %}">Sign in</a></p>
+  </section>
 </div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  (() => {
+    const form = document.getElementById("registration-form");
+    const account = document.getElementById("register-account");
+    const academic = document.getElementById("register-academic");
+    const progress = document.getElementById("register-steps");
+    const firstIndicator = document.getElementById("register-indicator-1");
+    const secondIndicator = document.getElementById("register-indicator-2");
+    const next = document.getElementById("register-next");
+    const back = document.getElementById("register-back");
+    const submit = document.getElementById("register-submit");
+    const social = document.getElementById("register-social");
+    if (!form || !account || !academic || !progress || !next || !back || !submit) return;
+    let step = 1;
+    const fields = panel => Array.from(panel.querySelectorAll("input, select"));
+    function showStep(value, focus = true) {
+      step = value;
+      account.hidden = value !== 1;
+      academic.hidden = value !== 2;
+      next.hidden = value !== 1;
+      back.hidden = value !== 2;
+      submit.hidden = value !== 2;
+      if (social) social.hidden = value !== 1;
+      if (value === 1) {
+        firstIndicator.setAttribute("aria-current", "step");
+        secondIndicator.removeAttribute("aria-current");
+      } else {
+        secondIndicator.setAttribute("aria-current", "step");
+        firstIndicator.removeAttribute("aria-current");
+      }
+      if (focus) (value === 1 ? account : academic).querySelector("legend").focus();
+    }
+    const password = form.elements.password1;
+    const confirmation = form.elements.password2;
+    function matchPasswords() {
+      confirmation.setCustomValidity(confirmation.value && password.value !== confirmation.value ? "Passwords do not match." : "");
+    }
+    password.addEventListener("input", matchPasswords);
+    confirmation.addEventListener("input", matchPasswords);
+    function validate(panel) {
+      const invalid = fields(panel).find(field => !field.checkValidity());
+      if (invalid) {
+        invalid.reportValidity();
+        return false;
+      }
+      return true;
+    }
+    function advance() {
+      matchPasswords();
+      if (validate(account)) showStep(2);
+    }
+    next.addEventListener("click", advance);
+    back.addEventListener("click", () => showStep(1));
+    form.addEventListener("submit", event => {
+      if (step === 1) {
+        event.preventDefault();
+        advance();
+      } else {
+        matchPasswords();
+        if (fields(account).some(field => !field.checkValidity())) {
+          event.preventDefault();
+          showStep(1);
+          validate(account);
+        } else if (!validate(academic)) {
+          event.preventDefault();
+        }
+      }
+    });
+    document.querySelectorAll(".register-toggle").forEach(button => {
+      const field = document.getElementById(button.getAttribute("aria-controls"));
+      if (!field) return;
+      button.hidden = false;
+      button.parentElement.classList.add("has-toggle");
+      button.addEventListener("click", () => {
+        const visible = field.type === "password";
+        field.type = visible ? "text" : "password";
+        button.textContent = visible ? "Hide" : "Show";
+        button.setAttribute("aria-pressed", String(visible));
+      });
+    });
+    progress.hidden = false;
+    showStep(1, false);
+  })();
+</script>
 {% endblock %}

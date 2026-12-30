@@ -1,6 +1,7 @@
 from django.contrib import messages
 from django.contrib.auth import login
 from django.contrib.auth.decorators import login_required
+from django.db import transaction
 from django.shortcuts import redirect, render
 from django.utils.http import url_has_allowed_host_and_scheme
 from .forms import StudentProfileForm, StudentRegistrationForm
@@ -22,19 +23,20 @@ def register_view(request):
     if request.method == "POST":
         form = StudentRegistrationForm(request.POST)
         if form.is_valid():
-            user = form.save(commit=False)
-            user.email = form.cleaned_data["email"]
-            user.save()
+            with transaction.atomic():
+                user = form.save(commit=False)
+                user.email = form.cleaned_data["email"]
+                user.save()
 
-            profile, _ = StudentProfile.objects.get_or_create(user=user)
-            profile.full_name = form.cleaned_data["full_name"]
-            profile.college_name = form.cleaned_data["college_name"]
-            profile.roll_number = form.cleaned_data["roll_number"]
-            profile.branch = form.cleaned_data["branch"]
-            profile.year_of_study = form.cleaned_data["year_of_study"]
-            profile.save()
+                profile, _ = StudentProfile.objects.get_or_create(user=user)
+                profile.full_name = form.cleaned_data["full_name"]
+                profile.college_name = form.cleaned_data["college_name"]
+                profile.roll_number = form.cleaned_data["roll_number"]
+                profile.branch = form.cleaned_data["branch"]
+                profile.year_of_study = form.cleaned_data["year_of_study"]
+                profile.save()
 
-            login(request, user)
+            login(request, user, backend="django.contrib.auth.backends.ModelBackend")
             messages.success(request, f"Welcome to Kaizen Arohana, {profile.full_name}!")
             return redirect(next_url or "academy:dashboard")
     else:

@@ -12,8 +12,8 @@ class StudentRegistrationForm(UserCreationForm):
     )
     college_name = forms.CharField(max_length=200, required=True)
     roll_number = forms.CharField(max_length=50, required=True)
-    branch = forms.CharField(max_length=100, required=True, initial="CSE / AIML")
-    year_of_study = forms.ChoiceField(choices=StudentProfile.YEAR_CHOICES, initial="3")
+    branch = forms.CharField(max_length=100, required=True)
+    year_of_study = forms.ChoiceField(choices=[("", "Select your year")] + StudentProfile.YEAR_CHOICES)
 
     class Meta:
         model = User
@@ -24,6 +24,36 @@ class StudentRegistrationForm(UserCreationForm):
         for field in self.fields.values():
             css = "form-select form-select-oasis" if isinstance(field.widget, forms.Select) else "form-control form-control-oasis"
             field.widget.attrs.update({"class": css})
+        placeholders = {
+            "full_name": "Full name",
+            "username": "Choose a username",
+            "email": "you@example.com",
+            "password1": "Create a password",
+            "password2": "Confirm your password",
+            "college_name": "College or university name",
+            "roll_number": "Roll or hall ticket number",
+            "branch": "e.g. CSE, AIML, ECE",
+        }
+        for name, placeholder in placeholders.items():
+            self.fields[name].widget.attrs["placeholder"] = placeholder
+        self.fields["full_name"].help_text = "Use the name you want printed on certificates."
+        self.fields["username"].help_text = "Letters, numbers and @/./+/-/_ only."
+        self.fields["password1"].help_text = "Use at least 8 characters and avoid common passwords or personal details."
+        self.fields["password2"].help_text = ""
+        self.fields["full_name"].widget.attrs["autocomplete"] = "name"
+        self.fields["email"].widget.attrs["autocomplete"] = "email"
+
+    def clean_username(self):
+        username = self.cleaned_data["username"].strip()
+        if User.objects.filter(username__iexact=username).exists():
+            raise forms.ValidationError("This username is already taken. Choose another one.")
+        return username
+
+    def clean_email(self):
+        email = self.cleaned_data["email"].strip().lower()
+        if User.objects.filter(email__iexact=email).exists():
+            raise forms.ValidationError("An account already uses this email. Please sign in or reset your password.")
+        return email
 
 class StudentProfileForm(forms.ModelForm):
     username = forms.CharField(
