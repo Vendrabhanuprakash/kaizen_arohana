@@ -1,0 +1,28 @@
+{% if sql_lab or code_language %}
+<section class="journey-lab" aria-labelledby="lab-heading">
+  <h2 id="lab-heading">{% if sql_lab %}Query lab{% else %}Code workspace{% endif %}</h2>
+  {% if sql_lab %}
+    <p>Use a fresh, read-only sample database for each run. Try a SELECT, a grouping query or a join.</p>
+    <details class="journey-hint mb-3"><summary>Sample database schema</summary><p><code>courses(id, title, hours)</code><br><code>enrollments(id, course_id, student)</code><br>All records are fictional. CREATE, UPDATE and DELETE are intentionally disabled here; practice those in your local SQLite database.</p></details>
+  {% elif sandbox_configured %}
+    <p>Try your own code in the isolated external execution service. Only submit sample code and non-sensitive inputs, never passwords or private data.</p>
+  {% else %}
+    <p>Draft your solution here and copy it to your local {% if code_language == 'java' %}JDK{% else %}Python{% endif %} environment to run it. Live compilation requires a configured external sandbox.</p>
+  {% endif %}
+  <div id="journey-lab" data-language="{% if sql_lab %}sql{% else %}{{ code_language }}{% endif %}" data-run-url="{% url 'academy:run_code' %}" data-enabled="{% if sql_lab or sandbox_configured %}true{% else %}false{% endif %}" data-draft-key="kaizen-draft-{{ course.slug }}-{{ request.user.pk }}">
+    <label for="lab-code" class="small fw-semibold">Your {% if sql_lab %}SQL query{% else %}code{% endif %}</label>
+    <textarea class="journey-editor" id="lab-code" maxlength="8000" spellcheck="false" rows="7">{% if sql_lab %}SELECT * FROM courses ORDER BY hours DESC;{% elif code_language == 'java' %}public class Main {
+    public static void main(String[] args) {
+        System.out.println("Study tracker");
+    }
+}{% else %}# Continue building your project here{% endif %}</textarea>
+    {% if sandbox_configured and code_language %}<label for="lab-stdin" class="small fw-semibold">Program input (optional)</label><textarea id="lab-stdin" class="form-control mb-2" rows="2" maxlength="2000"></textarea>{% endif %}
+    <div class="journey-lab-actions">
+      {% if sql_lab or sandbox_configured %}<button type="button" id="lab-run" class="btn btn-malachite btn-sm">{% if sql_lab %}Run query{% else %}Run code{% endif %}</button>{% endif %}
+      <button type="button" id="lab-copy" class="btn btn-outline-oasis btn-sm">Copy</button>
+      <span class="small text-secondary" id="lab-status" aria-live="polite">Draft saved on this device as you type.</span>
+    </div>
+    {% if sql_lab or sandbox_configured %}<pre id="lab-output" class="journey-snippet" role="status" aria-live="polite">Run your {% if sql_lab %}query{% else %}code{% endif %} to see the result.</pre>{% endif %}
+  </div>
+</section>
+{% endif %}

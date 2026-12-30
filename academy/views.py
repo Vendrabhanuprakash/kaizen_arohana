@@ -5,9 +5,10 @@ import qrcode
 import zipfile
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
-from django.db.models import Q
+from django.db.models import Q, F
 from django.shortcuts import get_object_or_404, redirect, render
 from django.db import transaction
+from django.core.cache import cache
 from django.http import Http404, HttpResponse
 from django.utils import timezone
 from django.conf import settings
@@ -28,11 +29,14 @@ from .models import (
     WeeklySubmission,
     Lesson,
     LessonProgress,
+    LessonPractice,
     SectionQuizAttempt,
 )
 import json
 from django.http import JsonResponse
 from django.views.decorators.http import require_POST
+from .course_journey import PROJECTS, get_activity, check_answer
+from .course_sandbox import sandbox_configured, execute_external, query_sample_database
 from .internship_curriculum import TRACKS
 from .genai_internship_curriculum import GENAI_TRACKS
 from .internship_guides import GUIDES
@@ -217,14 +221,21 @@ def course_list_view(request):
 @login_required
 def course_detail_view(request, course_slug):
     course = accessible_course(request.user, course_slug)
-    first_section = course.sections.first()
-    if first_section and first_section.lessons.exists():
-        return redirect(
-            "academy:lesson_detail",
-            course_slug=course.slug,
-            lesson_slug=first_section.lessons.first().slug,
-        )
+    sections = course.sections.prefetch_related("lessons", "questions")
+    completed = set(LessonProgress.objects.filter(student=request.user, lesson__section__course=course).values_list("lesson_id", flat=True))
+    passed = set(SectionQuizAttempt.objects.filter(student=request.user, section__course=course, passed=True).values_list("section_id", flat=True))
+    last_lesson = None
+    for section in sections:
+        for lesson in section.lessons.all():
+            last_lesson = lesson
+            if lesson.id not in completed:
+                return redirect("academy:lesson_detail", course_slug=course.slug, lesson_slug=lesson.slug)
+        if section.questions.exists() and section.id not in passed:
+            return redirect("academy:section_quiz", course_slug=course.slug, section_id=section.id)
+    if last_lesson:
+        return redirect("academy:lesson_detail", course_slug=course.slug, lesson_slug=last_lesson.slug)
     return render(request, "academy/course_empty.html", {"course": course})
+
 
 @login_required
 def lesson_detail_view(request, course_slug, lesson_slug):
@@ -245,10 +256,32 @@ def lesson_detail_view(request, course_slug, lesson_slug):
         next_lesson is None or next_lesson.section_id != lesson.section_id
     )
 
+    activity = get_activity(course.slug, lesson.slug)
+    project = PROJECTS.get(course.slug)
+    practice_result = None
+    selected_answer = None
+    if activity and request.method == "POST" and "check_practice" in request.POST:
+        selected_answer = (request.POST.getlist("order_answer") if activity["kind"] == "order"
+                           else request.POST.get("answer", "")[:500])
+        correct = check_answer(activity, selected_answer)
+        with transaction.atomic():
+            result, _ = LessonPractice.objects.get_or_create(student=request.user, lesson=lesson)
+            updates = {"attempts": F("attempts") + 1, "updated_at": timezone.now()}
+            if correct:
+                updates["passed"] = True
+            LessonPractice.objects.filter(pk=result.pk).update(**updates)
+            result.refresh_from_db()
+        practice_result = {"correct": correct, "passed": result.passed,
+                           "message": activity["feedback"] if correct else "Not quite. Open the hint and try again."}
+        if request.headers.get("Accept") == "application/json":
+            return JsonResponse(practice_result)
+
+    practice_ids = set(LessonPractice.objects.filter(student=request.user, lesson__section__course=course, passed=True).values_list("lesson_id", flat=True))
+    practice_count = sum(1 for item in ordered_lessons if get_activity(course.slug, item.slug))
     completed_ids = set()
     passed_section_ids = set()
     if request.user.is_authenticated:
-        if request.method == "POST" and "mark_complete" in request.POST:
+        if request.method == "POST" and "mark_complete" in request.POST and "check_practice" not in request.POST:
             LessonProgress.objects.get_or_create(student=request.user, lesson=lesson)
             cert = _try_issue_course_certificate(request.user, course)
             if cert:
@@ -303,6 +336,20 @@ def lesson_detail_view(request, course_slug, lesson_slug):
             "next_lesson": next_lesson,
             "is_last_in_section": is_last_in_section,
             "progress_percent": progress_percent,
+            "activity": activity,
+            "project": project,
+            "project_stage": project[2][lesson.section.order - 1] if project and 0 < lesson.section.order <= len(project[2]) else "",
+            "current_index": current_idx + 1,
+            "lesson_count": total_lessons,
+            "practice_passed": lesson.id in practice_ids,
+            "practice_done": len(practice_ids),
+            "practice_count": practice_count,
+            "practice_result": practice_result,
+            "selected_answer": selected_answer,
+            "sandbox_configured": sandbox_configured(),
+            "sql_lab": course.slug == "sql-data-foundations",
+            "code_language": "java" if course.slug == "java-foundations" else "python" if course.slug in ("complete-python-programming-course", "data-analysis-foundations") else "",
+
         },
     )
 
@@ -318,7 +365,9 @@ def section_quiz_view(request, course_slug, section_id):
     next_section = sections_list[sec_idx + 1] if sec_idx + 1 < len(sections_list) else None
     next_section_first_lesson = next_section.lessons.first() if next_section else None
 
+    missed_question_ids = set()
     if request.method == "POST" and questions.exists():
+        missed_question_ids = {q.id for q in questions if request.POST.get(f"question_{q.id}") != q.correct_option}
         correct = sum(
             1
             for q in questions
@@ -372,17 +421,37 @@ def section_quiz_view(request, course_slug, section_id):
             "section": section,
             "questions": questions,
             "next_section_first_lesson": next_section_first_lesson,
+            "missed_question_ids": missed_question_ids,
         },
     )
 
 @login_required
 @require_POST
 def run_code_view(request):
-    # Never execute untrusted Python inside the web service.
-    return JsonResponse({
-        "status": "error", "output": "",
-        "error": "Server-side Python execution is disabled for safety. Run the example locally in Python."
-    }, status=503)
+    try:
+        data = json.loads(request.body)
+    except (ValueError, UnicodeDecodeError):
+        return JsonResponse({"status": "error", "error": "Invalid request."}, status=400)
+    if not isinstance(data, dict):
+        return JsonResponse({"status": "error", "error": "Invalid request."}, status=400)
+    language = data.get("language", "python")
+    code, stdin = data.get("code", ""), data.get("stdin", "")
+    if not isinstance(code, str) or not isinstance(stdin, str) or not code.strip() or len(code) > 8000 or len(stdin) > 2000:
+        return JsonResponse({"status": "error", "error": "Enter a program of up to 8,000 characters and input of up to 2,000 characters."}, status=400)
+    if language == "sql":
+        return JsonResponse(query_sample_database(code))
+    if language not in ("python", "java"):
+        return JsonResponse({"status": "error", "error": "This language is not supported."}, status=400)
+    if not sandbox_configured():
+        return JsonResponse({"status": "error", "output": "", "error": "Live execution needs an external Judge0 or Piston sandbox. Run the example locally."}, status=503)
+    # Best-effort per-user throttle; external provider must independently enforce resource limits.
+    key = f"course-sandbox-cooldown:{request.user.pk}"
+    if not cache.add(key, True, timeout=5):
+        return JsonResponse({"status": "error", "error": "Wait a few seconds before running again."}, status=429)
+    try:
+        return JsonResponse(execute_external(language, code, stdin))
+    except (ValueError, TypeError, KeyError, OSError):
+        return JsonResponse({"status": "error", "error": "External sandbox unavailable. Try again later."}, status=502)
 
 
 # ==========================================

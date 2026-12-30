@@ -15,6 +15,7 @@
           {% for q in questions %}
             <div class="ka-quiz-question">
               <p class="fw-semibold mb-2" style="color: #f8f5f0;">{{ forloop.counter }}. {{ q.question_text }}</p>
+              {% if q.id in missed_question_ids %}<p class="small text-danger mb-2">Review this question before retrying.</p>{% endif %}
               <div class="form-check mb-1">
                 <input class="form-check-input" type="radio" name="question_{{ q.id }}" value="A" id="q{{ q.id }}a" required />
                 <label class="form-check-label small" for="q{{ q.id }}a" style="color: #e5e7eb;">{{ q.option_a }}</label>
@@ -39,7 +40,7 @@
           {% if questions %}
             <button type="submit" class="btn btn-malachite px-4">Submit Quiz Answers</button>
           {% endif %}
-          <a href="{% url 'academy:course_detail' course.slug %}" class="btn btn-outline-oasis ms-2">Back to Docs</a>
+          <a href="{% url 'academy:course_detail' course.slug %}" class="btn btn-outline-oasis ms-2">Return to learning</a>
         </form>
       </div>
     </div>

@@ -23,10 +23,24 @@
   <div class="row g-4 align-items-start">
     <div class="col-lg-8">
       {% if course %}
+      {% if project %}
+      <div class="oasis-card mb-4" style="border-left:4px solid #17655d">
+        <h2 class="ka-section-title mb-2">Build {{ project.0 }}</h2>
+        <p class="mb-3">{{ project.1 }}</p>
+        <p class="small text-secondary mb-2">Your course is organized around one project. Each module extends it with a new skill.</p>
+        <ol class="mb-0 ps-4">{% for stage in project.2 %}<li class="py-1">{{ stage }}</li>{% endfor %}</ol>
+      </div>
+      {% endif %}
       <h2 class="ka-section-title">Course curriculum</h2>
       <div class="oasis-card p-0 overflow-hidden">
         {% for section in course.sections.all %}
-        <div class="ka-module-row"><span>{{ forloop.counter|stringformat:"02d" }}</span><h3>{{ section.title }}</h3></div>
+        <details class="border-bottom">
+          <summary class="ka-module-row" style="cursor:pointer;display:list-item">
+            <span class="text-secondary me-2">{{ forloop.counter|stringformat:"02d" }}</span><h3 class="d-inline">{{ section.title }}</h3>
+            <span class="float-end small text-secondary">{{ section.lessons.count }} lessons</span>
+          </summary>
+          <ul class="ps-5 pe-3 mb-3">{% for lesson in section.lessons.all %}<li class="py-1">{{ lesson.title }}</li>{% endfor %}</ul>
+        </details>
         {% empty %}<p class="p-4 mb-0">The curriculum is being prepared.</p>{% endfor %}
       </div>
       {% else %}
@@ -46,8 +60,8 @@
     <aside class="col-lg-4">
       <div class="oasis-card ka-sticky-cta">
         {% if course %}
-        <h2>Start learning</h2><p>Read lessons, try practical examples and complete module assessments.</p>
-        <a class="btn btn-malachite w-100" href="{% url 'academy:course_detail' course.slug %}">{% if user.is_authenticated %}Open course{% else %}Sign in to start{% endif %} →</a>
+        <h2>Start learning</h2><p>Learn concepts, solve varied interactive activities and build a project one step at a time.</p>
+        <a class="btn btn-malachite w-100" href="{% url 'academy:course_detail' course.slug %}">{% if user.is_authenticated %}Continue learning{% else %}Sign in to start{% endif %} →</a>
         {% else %}
         <h2>Ready to build?</h2><p>Choose your duration, complete your academic profile and review the fee before checkout.</p>
         <a class="btn btn-malachite w-100" href="{% url 'academy:internship_apply' program_slug %}">Choose duration &amp; apply →</a>

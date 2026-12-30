@@ -92,6 +92,18 @@ class LessonProgress(models.Model):
         unique_together = ("student", "lesson")
 
 
+class LessonPractice(models.Model):
+    """A formative activity result; kept separately from certificate requirements."""
+    student = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
+    lesson = models.ForeignKey(Lesson, on_delete=models.CASCADE)
+    attempts = models.PositiveIntegerField(default=0)
+    passed = models.BooleanField(default=False)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        unique_together = ("student", "lesson")
+
+
 class SectionQuizAttempt(models.Model):
     student = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
     section = models.ForeignKey(CourseSection, on_delete=models.CASCADE)

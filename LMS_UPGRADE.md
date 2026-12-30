@@ -43,3 +43,15 @@ Offer letters and certificates have fixed A4 PDF previews and direct downloads. 
 - Use a persistent database configured through DATABASE_URL and a strong secret SECRET_KEY, with DEBUG=False.
 - Backup database before deploying and confirm all migrations succeed. Render runs the provided build script.
 - Verify public catalog, login, student workspace, staff review, print preview, and certificate verification.
+
+## Interactive course journeys
+
+The five public courses have 47 original formative activities covering the existing lessons, with a single cumulative project per course. Activities include exact-output prediction, decision scenarios, and ordering exercises. They are checked server-side, store a student's practice attempts/results separately, and do not change existing certificate requirements or erase historic progress. Opening a course resumes the first unfinished lesson or assessment.
+
+The course workspace includes a per-course draft saved locally on the current device, browser-isolated HTML previews, and a read-only SQLite query lab using disposable synthetic records. Database schema/UPDATE/DELETE exercises should be completed locally as instructed.
+
+As in Mock149, optional Python and Java execution delegates to an external isolated provider only:
+- Set `SANDBOX_PROVIDER=judge0`, `JUDGE0_API_URL` and, if required, `JUDGE0_API_KEY`, or `SANDBOX_PROVIDER=piston` and `PISTON_API_URL`.
+- Use a trusted private sandbox with network access disabled and enforced CPU, memory, and usage limits. Use the provider's supported runtime versions and verify Java/Python compilation and error handling before enabling publicly.
+- If unconfigured, the lesson workspace offers drafting and copying, without falsely advertising a working Run button. Python/Java source is never executed inside Django.
+- No student code should contain personal data, credentials or other sensitive information.

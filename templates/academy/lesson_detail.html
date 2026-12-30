@@ -1,8 +1,10 @@
 {% extends "base.html" %}
+{% load static %}
 {% block title %}{{ lesson.title }} — {{ course.title }} | {{ SITE_BRAND_NAME }}{% endblock %}
 
 {% block content %}
-<div class="container py-4">
+<link rel="stylesheet" href="{% static 'css/course-journey.css' %}">
+<div class="container py-4 journey-workspace">
   <!-- Top Breadcrumb Bar -->
   <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
     <nav aria-label="breadcrumb">
@@ -22,7 +24,7 @@
     <!-- Left Sidebar: Syllabus & Progress -->
     <div class="col-lg-4 col-xl-3">
       <div class="collapse d-lg-block" id="courseSyllabus">
-        <div class="lms-sidebar p-3 sticky-top" style="top: 84px;">
+        <div class="lms-sidebar p-3 sticky-top journey-sidebar" style="top: 84px;">
           <div class="small mono mb-1" style="color: var(--accent-malachite);">{{ course.domain }}</div>
           <h6 class="fw-bold text-white mb-3">{{ course.title }}</h6>
 
@@ -38,14 +40,20 @@
             </div>
           {% endif %}
 
+          {% if project %}
+          <div class="journey-sidebar-project">
+            <span class="journey-kicker">Your project</span><strong>{{ project.0 }}</strong>
+            <small id="practice-progress">{{ practice_done }} of {{ practice_count }} practice activities passed</small>
+          </div>
+          {% endif %}
           {% for sec in sections %}
-            <div class="mb-3">
-              <div class="d-flex justify-content-between align-items-center small fw-bold text-uppercase text-secondary mb-2 px-1" style="font-size: 0.72rem; letter-spacing: 0.04em;">
+            <details class="journey-module mb-2" {% if sec.id == lesson.section.id %}open{% endif %}>
+              <summary class="journey-module-title">
                 <span>Module {{ sec.order }}: {{ sec.title }}</span>
                 {% if sec.id in passed_section_ids %}
                   <span class="badge bg-success bg-opacity-25 text-success border border-success">Passed</span>
                 {% endif %}
-              </div>
+              </summary>
 
               <div class="d-flex flex-column gap-1">
                 {% for item in sec.lessons.all %}
@@ -66,7 +74,7 @@
                   {% if sec.id in passed_section_ids %}✓ Section {{ sec.order }} Quiz Passed{% else %}📝 Section {{ sec.order }} Assessment{% endif %}
                 </a>
               {% endif %}
-            </div>
+            </details>
           {% endfor %}
         </div>
       </div>
@@ -77,7 +85,7 @@
       <div class="doc-reader-card">
         <div class="d-flex flex-wrap justify-content-between align-items-start gap-3 border-bottom pb-3 mb-4" style="border-color: var(--border-forest) !important;">
           <div>
-            <span class="pill-tag mb-2">Module {{ lesson.section.order }} · {{ lesson.section.title }}</span>
+            <span class="pill-tag mb-2">Lesson {{ current_index }} of {{ lesson_count }} · Module {{ lesson.section.order }}</span>
             <h1 class="h2 fw-bold text-white mb-0">{{ lesson.title }}</h1>
           </div>
           {% if lesson.official_docs_url %}
@@ -87,9 +95,18 @@
           {% endif %}
         </div>
 
-        <article class="doc-content">
+        {% if activity %}
+          <div class="journey-goal">
+            <div><span class="journey-kicker">{{ project_stage|default:"Your learning goal" }}</span><p>{{ activity.goal }}</p></div>
+            <a class="journey-practice-link" href="#practice">Jump to practice ↓</a>
+          </div>
+        {% endif %}
+        <article class="doc-content journey-reading">
           {{ rendered_html|safe }}
         </article>
+
+        {% include "academy/_lesson_activity.html" %}
+        {% if activity %}{% include "academy/_course_lab.html" %}{% endif %}
 
         <!-- Bottom Action & Navigation Bar -->
         <div class="mt-5 pt-4 border-top d-flex flex-wrap justify-content-between align-items-center gap-3" style="border-color: var(--border-forest) !important;">
@@ -105,7 +122,9 @@
             {% if user.is_authenticated %}
               {% if lesson.id in completed_ids %}
                 <span class="pill-tag">✓ Completed</span>
-                {% if next_lesson %}
+                {% if is_last_in_section and lesson.section.questions.exists and lesson.section.id not in passed_section_ids %}
+                  <a href="{% url 'academy:section_quiz' course.slug lesson.section.id %}" class="btn btn-malachite">Take Section Quiz →</a>
+                {% elif next_lesson %}
                   <a href="{% url 'academy:lesson_detail' course.slug next_lesson.slug %}" class="btn btn-malachite">
                     Next Lesson →
                   </a>
@@ -190,302 +209,7 @@
     border-color: var(--accent-malachite, #10b981);
     color: #050e09;
   }
-  .split-sandbox-card {
-    margin-top: 12px;
-    border-radius: 12px;
-    background: #06120c;
-    border: 1px solid rgba(197, 155, 39, 0.4);
-    overflow: hidden;
-    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
-  }
-  .split-sandbox-header {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: space-between;
-    align-items: center;
-    gap: 8px;
-    padding: 9px 14px;
-    background: #091a11;
-    border-bottom: 1px solid var(--border-forest, #1f3d2b);
-    font-size: 0.8rem;
-  }
-  .split-sandbox-badge {
-    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-    color: #eab308;
-    font-weight: 600;
-  }
-  .split-sandbox-grid {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-  @media (max-width: 991.98px) {
-    .split-sandbox-grid {
-      grid-template-columns: 1fr;
-    }
-  }
-  .split-pane {
-    padding: 12px;
-    display: flex;
-    flex-direction: column;
-  }
-  .split-pane-left {
-    border-right: 1px solid var(--border-forest, #1f3d2b);
-  }
-  @media (max-width: 991.98px) {
-    .split-pane-left {
-      border-right: none;
-      border-bottom: 1px solid var(--border-forest, #1f3d2b);
-    }
-  }
-  .split-pane-label {
-    font-size: 0.72rem;
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
-    color: #9ca3af;
-    margin-bottom: 8px;
-    font-weight: 600;
-  }
-  .split-editor {
-    width: 100%;
-    min-height: 190px;
-    flex: 1;
-    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-    font-size: 0.84rem;
-    line-height: 1.5;
-    background: #040b07;
-    color: #f8f5f0;
-    border: 1px solid rgba(255, 255, 255, 0.14);
-    border-radius: 8px;
-    padding: 10px 12px;
-    resize: vertical;
-  }
-  .split-editor:focus {
-    outline: none;
-    border-color: rgba(197, 155, 39, 0.75);
-  }
-  .split-console {
-    min-height: 190px;
-    flex: 1;
-    padding: 10px 12px;
-    border-radius: 8px;
-    background: #030805;
-    border: 1px solid rgba(255, 255, 255, 0.1);
-    color: #d1fae5;
-    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-    font-size: 0.82rem;
-    line-height: 1.5;
-    white-space: pre-wrap;
-    word-break: break-word;
-  }
-  .split-preview-frame {
-    width: 100%;
-    min-height: 190px;
-    flex: 1;
-    background: #ffffff;
-    border-radius: 8px;
-    border: 1px solid rgba(255, 255, 255, 0.15);
-  }
 </style>
 
-<script>
-document.addEventListener("DOMContentLoaded", () => {
-  document.querySelectorAll(".progress-oasis-bar[data-progress]").forEach((bar) => {
-    bar.style.width = `${bar.dataset.progress}%`;
-  });
-
-  function getCookie(name) {
-    const match = document.cookie.match(new RegExp("(^| )" + name + "=([^;]+)"));
-    return match ? decodeURIComponent(match[2]) : "";
-  }
-
-  const csrfToken =
-    document.querySelector("[name=csrfmiddlewaretoken]")?.value || getCookie("csrftoken");
-  const runUrl = "{% url 'academy:run_code' %}";
-
-  function isHtmlSnippet(text) {
-    const trimmed = text.trim();
-    return (
-      /^<!doctype html/i.test(trimmed) ||
-      /^<(html|head|body|div|section|article|header|footer|form|table|ul|ol|p|h[1-6]|a|img|button|input|label)\b/i.test(trimmed)
-    );
-  }
-
-  document.querySelectorAll(".codehilite").forEach((block) => {
-    const pre = block.querySelector("pre");
-    if (!pre) return;
-
-    // Ensure only one copy button and one try button exist per code block
-    block.querySelectorAll(".copy-code-btn, .try-code-btn, .code-actions").forEach((el) => el.remove());
-
-    const actions = document.createElement("div");
-    actions.className = "code-actions";
-
-    const tryBtn = document.createElement("button");
-    tryBtn.type = "button";
-    tryBtn.className = "try-code-btn";
-    tryBtn.textContent = "Try It";
-
-    const copyBtn = document.createElement("button");
-    copyBtn.type = "button";
-    copyBtn.className = "copy-code-btn";
-    copyBtn.textContent = "Copy";
-    copyBtn.addEventListener("click", async () => {
-      await navigator.clipboard.writeText(pre.innerText || "");
-      copyBtn.textContent = "Copied!";
-      setTimeout(() => (copyBtn.textContent = "Copy"), 1800);
-    });
-
-    let sandboxCard = null;
-
-    tryBtn.addEventListener("click", () => {
-      if (sandboxCard) {
-        const isHidden = sandboxCard.style.display === "none";
-        sandboxCard.style.display = isHidden ? "block" : "none";
-        tryBtn.classList.toggle("active", isHidden);
-        return;
-      }
-
-      const initialCode = pre.innerText || "";
-      const htmlMode = isHtmlSnippet(initialCode);
-
-      sandboxCard = document.createElement("div");
-      sandboxCard.className = "split-sandbox-card";
-
-      const header = document.createElement("div");
-      header.className = "split-sandbox-header";
-
-      const badge = document.createElement("span");
-      badge.className = "split-sandbox-badge";
-      badge.textContent = htmlMode ? "Interactive HTML Preview" : "Interactive Python Sandbox";
-
-      const headerControls = document.createElement("div");
-      headerControls.className = "d-flex align-items-center gap-2";
-
-      const runBtn = document.createElement("button");
-      runBtn.type = "button";
-      runBtn.className = "btn btn-sm btn-malachite py-1 px-3";
-      runBtn.textContent = htmlMode ? "Render Preview" : "▶ Run Code";
-
-      const resetBtn = document.createElement("button");
-      resetBtn.type = "button";
-      resetBtn.className = "btn btn-sm btn-outline-oasis py-1 px-2";
-      resetBtn.textContent = "Reset";
-
-      headerControls.appendChild(runBtn);
-      headerControls.appendChild(resetBtn);
-      header.appendChild(badge);
-      header.appendChild(headerControls);
-
-      const grid = document.createElement("div");
-      grid.className = "split-sandbox-grid";
-
-      const leftPane = document.createElement("div");
-      leftPane.className = "split-pane split-pane-left";
-
-      const leftLabel = document.createElement("div");
-      leftLabel.className = "split-pane-label";
-      leftLabel.textContent = "Editable Code";
-
-      const editor = document.createElement("textarea");
-      editor.className = "split-editor";
-      editor.value = initialCode;
-
-      leftPane.appendChild(leftLabel);
-      leftPane.appendChild(editor);
-
-      const rightPane = document.createElement("div");
-      rightPane.className = "split-pane";
-
-      const rightLabel = document.createElement("div");
-      rightLabel.className = "split-pane-label";
-      rightLabel.textContent = htmlMode ? "Live Preview" : "Output Console";
-
-      rightPane.appendChild(rightLabel);
-
-      let previewFrame = null;
-      let consoleBox = null;
-
-      if (htmlMode) {
-        previewFrame = document.createElement("iframe");
-        previewFrame.className = "split-preview-frame";
-        previewFrame.setAttribute("sandbox", "allow-scripts");
-        previewFrame.srcdoc = initialCode;
-        rightPane.appendChild(previewFrame);
-      } else {
-        consoleBox = document.createElement("div");
-        consoleBox.className = "split-console";
-        consoleBox.textContent = "Click '▶ Run Code' to see output here.";
-        rightPane.appendChild(consoleBox);
-      }
-
-      resetBtn.addEventListener("click", () => {
-        editor.value = initialCode;
-        if (htmlMode && previewFrame) {
-          previewFrame.srcdoc = initialCode;
-        } else if (consoleBox) {
-          consoleBox.style.color = "#d1fae5";
-          consoleBox.textContent = "Code reset. Click '▶ Run Code' to execute.";
-        }
-      });
-
-      runBtn.addEventListener("click", async () => {
-        if (htmlMode && previewFrame) {
-          previewFrame.srcdoc = editor.value;
-          return;
-        }
-
-        runBtn.disabled = true;
-        runBtn.textContent = "Running...";
-        if (consoleBox) {
-          consoleBox.style.color = "#f8f5f0";
-          consoleBox.textContent = "Executing...";
-        }
-
-        try {
-          const response = await fetch(runUrl, {
-            method: "POST",
-            headers: {
-              "Content-Type": "application/json",
-              "X-CSRFToken": csrfToken,
-            },
-            body: JSON.stringify({ code: editor.value }),
-          });
-          const data = await response.json();
-
-          if (consoleBox) {
-            if (data.status === "ok") {
-              consoleBox.style.color = "#86efac";
-              consoleBox.textContent = data.output || "(Program finished with no output)";
-            } else {
-              consoleBox.style.color = "#fca5a5";
-              consoleBox.textContent = data.error || data.output || "Execution error.";
-            }
-          }
-        } catch (err) {
-          if (consoleBox) {
-            consoleBox.style.color = "#fca5a5";
-            consoleBox.textContent = "Network or server error while running code.";
-          }
-        } finally {
-          runBtn.disabled = false;
-          runBtn.textContent = "▶ Run Code";
-        }
-      });
-
-      grid.appendChild(leftPane);
-      grid.appendChild(rightPane);
-
-      sandboxCard.appendChild(header);
-      sandboxCard.appendChild(grid);
-
-      block.insertAdjacentElement("afterend", sandboxCard);
-      tryBtn.classList.add("active");
-    });
-
-    actions.appendChild(tryBtn);
-    actions.appendChild(copyBtn);
-    block.appendChild(actions);
-  });
-});
-</script>
+<script src="{% static 'js/course-journey.js' %}" defer></script>
 {% endblock %}

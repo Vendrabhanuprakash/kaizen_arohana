@@ -7,6 +7,7 @@ from django.utils.text import Truncator
 from django.views.decorators.http import require_safe
 from .context_processors import public_origin
 from .models import Course, InternshipTrack
+from .course_journey import PROJECTS
 from .views import PUBLIC_PROGRAMS
 
 def published_courses():
@@ -17,9 +18,9 @@ def active_options(program):
 
 @require_safe
 def course_overview(request, course_slug):
-    course = get_object_or_404(published_courses().prefetch_related("sections"), slug=course_slug)
+    course = get_object_or_404(published_courses().prefetch_related("sections__lessons"), slug=course_slug)
     return render(request, "academy/program_overview.html", {
-        "course": course, "seo_title": f"{course.title} — Free Online Course | {settings.SITE_BRAND_NAME}",
+        "course": course, "project": PROJECTS.get(course.slug), "seo_title": f"{course.title} — Free Online Course | {settings.SITE_BRAND_NAME}",
         "seo_description": Truncator(course.short_description).chars(155), "seo_indexable": True,
     })
 

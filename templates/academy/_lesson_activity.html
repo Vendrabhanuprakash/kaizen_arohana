@@ -1,0 +1,60 @@
+{% if activity %}
+<section class="journey-practice" id="practice" aria-labelledby="practice-title">
+  <div class="journey-practice-heading">
+    <div>
+      <span class="journey-kicker">{% if activity.kind == 'trace' %}Predict the output{% elif activity.kind == 'order' %}Arrange the workflow{% else %}Make the decision{% endif %}</span>
+      <h2 id="practice-title">{{ activity.title }}</h2>
+    </div>
+    <span id="practice-passed" class="journey-done{% if not practice_passed %} d-none{% endif %}">✓ Practice passed</span>
+  </div>
+  <p>{{ activity.prompt }}</p>
+  {% if activity.code %}<pre class="journey-snippet"><code>{{ activity.code }}</code></pre>{% endif %}
+  <form method="post" action="#practice" id="journey-practice-form">
+    {% csrf_token %}
+    <input type="hidden" name="check_practice" value="1">
+    {% if activity.kind == 'trace' %}
+      <label for="trace-answer" class="form-label fw-semibold">Your predicted output</label>
+      <input class="form-control journey-answer" id="trace-answer" name="answer" placeholder="Type the exact output" required maxlength="500" autocomplete="off" spellcheck="false" value="{{ selected_answer|default_if_none:'' }}">
+    {% elif activity.kind == 'choice' %}
+      <fieldset class="journey-options">
+        <legend class="visually-hidden">Choose your answer</legend>
+        {% for option in activity.options %}
+          <label class="journey-choice">
+            <input type="radio" name="answer" value="{{ forloop.counter0 }}" required>
+            <span>{{ option }}</span>
+          </label>
+        {% endfor %}
+      </fieldset>
+    {% elif activity.kind == 'order' %}
+      <div class="journey-order">
+        <p class="small text-secondary">Select the step for each position. Use each step exactly once.</p>
+        {% for unused in activity.options %}
+        <div class="journey-order-row">
+          <label for="order-{{ forloop.counter }}">Step {{ forloop.counter }}</label>
+          <select class="form-select" id="order-{{ forloop.counter }}" name="order_answer" required>
+            <option value="">Choose a step</option>
+            {% for option in activity.options %}<option value="{{ forloop.counter0 }}">{{ option }}</option>{% endfor %}
+          </select>
+        </div>
+        {% endfor %}
+      </div>
+    {% endif %}
+    <div class="journey-practice-actions">
+      <button type="submit" class="btn btn-malachite" id="practice-check">Check answer</button>
+      <details class="journey-hint"><summary>Need a hint?</summary><p>{{ activity.hint }}</p></details>
+    </div>
+    <div tabindex="-1" role="status" aria-live="polite" id="practice-feedback" class="journey-feedback{% if practice_result %} {% if practice_result.correct %}is-correct{% else %}is-incorrect{% endif %}{% elif practice_passed %} is-correct{% else %} d-none{% endif %}">
+      {% if practice_result %}{{ practice_result.message }}{% elif practice_passed %}{{ activity.feedback }}{% endif %}
+    </div>
+  </form>
+</section>
+<section class="journey-project-step" aria-labelledby="project-step-title">
+  <div class="journey-project-line"></div>
+  <div>
+    <span class="journey-kicker">Build your project</span>
+    <h2 id="project-step-title">{{ project.0 }}{% if project_stage %} — {{ project_stage }}{% endif %}</h2>
+    <p>{{ activity.task }}</p>
+    {% if next_lesson %}<p class="journey-next"><strong>Next:</strong> {{ next_lesson.title }}. Keep the same project files.</p>{% else %}<p class="journey-next"><strong>Final step:</strong> Run your project from a clean start and document the results.</p>{% endif %}
+  </div>
+</section>
+{% endif %}
