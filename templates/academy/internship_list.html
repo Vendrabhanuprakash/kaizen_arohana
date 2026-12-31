@@ -3,7 +3,7 @@
 {% block title %}Internships | {{ SITE_BRAND_NAME }}{% endblock %}
 {% block content %}
 <section class="ka-banner"><div class="container ka-banner-inner">
-<div><a class="ka-breadcrumb" href="{% url 'academy:home' %}">Home / Internships</a><h1>Internships built around <em>real projects.</em></h1><p>Choose a technical field, compare durations and follow a guided roadmap from your first task to your final capstone.</p><div class="ka-quickfacts"><span>Virtual internships</span><span>Daily learning</span><span>Weekly GitHub evidence</span></div></div>
+<div><a class="ka-breadcrumb" href="{% url 'academy:home' %}">Home / Internships</a><h1>Virtual <em>project internships.</em></h1><p>Choose a technical field, compare durations and follow a guided roadmap from your first task to your final capstone. These are training programs, not employment placements.</p><div class="ka-quickfacts"><span>Virtual internships</span><span>Daily learning</span><span>Weekly GitHub evidence</span></div></div>
 <div class="ka-banner-art" aria-hidden="true"><div class="ka-art-ring"></div><div class="ka-art-cube">&lt;/&gt;</div></div>
 </div></section>
 <div class="container py-5">
@@ -28,8 +28,9 @@
           <li>Learn Python, frontend, Django, databases, testing and deployment.</li>
           {% endif %}
           <li>Submit GitHub evidence each week and receive mentor review.</li>
-          <li>One-time duration-based fee includes the offer letter and completion certificate.</li>
+          <li>One-time duration-based fee includes the offer letter and a completion certificate, subject to meeting the program requirements.</li>
         </ul>
+        <p class="fw-semibold small mb-3">One-time fee from ₹{{ item.min_price }}</p>
         <a href="{% url 'academy:internship_overview' item.slug %}" class="btn btn-malachite w-100 mt-auto">View program &amp; fee options →</a>
         </div>
       </div>
