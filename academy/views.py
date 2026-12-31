@@ -476,6 +476,7 @@ def internship_list_view(request):
                 "slug": program_slug,
                 "summary": options[0],
                 "durations": [item.duration_weeks for item in options],
+                "min_price": min(item.enrollment_price_inr for item in options),
                 "is_genai": program_slug == "generative-ai",
             })
     test_tracks = visible_tracks(request.user).filter(is_test=True) if request.user.is_staff else InternshipTrack.objects.none()
