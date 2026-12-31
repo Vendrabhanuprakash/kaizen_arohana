@@ -89,7 +89,7 @@
       <button class="login-submit" type="submit">Sign in</button>
     </form>
 
-    <p class="login-register">New to Kaizen Arohana? <a class="login-link" href="{% url 'accounts:register' %}{% if next %}?next={{ next|urlencode }}{% endif %}">Create an account</a></p>
+    <p class="login-register">New to {{ SITE_BRAND_NAME }}? <a class="login-link" href="{% url 'accounts:register' %}{% if next %}?next={{ next|urlencode }}{% endif %}">Create an account</a></p>
   </section>
   <p class="login-return"><a class="login-link" href="{% url 'academy:course_list' %}">Browse courses without signing in</a></p>
 </div>

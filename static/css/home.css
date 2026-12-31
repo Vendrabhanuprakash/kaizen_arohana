@@ -346,3 +346,17 @@
 @media(hover:hover) and (pointer:fine){.ka-home .ka-program:hover .ka-art-photo .ka-program-photo{transform:scale(1.10) perspective(850px) rotateX(var(--card-x,0deg)) rotateY(var(--card-y,0deg))}}
 .ka-home.ka-motion-paused .ka-art-photo .ka-program-photo{transform:none!important}
 @media(prefers-reduced-motion:reduce){.ka-home .ka-art-photo .ka-program-photo{transform:none!important}}
+
+/* Editorial finishing pass: retain the established navy/gold layout and real program photos. */
+.ka-home .ka-glow::after{animation:none;opacity:.32}
+.ka-home .ka-verify-glow{animation:none;opacity:.4}
+.ka-home .ka-program{border-radius:12px;box-shadow:0 2px 8px #14293b0b}
+.ka-home .ka-program:hover{transform:translateY(-2px);box-shadow:0 7px 18px #14293b12}
+.ka-home .ka-hero-photo{border-radius:18px;box-shadow:0 12px 30px #0005}
+.ka-home .ka-floating-code,.ka-home .ka-float-roadmap{backdrop-filter:none;animation-duration:10s}
+.ka-home .ka-section-head h2{max-width:23ch}
+.ka-home .ka-search input:focus-visible,.ka-home button:focus-visible,.ka-home a:focus-visible,.ka-home summary:focus-visible{outline:3px solid #b88328;outline-offset:3px}
+.ka-home .ka-tabs button,.ka-home .ka-card-link{min-height:44px}
+.ka-home .ka-program[hidden],.ka-home [hidden]{display:none!important}
+@media(max-width:640px){.ka-home .ka-float-roadmap{display:none}.ka-home .ka-stage .ka-floating-code{top:0;right:0}.ka-home .ka-hero h1{font-size:clamp(2.65rem,9.2vw,4rem)}.ka-home .ka-catalog-count{max-width:100%;display:flex;flex-wrap:wrap;align-items:baseline}}
+@media(prefers-reduced-motion:reduce){.ka-home .ka-floating-code,.ka-home .ka-float-roadmap{animation:none!important}.ka-home .ka-program:hover{transform:none}.kaizen-site .magnetic{transform:none!important}}

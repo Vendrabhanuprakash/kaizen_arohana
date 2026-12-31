@@ -11,11 +11,11 @@
     <div class="ka-grid ka-wrap">
       <div class="ka-hero-copy">
         <p class="ka-eyebrow"><span></span> Courses &amp; virtual internships</p>
-        <h1 id="hero-title">Build skills.<br>Build a <em>future.</em></h1>
-        <p class="ka-lead">Turn classroom knowledge into real-world projects. Learn programming for free, follow a guided virtual internship and build a portfolio you can confidently show.</p>
+        <h1 id="hero-title">Learn to code.<br>Build <em>real projects.</em></h1>
+        <p class="ka-lead">Study programming with free, self-paced courses or enroll in a guided virtual project internship. Practise with exercises, build a project and document what you learn.</p>
         <div class="ka-actions">
-          <a class="ka-btn ka-primary" href="#internships-strap" data-catalog-link="internships">Explore internships <span aria-hidden="true">→</span></a>
-          <a class="ka-btn ka-secondary" href="#courses-strap" data-catalog-link="courses">Start learning free <span aria-hidden="true">→</span></a>
+          <a class="ka-btn ka-primary" href="#internships-strap" data-catalog-link="internships">Compare internships <span aria-hidden="true">→</span></a>
+          <a class="ka-btn ka-secondary" href="#courses-strap" data-catalog-link="courses">Browse free courses <span aria-hidden="true">→</span></a>
         </div>
         <p class="ka-note">Designed for beginners, diploma and engineering students.</p>
       </div>
@@ -38,7 +38,7 @@
     <span id="courses-strap" class="ka-anchor"></span>
     <div class="ka-wrap">
       <div class="ka-section-head ka-reveal">
-        <div><p class="ka-eyebrow">Explore programs</p><h2 id="catalog-title">What will you build <em>next?</em></h2><p>Explore career-focused learning paths. Start with a course or put your skills into practice with a guided internship.</p></div>
+        <div><p class="ka-eyebrow">Explore programs</p><h2 id="catalog-title">Find your <em>next course or internship.</em></h2><p>Filter by program type or search by skill. Compare the time commitment and fees before choosing.</p></div>
         <div class="ka-catalog-count"><strong>{{ total_programs }}</strong><span>Internship field{{ total_programs|pluralize }}</span><strong>{{ total_courses }}</strong><span>Published course{{ total_courses|pluralize }}</span></div>
       </div>
       <div class="ka-filter" id="ka-filter" hidden>
@@ -47,7 +47,7 @@
           <button type="button" data-kind="internships" aria-pressed="false">Internships</button>
           <button type="button" data-kind="courses" aria-pressed="false">Courses</button>
         </div>
-        <label class="ka-search"><span class="ka-search-symbol" aria-hidden="true"></span><span class="ka-sr-only">Search featured programs</span><input type="search" id="ka-catalog-search" placeholder="Find a skill or program" autocomplete="off"></label>
+        <label class="ka-search"><span class="ka-search-symbol" aria-hidden="true"></span><span class="ka-sr-only">Search featured programs</span><input type="search" id="ka-catalog-search" placeholder="Search Python, Java, SQL…" autocomplete="off"></label>
       </div>
       <div class="ka-program-grid" id="ka-program-grid">
         {% for item in programs %}
@@ -187,7 +187,7 @@
   <section class="ka-verify" id="verify-section" aria-labelledby="verify-title">
     <div class="ka-verify-glow" aria-hidden="true"></div>
     <div class="ka-wrap ka-verify-grid">
-      <div class="ka-reveal"><p class="ka-eyebrow">Credential verification</p><h2 id="verify-title">Trust the work.<br><em>Verify the proof.</em></h2><p>Students, faculty and employers can look up an issued offer letter or certificate using its unique ID. Verification confirms issuance by {{ SITE_BRAND_NAME }}.</p><div class="ka-verify-details"><span>Unique document ID</span><span>QR-verifiable credential</span></div></div>
+      <div class="ka-reveal"><p class="ka-eyebrow">Credential verification</p><h2 id="verify-title">Verify a <em>credential.</em></h2><p>Students, faculty and employers can look up an issued offer letter or certificate using its unique ID. Verification confirms issuance by {{ SITE_BRAND_NAME }}.</p><div class="ka-verify-details"><span>Unique document ID</span><span>QR-verifiable credential</span></div></div>
       <form action="{% url 'academy:verify_certificate' %}" method="get" class="ka-verify-form ka-reveal">
         <div class="ka-verification-art" aria-hidden="true"><div class="ka-document"><i></i><i></i><i></i><span></span></div><div class="ka-document-scan"></div><div class="ka-document-lock"><span></span></div></div>
         <label for="ka-verify-id">Certificate or Intern ID</label><input id="ka-verify-id" name="id" type="text" placeholder="Enter the ID on your document" required autocomplete="off" maxlength="80"><button class="ka-btn ka-primary" type="submit">Verify credential <span aria-hidden="true">→</span></button><small>Or scan the QR code on your issued document.</small>
@@ -202,12 +202,13 @@
         <details><summary>Are courses and internships free?</summary><p>Registration and self-paced course learning are free. Project internships have a one-time fee based on the selected duration, disclosed before enrollment.</p></details>
         <details><summary>When do I receive my offer letter?</summary><p>After completing your academic profile and internship checkout, you can download your offer letter from your workspace.</p></details>
         <details><summary>How do I earn a completion certificate?</summary><p>Complete daily tasks and required weekly submissions, finish the internship term, and submit the final capstone for review.</p></details>
+        <details><summary>Is this an employment placement?</summary><p>No. These are guided virtual learning and project programs. They do not guarantee employment, a stipend, or a job offer.</p></details>
         <details><summary>Will my college accept the internship for academic credit?</summary><p>Academic credit depends on your college's requirements. Confirm with your department before enrolling. Credential verification confirms issuance by {{ SITE_BRAND_NAME }}, not approval by an external institution.</p></details>
       </div>
     </div>
   </section>
 
-  <section class="ka-final"><div class="ka-wrap ka-final-inner ka-reveal"><div><h2>The next move <em>is yours.</em></h2><p>Start learning today. Build something you are proud of.</p></div>
+  <section class="ka-final"><div class="ka-wrap ka-final-inner ka-reveal"><div><h2>Ready to <em>start learning?</em></h2><p>Create an account to save your progress and access your learning workspace.</p></div>
     {% if user.is_authenticated %}<a class="ka-btn ka-primary" href="{% url 'academy:dashboard' %}">Open your dashboard <span aria-hidden="true">→</span></a>{% else %}<a class="ka-btn ka-primary" href="{% url 'accounts:register' %}">Create a free account <span aria-hidden="true">→</span></a>{% endif %}
   </div></section>
 </div>

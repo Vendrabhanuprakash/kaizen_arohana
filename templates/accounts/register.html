@@ -58,7 +58,7 @@
   <section class="register-card" aria-labelledby="register-title">
     <header class="register-heading">
       <h1 id="register-title">Create your account</h1>
-      <p>Start learning at Kaizen Arohana.</p>
+      <p>Start learning at {{ SITE_BRAND_NAME }}.</p>
     </header>
     {% configured_login_providers as login_providers %}
     {% if 'google' in login_providers %}
