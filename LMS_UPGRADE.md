@@ -55,3 +55,16 @@ As in Mock149, optional Python and Java execution delegates to an external isola
 - Use a trusted private sandbox with network access disabled and enforced CPU, memory, and usage limits. Use the provider's supported runtime versions and verify Java/Python compilation and error handling before enabling publicly.
 - If unconfigured, the lesson workspace offers drafting and copying, without falsely advertising a working Run button. Python/Java source is never executed inside Django.
 - No student code should contain personal data, credentials or other sensitive information.
+
+### Internship learning journey
+The two public internship programs (8, 12 and 16 weeks each) retain their
+existing milestones, enrollment fees, project choices, recorded progress,
+weekly staff review and capstone requirements. Each of 32 distinct topic
+weeks has six day-specific formative checkpoints (192 total), mixing
+decision exercises, predicted outputs and ordered workflows. Daily missions
+connect previous and next tasks to the weekly deliverable and selected
+project model. Answers are checked on the server; existing passed checks
+remain valid. Completing a daily task opens the following day, and resuming
+does not block teaching days while a weekly submission awaits review.
+Public program pages expose the duration-specific roadmap. No migration
+or external execution service is required.

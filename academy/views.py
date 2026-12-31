@@ -40,6 +40,7 @@ from .course_sandbox import sandbox_configured, execute_external, query_sample_d
 from .internship_curriculum import TRACKS
 from .genai_internship_curriculum import GENAI_TRACKS
 from .internship_guides import GUIDES
+from .internship_journey import activity_for, check_activity, daily_brief
 from .internship_beginner_support import (
     PROJECT_CHOICES,
     project_choices_for,
@@ -592,8 +593,13 @@ def internship_workspace_view(request, slug):
     eligible = internship_completion(enrollment) if days else True
     locked = enrollment.status in {"COMPLETED", "SUBMITTED"}
     selected = next((day for day in days if str(day.id) == request.GET.get("day")), None)
+    pending_ids = {day.id for day in days if day.is_submission
+                   and day.milestone_id in submissions
+                   and submissions[day.milestone_id].status == "SUBMITTED"}
+    resume_day = next((day for day in days if day.id not in done_ids | pending_ids),
+                      next((day for day in days if day.id in pending_ids), days[-1] if days else None))
     if selected is None:
-        selected = next((day for day in days if day.id not in done_ids), days[0] if days else None)
+        selected = resume_day
     weekly_form = None
     form = CapstoneSubmissionForm(instance=existing_submission)
     mentor_form = MentorQuestionForm()
@@ -665,16 +671,24 @@ def internship_workspace_view(request, slug):
 
             week_key = _week_key(track, day.milestone)
             if action == "knowledge_check" and not day.is_submission and week_key:
-                answers = knowledge_answers(week_key)
-                correct = sum(request.POST.get(key) == value for key, value in answers.items())
-                if correct == len(answers):
+                activity = activity_for(week_key, day.day_number)
+                if activity:
+                    passed = check_activity(activity, request.POST)
+                else:
+                    answers = knowledge_answers(week_key)
+                    passed = bool(answers) and all(request.POST.get(key) == value for key, value in answers.items())
+                if passed:
                     status.knowledge_checked = True
                     if status.stage == "LEARNING":
                         status.stage = "BUILDING"
                     status.save(update_fields=["knowledge_checked", "stage", "updated_at"])
-                    messages.success(request, "Knowledge check passed. Continue building and testing.")
+                    message = "Checkpoint passed. Apply this idea to your project."
                 else:
-                    messages.warning(request, f"You answered {correct}/{len(answers)} correctly. Review Learn and Follow, then retry.")
+                    message = "Not quite. Review today's guide and try again."
+                if request.headers.get("Accept") == "application/json":
+                    return JsonResponse({"correct": passed, "message": message,
+                                         "feedback": activity["feedback"] if passed and activity else ""})
+                (messages.success if passed else messages.warning)(request, message)
                 return redirect(f"{reverse('academy:internship_workspace', args=[slug])}?day={day.id}#lesson")
 
             previous = set(
@@ -689,7 +703,9 @@ def internship_workspace_view(request, slug):
                 else:
                     InternshipDayProgress.objects.get_or_create(enrollment=enrollment, day=day)
                     messages.success(request, "Daily task completed.")
-                    return redirect(f"{reverse('academy:internship_workspace', args=[slug])}?day={day.id}#lesson")
+                    next_index = days.index(day) + 1
+                    destination = days[next_index] if next_index < len(days) else day
+                    return redirect(f"{reverse('academy:internship_workspace', args=[slug])}?day={destination.id}#lesson")
             elif action == "submit_week" and day.is_submission:
                 existing = submissions.get(day.milestone_id)
                 if existing and existing.status in {"APPROVED", "SUBMITTED"}:
@@ -728,13 +744,18 @@ def internship_workspace_view(request, slug):
     week_key = _week_key(track, selected.milestone) if selected else None
     support = None
     knowledge_check = []
+    daily_activity = None
+    brief = None
     if selected and not selected.is_submission and week_key:
         assignment = selected.instructions.split("\n\n", 1)[0].replace("TODAY'S OUTCOME\n", "")
         methods = GUIDES.get(week_key, {}).get("methods") or [
             "Build the smallest working version|Handle invalid input and provider failure|Test, document and commit the verified result"
         ] * 6
         support = lesson_support(week_key, selected.day_number, assignment, methods)
-        knowledge_check = knowledge_check_for(week_key)
+        daily_activity = activity_for(week_key, selected.day_number)
+        brief = daily_brief(week_key, selected.day_number, project_choices.get(enrollment.project_choice))
+        if not daily_activity:
+            knowledge_check = knowledge_check_for(week_key)
 
     weeks = [{
         "milestone": week,
@@ -775,6 +796,9 @@ def internship_workspace_view(request, slug):
         "stage_choices": InternshipTaskStatus.STAGE_CHOICES,
         "lesson_support": support,
         "knowledge_check": knowledge_check,
+        "daily_activity": daily_activity,
+        "daily_brief": brief,
+        "resume_day": resume_day,
         "rubric": RUBRIC,
         "mentor_form": mentor_form,
         "mentor_questions": enrollment.mentor_questions.select_related("day")[:5],

@@ -47,12 +47,23 @@
       <h2 class="ka-section-title">What you'll work on</h2>
       <div class="oasis-card mb-4">
         {% if is_genai %}<p>Develop an AI-powered project using model APIs, prompts, retrieval, evaluation and deployment.</p>{% else %}<p>Build a functional full stack web application using Python, Django, frontend development and databases.</p>{% endif %}
-        <ul class="ka-checklist"><li>Learn the foundations and set up your tools.</li><li>Build your chosen project through guided daily tasks.</li><li>Submit GitHub evidence each week.</li><li>Complete the final capstone and program requirements.</li></ul>
+        <ul class="ka-checklist"><li>Learn the foundations and set up your tools.</li><li>Build one chosen project through six connected teaching days per week.</li><li>Try a different daily checkpoint with immediate feedback.</li><li>Submit GitHub evidence each week for staff review.</li><li>Complete the final capstone and program requirements.</li></ul>
       </div>
       <h2 class="ka-section-title">Choose a duration</h2>
       <div class="ka-plan-grid">
         {% for option in tracks %}
         <article class="oasis-card ka-plan"><h3>{{ option.duration_weeks }} weeks</h3><strong>₹{{ option.enrollment_price_inr }}</strong><p>One-time enrollment fee</p><span>{{ option.milestones.count }} weekly milestones</span></article>
+        {% endfor %}
+      </div>
+      <h2 class="ka-section-title mt-4">Internship roadmap</h2>
+      <div class="oasis-card p-0 overflow-hidden">
+        {% for option in tracks %}
+          <details class="border-bottom">
+            <summary class="ka-module-row" style="cursor:pointer;display:list-item"><strong>{{ option.duration_weeks }}-week learning path</strong></summary>
+            <ol class="ps-5 pe-3 mb-3">
+              {% for week in option.milestones.all %}<li class="py-2"><strong>{{ week.title }}</strong><div class="small text-secondary">{{ week.objectives_markdown }}</div></li>{% endfor %}
+            </ol>
+          </details>
         {% endfor %}
       </div>
       {% endif %}

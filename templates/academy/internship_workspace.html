@@ -198,13 +198,19 @@
           <div class="alert alert-warning">Complete Week 0 above before marking internship tasks complete.</div>
         {% endif %}
 
-        {% if not selected_day.is_submission and lesson_support %}
-        <div class="row g-2 mb-3">
-          <div class="col-md-6"><div class="learning-step"><strong>1 · Learn</strong><span class="small">{{ selected_day.milestone.objectives_markdown }}</span></div></div>
-          <div class="col-md-6"><div class="learning-step"><strong>2 · Follow</strong><span class="small">{{ lesson_support.worked_example }}</span></div></div>
-          <div class="col-md-6"><div class="learning-step"><strong>3 · Practice</strong><span class="small">{{ lesson_support.practice }}</span></div></div>
-          <div class="col-md-6"><div class="learning-step"><strong>4 · Build and verify</strong><span class="small">Follow the detailed guide, test normal/invalid cases and keep evidence.</span></div></div>
+        {% if daily_brief %}
+        <div class="learning-step mb-3">
+          {% if daily_brief.project %}<span class="small text-secondary">Your project · {{ daily_brief.project }}</span>{% endif %}
+          <strong>Today's mission</strong>
+          <p class="mb-2">{{ daily_brief.assignment }}</p>
+          {% if daily_brief.project_model %}<p class="small mb-2">Apply the guide to your own project using {{ daily_brief.project_model }} and its relevant fields ({{ daily_brief.project_fields }}). Adapt reference examples rather than starting a new project.</p>{% endif %}
+          {% if daily_brief.previous %}<small>Builds on: {{ daily_brief.previous }}</small>{% endif %}
+          <small>Next: {{ daily_brief.next }}</small>
+          <div class="border-top pt-2 mt-2 small"><b>Weekly deliverable:</b> {{ daily_brief.deliverable }}</div>
         </div>
+        {% endif %}
+        {% if resume_day and resume_day.id != selected_day.id and not locked %}
+          <a class="btn btn-outline-oasis btn-sm mb-3" href="?day={{ resume_day.id }}#lesson">Resume your next unfinished task</a>
         {% endif %}
 
         <details class="support-details mb-3" open>
@@ -221,18 +227,71 @@
           </div></details>
 
           <div class="oasis-card mb-3" style="box-shadow:none">
-            <h5 class="fw-bold">Knowledge check</h5>
-            {% if current_task_status.knowledge_checked %}
-              <p class="text-success fw-bold mb-0">✓ Passed</p>
-            {% else %}
-              <p class="small text-secondary">Pass all three questions. Wrong answers can be retried after reviewing Learn and Follow.</p>
-              <form method="post">{% csrf_token %}<input type="hidden" name="action" value="knowledge_check"><input type="hidden" name="day" value="{{ selected_day.id }}">
-              {% for question in knowledge_check %}
+            <h5 class="fw-bold">Today's checkpoint</h5>
+            {% if current_task_status.knowledge_checked or selected_day.id in done_ids %}
+              <p class="text-success fw-bold mb-1">✓ Passed</p>
+              {% if daily_activity %}<p class="small mb-0">{{ daily_activity.feedback }}</p>{% endif %}
+            {% elif not locked and orientation_complete %}
+              <p class="small text-secondary">Try this day's challenge, then apply the concept to your project.</p>
+              <form method="post" id="daily-checkpoint">{% csrf_token %}<input type="hidden" name="action" value="knowledge_check"><input type="hidden" name="day" value="{{ selected_day.id }}">
+              {% if daily_activity %}
+                <fieldset class="mb-3"><legend class="fs-6 fw-bold">{{ daily_activity.prompt }}</legend>
+                {% if daily_activity.kind == "trace" %}
+                  <label class="form-label" for="trace-answer">Your answer</label>
+                  <input id="trace-answer" name="answer" class="form-control" required autocomplete="off">
+                {% elif daily_activity.kind == "order" %}
+                  {% for option in daily_activity.options %}
+                    <label for="order-{{ forloop.counter }}" class="form-label mt-2">Step {{ forloop.counter }}</label>
+                    <select id="order-{{ forloop.counter }}" name="order_answer" class="form-select" required>
+                      <option value="">Choose a step</option>
+                      {% for item in daily_activity.options %}<option value="{{ item.value }}">{{ item.text }}</option>{% endfor %}
+                    </select>
+                  {% endfor %}
+                {% else %}
+                  {% for option in daily_activity.options %}<label class="d-block py-2 border-bottom"><input type="radio" name="answer" value="{{ option.value }}" required> {{ option.text }}</label>{% endfor %}
+                {% endif %}
+                </fieldset>
+              {% else %}
+                {% for question in knowledge_check %}
                 <fieldset class="mb-3"><legend class="fs-6 fw-bold">{{ forloop.counter }}. {{ question.question }}</legend>
                 {% for option in question.options %}<label class="d-block small mb-1"><input type="radio" name="{{ question.id }}" value="{{ option.value }}" required> {{ option.text }}</label>{% endfor %}
                 </fieldset>
-              {% endfor %}
-              <button class="btn btn-outline-oasis" type="submit">Check answers</button></form>
+                {% endfor %}
+              {% endif %}
+              <button class="btn btn-outline-oasis" type="submit">Check answer</button>
+              <div id="checkpoint-feedback" class="mt-3" role="status" aria-live="polite"></div>
+              </form>
+              <script>
+              (() => {
+                const form = document.getElementById('daily-checkpoint');
+                const feedback = document.getElementById('checkpoint-feedback');
+                form.addEventListener('submit', async (event) => {
+                  event.preventDefault();
+                  const button = form.querySelector('button[type=submit]');
+                  button.disabled = true;
+                  try {
+                    const response = await fetch(location.href.split('#')[0], {
+                      method: 'POST', headers: {Accept: 'application/json'}, body: new FormData(form)
+                    });
+                    if (!response.ok) throw Error('Request failed');
+                    const result = await response.json();
+                    feedback.className = 'mt-3 alert ' + (result.correct ? 'alert-success' : 'alert-warning');
+                    feedback.textContent = result.message + (result.feedback ? ' ' + result.feedback : '');
+                    if (result.correct) {
+                      const link = document.createElement('a');
+                      link.href = location.href.split('#')[0] + '#lesson';
+                      link.className = 'btn btn-malachite d-block mt-2';
+                      link.textContent = 'Continue to project task';
+                      link.addEventListener('click', (e) => { e.preventDefault(); location.reload(); });
+                      feedback.appendChild(link);
+                    } else button.disabled = false;
+                  } catch (_) {
+                    feedback.textContent = 'Could not check your answer. Please try again.';
+                    button.disabled = false;
+                  }
+                });
+              })();
+              </script>
             {% endif %}
           </div>
 
@@ -249,7 +308,7 @@
           <span class="text-success fw-bold">✓ Completed</span>
         {% elif not locked %}
           {% if current_task_status.knowledge_checked %}
-          <form method="post">{% csrf_token %}<input type="hidden" name="action" value="complete_day"><input type="hidden" name="day" value="{{ selected_day.id }}"><button type="submit" class="btn btn-malachite">Mark day complete</button></form>
+          <form method="post">{% csrf_token %}<input type="hidden" name="action" value="complete_day"><input type="hidden" name="day" value="{{ selected_day.id }}"><button type="submit" class="btn btn-malachite">Mark complete &amp; continue</button></form>
           {% else %}<p class="small text-secondary mb-0">Pass the short knowledge check to complete this day.</p>{% endif %}
         {% endif %}
         <div class="lesson-nav mt-4 pt-3 border-top">
