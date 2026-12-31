@@ -35,15 +35,14 @@
   <a class="ka-skip-link" href="#main-content">Skip to content</a>
   <div class="scroll-bar" id="scrollBar"></div>
 
-  <!-- Custom Glassmorphic Oxford Navy Header -->
-  <!-- Custom Glassmorphic Oxford Navy Header -->
+  <!-- Primary navigation -->
   <header class="site-header" id="siteHeader">
     <div class="container site-nav-wrap">
       <a class="brand-lockup" href="{% url 'academy:home' %}">
         <span class="brand-crest mono">{{ SITE_BRAND_NAME|slice:":2"|upper }}</span>
         <span class="brand-title">
           <strong>{{ SITE_BRAND_NAME }}</strong>
-          <span>Engineering Academy</span>
+          <span>Courses &amp; project internships</span>
         </span>
       </a>
 
@@ -105,12 +104,11 @@
         {% endif %}
       </div>
 
-      <button type="button" class="site-mobile-btn" id="siteMobileBtn" aria-label="Toggle Menu" aria-expanded="false" aria-controls="siteMobileDrawer">&#9776;</button>
+      <button type="button" class="site-mobile-btn" id="siteMobileBtn" aria-label="Open navigation" aria-expanded="false" aria-controls="siteMobileDrawer">&#9776;</button>
     </div>
 
-    <!-- Mobile Drawer -->
-    <!-- Mobile Drawer -->
-    <div class="site-mobile-drawer" id="siteMobileDrawer">
+    <!-- Mobile navigation -->
+    <div class="site-mobile-drawer" id="siteMobileDrawer" aria-label="Mobile navigation">
       <a href="{% url 'academy:home' %}#why-us">Learning</a>
       <a href="{% url 'academy:course_list' %}">Courses</a>
       <a href="{% url 'academy:internship_list' %}">Internships</a>
@@ -135,7 +133,7 @@
   {% if messages %}
     <div class="container mt-3">
       {% for message in messages %}
-        <div class="alert d-flex justify-content-between align-items-center mb-2 shadow-sm" style="background: var(--navy-900); color: var(--white); border: 1px solid var(--gold-500); border-radius: 12px;">
+        <div role="status" class="alert d-flex justify-content-between align-items-center mb-2 shadow-sm" style="background: var(--navy-900); color: var(--white); border: 1px solid var(--gold-500); border-radius: 12px;">
           <span>{{ message }}</span>
           <button type="button" class="btn-close btn-close-white" data-bs-dismiss="alert" aria-label="Close"></button>
         </div>
@@ -144,7 +142,7 @@
   {% endif %}
 
   <!-- Main Content -->
-  <main id="main-content" class="flex-grow-1 {% if request.resolver_match.url_name != 'home' %}ka-app ka-page-{{ request.resolver_match.url_name|default:'account' }}{% endif %}">
+  <main id="main-content" tabindex="-1" class="flex-grow-1 {% if request.resolver_match.url_name != 'home' %}ka-app ka-page-{{ request.resolver_match.url_name|default:'account' }}{% endif %}">
     {% block content %}{% endblock %}
   </main>
 
@@ -214,16 +212,20 @@
       }, { passive: true });
 
       if (mobileBtn && mobileDrawer) {
-        mobileBtn.addEventListener("click", () => {
-          const opened = mobileDrawer.classList.toggle("open");
+        const setDrawer = (opened, restoreFocus = false) => {
+          mobileDrawer.classList.toggle("open", opened);
           mobileBtn.setAttribute("aria-expanded", String(opened));
+          mobileBtn.setAttribute("aria-label", opened ? "Close navigation" : "Open navigation");
+          if (restoreFocus) mobileBtn.focus();
+        };
+        mobileBtn.addEventListener("click", () => setDrawer(!mobileDrawer.classList.contains("open")));
+        mobileDrawer.querySelectorAll("a").forEach(link => link.addEventListener("click", () => setDrawer(false)));
+        document.addEventListener("keydown", event => {
+          if (event.key === "Escape" && mobileDrawer.classList.contains("open")) setDrawer(false, true);
         });
-        mobileDrawer.querySelectorAll("a").forEach(link => link.addEventListener("click", () => {
-          mobileDrawer.classList.remove("open");
-          mobileBtn.setAttribute("aria-expanded", "false");
-        }));
       }
 
+      if (!matchMedia("(hover: hover) and (pointer: fine)").matches || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
       document.querySelectorAll(".magnetic").forEach((btn) => {
         btn.addEventListener("mousemove", (e) => {
           const r = btn.getBoundingClientRect();
